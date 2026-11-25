@@ -42,3 +42,7 @@ ehthumbs.db
 # Agent & Tool caches
 .playwright-mcp/
 .omo/
+
+# Deployment & Internal Docs
+*cpanel*
+*CPANEL*

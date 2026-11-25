@@ -76,7 +76,6 @@ Aplikasi kasir Point of Sale (POS) dan manajemen operasional terpadu berbasis we
 │   │   ├── types/          # TypeScript interface definitions
 │   │   └── utils/          # Generator nota, ekspor CSV, audio chime, quick cash
 │   └── test-e2e.ts         # Test suite E2E spesifikasi frontend (106 checks)
-├── CPANEL_DEPLOYMENT.md    # Panduan deployment lengkap ke hosting cPanel
 ├── run-backend.ps1         # Skrip otomatis jalankan server PHP backend
 ├── run-dev.ps1             # Skrip otomatis jalankan Vite dev server
 └── package.json            # Root task runner
@@ -147,13 +146,6 @@ npm run build --prefix frontend
 # Pengujian Backend REST API (33 endpoint checks lolos 100%):
 php backend/tests/api_test.php
 ```
-
----
-
-## 🌐 Panduan Deployment ke Hosting cPanel
-
-Untuk panduan mengunggah dan mengonfigurasi aplikasi ke hosting cPanel (seperti IDwebhost Paket Giga):
-Silakan baca panduan lengkap pada berkas **[`CPANEL_DEPLOYMENT.md`](./CPANEL_DEPLOYMENT.md)**.
 
 ---
 
