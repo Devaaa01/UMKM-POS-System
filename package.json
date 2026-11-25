@@ -1,0 +1,11 @@
+{
+  "name": "pos-ayam-cabe-ijo-semesta",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Aplikasi Kasir POS Web Modern untuk UMKM Ayam Cabe Ijo Semesta",
+  "scripts": {
+    "dev": "npm run dev --prefix frontend",
+    "build": "npm run build --prefix frontend",
+    "preview": "npm run preview --prefix frontend"
+  }
+}
