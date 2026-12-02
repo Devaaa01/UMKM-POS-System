@@ -1,0 +1,15 @@
+﻿id,name,category,stock,initial_stock,unit,tag,min_stock
+1,Ayam Potong,ayam,20,20,porsi,AYAM,5
+2,Ikan Nila,nila,20,20,ekor,NILA,5
+3,Ikan Lele,lele,10,10,ekor,LELE,3
+4,Sate Kulit,sate,30,30,tusuk,SATE,10
+5,Sate Ati Ampela,sate,25,25,tusuk,SATE,10
+6,Sate Usus,sate,25,25,tusuk,SATE,10
+7,Kepala Ayam,ekstra,15,15,biji,EKSTRA,5
+8,Tahu,ekstra,30,30,potong,EKSTRA,10
+9,Tempe,ekstra,30,30,potong,EKSTRA,10
+10,Teh Manis Hangat,minuman,50,50,porsi,TEH,10
+11,Es Teh Manis,minuman,50,50,porsi,ES TEH,10
+12,Vit Botol 550ml,minuman,48,48,botol,AIR,12
+13,Le Mineral 600ml,minuman,48,48,botol,AIR,12
+14,Teh Pucuk,minuman,48,48,botol,TEH,12
