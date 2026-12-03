@@ -1,0 +1,13 @@
+{
+  "question": "Jam berapa warung paling sepi hari ini, dan promo apa yang cocok?",
+  "data": {
+    "period": "today",
+    "kpi": { "total_omset": 1250000, "order_count": 31, "portions_sold": 78, "avg_order": 40323, "void_count": 1 },
+    "top_menu": [{ "name": "Ayam Paket Lengkap", "qty": 18, "revenue": 360000 }],
+    "peak_hours": [
+      { "hour": 12, "orders": 6 },
+      { "hour": 15, "orders": 1 },
+      { "hour": 18, "orders": 5 }
+    ]
+  }
+}

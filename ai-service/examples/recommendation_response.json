@@ -1,0 +1,8 @@
+{
+  "items": [
+    { "product_id": 19, "score": 0.41 },
+    { "product_id": 21, "score": 0.33 }
+  ],
+  "strategy": "co_occurrence",
+  "generated_at": "2026-12-03T20:15:00+07:00"
+}

@@ -1,0 +1,10 @@
+{
+  "summary": "Hari ini omset Rp1.250.000 dari 31 pesanan, naik dibanding kemarin (Rp1.180.000).",
+  "highlights": ["Jam paling ramai pukul 12.00 dengan 6 pesanan.", "Stok Ikan Lele tersisa 2."],
+  "recommendations": ["Coba tawarkan paket hemat pada jam yang sepi, misalnya pukul 15.00."],
+  "spoken_summary": "Omset hari ini Rp1.250.000 dari 31 pesanan. Jam paling ramai pukul 12.00.",
+  "in_scope": true,
+  "source": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "generated_at": "2026-12-03T20:15:00+07:00"
+}
