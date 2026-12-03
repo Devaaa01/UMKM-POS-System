@@ -113,7 +113,7 @@ Rencana awal membandingkan Flash dan Pro, tetapi model Pro tidak tersedia di fre
 
 ## Deploy
 
-Langkah deploy ke Render dan cara mengujinya ada di [docs/DEPLOY.md](docs/DEPLOY.md).
+Langkah deploy ke Vercel (paket Hobby) dan cara mengujinya ada di [docs/DEPLOY.md](docs/DEPLOY.md).
 
 ## Kontrak API
 
