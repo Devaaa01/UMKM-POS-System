@@ -32,7 +32,7 @@ from app.service import (
 
 logger = logging.getLogger("uvicorn.error")
 
-app = FastAPI(title="Ayam Cabe Ijo AI Service", version="0.4.0")
+app = FastAPI(title="Ayam Cabe Ijo AI Service", version="0.5.0")
 cache = InsightCache()
 # Trained offline by training/train_recommender.py; no Gemini involved.
 recommender = Recommender.load(Path(__file__).resolve().parents[1] / "models" / "recommender.json")

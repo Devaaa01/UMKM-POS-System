@@ -13,6 +13,7 @@ class GeminiGenerator:
     def __init__(self, api_key: str, model: str, timeout_seconds: float):
         self.model = model
         self.client = None
+        self.last_usage = None  # token counts of the latest call, for evaluation
         if api_key:
             self.client = genai.Client(
                 api_key=api_key,
@@ -50,6 +51,7 @@ class GeminiGenerator:
         except httpx2.HTTPError as error:
             raise ServiceError("upstream_unavailable", f"Connection failed: {error}") from error
 
+        self.last_usage = getattr(response, "usage_metadata", None)
         try:
             return ModelAnswer.model_validate_json(response.text or "")
         except ValidationError as error:

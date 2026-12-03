@@ -30,7 +30,7 @@ Frontend tidak memanggil AI service secara langsung. PHP mengirim header `X-Inte
 | `kpi` | ya | Tanpa transaksi void, kecuali `void_count`. `portions_sold` menghitung semua unit menu |
 | `previous_kpi` | tidak | `today`: kemarin. `7days`: 7 hari sebelumnya. `month`: jumlah hari yang sama di bulan lalu |
 | `top_menu` | ya | Maksimal 10, urut `qty` terbanyak. Kosong jika belum ada penjualan |
-| `peak_hours` | ya | Semua jam operasional, termasuk yang 0 pesanan (agar jam sepi terlihat). Kosong jika belum ada penjualan |
+| `peak_hours` | ya | Semua jam operasional, termasuk yang 0 pesanan (agar jam sepi terlihat). Untuk `today`, hanya jam yang sudah lewat (jam yang sedang berjalan belum dimasukkan), supaya jam yang belum tiba tidak terbaca sepi. Kosong jika belum ada penjualan |
 | `by_channel` | tidak | `dine_in`, `takeaway`, `whatsapp`, `grabfood`, `shopeefood`, `gofood` |
 | `low_stock` | tidak | Bahan dengan `stock <= min_stock` |
 
