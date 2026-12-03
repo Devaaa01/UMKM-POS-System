@@ -45,6 +45,11 @@ Aplikasi kasir Point of Sale (POS) dan manajemen operasional terpadu berbasis we
 - **Offline-First Fallback**: Kasir tetap dapat beroperasi dan masuk saat server backend offline.
 - Popover akun pengguna di header dengan konfirmasi keluar aman.
 
+### 7. Asisten AI (backend siap, tampilan menyusul)
+- Backend menyediakan `/api/ai/insight`, `/api/ai/chat`, dan `/api/ai/recommendations` sebagai jembatan ke AI service (folder `ai-service`: Gemini dan model rekomendasi menu).
+- Backend memeriksa login (token belum kedaluwarsa, khusus owner), merangkum penjualan dari database, lalu meneruskannya dengan kunci rahasia. Frontend tidak memanggil AI service secara langsung.
+- Semua tanggal dan jam memakai WIB (Asia/Jakarta), termasuk di SQLite.
+
 ---
 
 ## 🛠️ Tech Stack
@@ -62,11 +67,12 @@ Aplikasi kasir Point of Sale (POS) dan manajemen operasional terpadu berbasis we
 
 ```text
 ├── backend/
-│   ├── config/             # Konfigurasi database PDO (MySQL & SQLite fallback)
+│   ├── config/             # Pengaturan (.env, zona waktu WIB) & database PDO (MySQL & SQLite fallback)
 │   ├── controllers/        # REST API controllers (Auth, Products, Orders, Stock, dll.)
 │   ├── database/           # Skema database MySQL (schema.sql & seed.sql)
 │   ├── public/             # Entry point API (index.php, .htaccess)
-│   └── tests/              # Pengujian unit & REST API backend
+│   ├── tests/              # Pengujian REST API & Asisten AI backend
+│   └── .env.example        # Contoh pengaturan backend (salin menjadi .env)
 ├── frontend/
 │   ├── public/             # Aset statis & favicon SVG
 │   ├── src/
@@ -109,7 +115,17 @@ cd UMKM-POS-System
 npm install --prefix frontend
 ```
 
-### Langkah 3: Menjalankan Aplikasi
+### Langkah 3: Pengaturan Backend (opsional)
+Salin `backend/.env.example` menjadi `backend/.env`, lalu sesuaikan isinya. File ini dibaca otomatis oleh backend dan tidak ikut masuk git.
+
+```bash
+cp backend/.env.example backend/.env      # Git Bash
+copy backend\.env.example backend\.env    # PowerShell
+```
+
+Isi bawaannya memakai SQLite (`DB_CONNECTION=sqlite`), jadi backend tidak perlu menunggu MySQL dan tidak terasa lambat. Pengaturan Asisten AI ada di bagian **API Asisten AI** di bawah.
+
+### Langkah 4: Menjalankan Aplikasi
 Buka dua terminal terpisah:
 
 **Terminal 1 (Backend API):**
@@ -134,6 +150,40 @@ Buka peramban di `http://localhost:5173`, masukkan kredensial default untuk meng
 
 ---
 
+## 🤖 API Asisten AI
+
+Alurnya: Frontend → `POST /api/ai/*` (backend PHP) → AI service `/v1/*` → Gemini. Kontrak lengkapnya ada di `ai-service/docs/API_CONTRACT.md` (branch `feat/ae-ai-service`).
+
+### Menjalankan bersama AI service
+1. Jalankan AI service sesuai `ai-service/README.md` (port 8001), dengan `INTERNAL_API_KEY` terisi di `ai-service/.env`.
+2. Isi `backend/.env`:
+   ```env
+   AI_SERVICE_URL=http://127.0.0.1:8001
+   AI_INTERNAL_KEY=isi-sama-persis-dengan-INTERNAL_API_KEY
+   ```
+3. Jalankan ulang backend PHP.
+
+Untuk produksi, `AI_SERVICE_URL` diisi domain Vercel AI service dan `AI_INTERNAL_KEY` diisi kunci produksi. Alamat HTTPS membutuhkan ekstensi PHP `curl` atau `openssl` (di cPanel biasanya sudah aktif). Simpan `.env` di folder `backend/` (sejajar `config/`), jangan di dalam `public/`.
+
+### Endpoint
+Semua endpoint memakai header `Authorization: Bearer <token>` dari login, dan khusus role `owner`.
+
+| Endpoint | Body | Jawaban 200 |
+| --- | --- | --- |
+| `POST /api/ai/insight` | `{"period": "today"}`: `today`, `7days`, atau `month` (bawaan `today`) | `summary`, `highlights`, `recommendations`, `spoken_summary`, `in_scope`, `source`, `model`, `generated_at` |
+| `POST /api/ai/chat` | `{"question": "Jam berapa paling sepi?", "period": "today"}`, pertanyaan maksimal 500 karakter | Sama dengan insight |
+| `POST /api/ai/recommendations` | `{"product_ids": [4, 21], "limit": 3}`: isi keranjang, `limit` 1–5 | `{"items": [{"product_id", "name", "price", "category"}], "strategy", "generated_at"}` |
+
+Catatan untuk tampilan:
+- Setiap error berisi `message` berbahasa Indonesia yang bisa langsung ditampilkan. Untuk insight dan chat, error 429, 502, 503, dan 504 dari AI service juga membawa `fallback` (ringkasan otomatis) yang bisa ditampilkan sebagai gantinya.
+- Error dari backend sendiri: `ai_service_unreachable` (503, AI service mati), `ai_service_timeout` (504), `ai_service_invalid_response` (502), `ai_service_rejected` (502, kunci tidak cocok), dan `ai_not_configured` (503).
+- 401 berarti sesi login habis (perlu login ulang), 403 berarti bukan owner.
+- AI service menyimpan insight selama sehari, tetapi setiap ada transaksi baru angkanya berubah sehingga Gemini dipanggil lagi. Panggil insight saat diminta (misalnya lewat tombol), jangan otomatis setiap halaman dibuka.
+- Rekomendasi tidak memakai Gemini. Produk yang habis atau sudah dihapus dibuang oleh backend, dan `score` tidak dikirim ke frontend.
+- `peak_hours` memakai jam buka `STORE_OPEN_HOUR` sampai `STORE_CLOSE_HOUR` (bawaan 10–21).
+
+---
+
 ## 🧪 Pengujian Otomatis
 
 Proyek ini dilengkapi dengan rangkaian pengujian menyeluruh:
@@ -147,6 +197,10 @@ npm run build --prefix frontend
 
 # Pengujian Backend REST API (48 endpoint checks lolos 100%):
 php backend/tests/api_test.php
+
+# Pengujian API Asisten AI, login, dan waktu WIB (42 checks lolos 100%).
+# Memakai database sementara dan AI service tiruan, jadi tidak butuh Python atau kunci Gemini:
+php backend/tests/ai_test.php
 ```
 
 ---

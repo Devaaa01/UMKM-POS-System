@@ -2,8 +2,13 @@
 
 declare(strict_types=1);
 
+require_once __DIR__ . '/Config.php';
+
 class Database
 {
+    /** PRAGMA user_version of SQLite files whose times are stored in WIB. */
+    private const SQLITE_LOCAL_TIME_VERSION = 1;
+
     private static ?PDO $instance = null;
 
     public static function getConnection(): PDO
@@ -12,12 +17,12 @@ class Database
             return self::$instance;
         }
 
-        $connection = self::getConfig('DB_CONNECTION', 'mysql');
-        $host = self::getConfig('DB_HOST', '127.0.0.1');
-        $port = self::getConfig('DB_PORT', '3306');
-        $database = self::getConfig('DB_NAME', 'pos_semesta');
-        $user = self::getConfig('DB_USER', 'root');
-        $pass = self::getConfig('DB_PASS', '');
+        $connection = Config::get('DB_CONNECTION', 'mysql');
+        $host = Config::get('DB_HOST', '127.0.0.1');
+        $port = Config::get('DB_PORT', '3306');
+        $database = Config::get('DB_NAME', 'pos_semesta');
+        $user = Config::get('DB_USER', 'root');
+        $pass = Config::get('DB_PASS', '');
 
         $options = [
             PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
@@ -34,6 +39,8 @@ class Database
                 // Graceful fallback to SQLite
             }
             if ($mysql !== null) {
+                // NOW(), CURDATE() and TIMESTAMP columns in the warung's local time (WIB)
+                $mysql->exec("SET time_zone = '" . Config::utcOffset() . "'");
                 self::ensureSchema($mysql);
                 self::$instance = $mysql;
                 return self::$instance;
@@ -46,7 +53,8 @@ class Database
             mkdir($sqliteDir, 0755, true);
         }
 
-        $sqlitePath = $sqliteDir . '/pos.sqlite';
+        // DB_SQLITE_PATH lets the automated tests use a temporary database file
+        $sqlitePath = Config::get('DB_SQLITE_PATH', $sqliteDir . '/pos.sqlite');
         $isNew = !file_exists($sqlitePath) || filesize($sqlitePath) === 0;
 
         $pdo = new PDO('sqlite:' . $sqlitePath, null, null, $options);
@@ -61,9 +69,11 @@ class Database
 
         if ($isNew || !self::hasTables($pdo)) {
             self::bootstrapSqlite($pdo, $sqliteDir);
+            $pdo->exec('PRAGMA user_version = ' . self::SQLITE_LOCAL_TIME_VERSION);
         }
 
         self::ensureSchema($pdo);
+        self::migrateSqliteTimesToLocal($pdo);
         self::$instance = $pdo;
         return self::$instance;
     }
@@ -91,6 +101,41 @@ class Database
         }
     }
 
+    /**
+     * SQLite has no time zone setting: CURRENT_TIMESTAMP is always UTC, so
+     * older SQLite files hold order and payment times 7 hours behind WIB.
+     * The app now writes WIB times itself; shift the old rows once to match.
+     */
+    private static function migrateSqliteTimesToLocal(PDO $pdo): void
+    {
+        $version = (int) $pdo->query('PRAGMA user_version')->fetchColumn();
+        if ($version >= self::SQLITE_LOCAL_TIME_VERSION) {
+            return;
+        }
+
+        $targets = [];
+        foreach (['orders' => ['created_at', 'completed_at'], 'transactions' => ['created_at', 'voided_at']] as $table => $columns) {
+            foreach ($columns as $column) {
+                if (self::canQuery($pdo, "SELECT {$column} FROM {$table} LIMIT 0")) {
+                    $targets[] = [$table, $column];
+                }
+            }
+        }
+
+        $shift = sprintf("'%+d seconds'", Config::utcOffsetSeconds());
+        $pdo->beginTransaction();
+        try {
+            foreach ($targets as [$table, $column]) {
+                $pdo->exec("UPDATE {$table} SET {$column} = datetime({$column}, {$shift}) WHERE datetime({$column}) IS NOT NULL");
+            }
+            $pdo->exec('PRAGMA user_version = ' . self::SQLITE_LOCAL_TIME_VERSION);
+            $pdo->commit();
+        } catch (Throwable $e) {
+            $pdo->rollBack();
+            throw $e;
+        }
+    }
+
     private static function canQuery(PDO $pdo, string $sql): bool
     {
         try {
@@ -107,21 +152,6 @@ class Database
     public static function reset(): void
     {
         self::$instance = null;
-    }
-
-    private static function getConfig(string $key, string $default = ''): string
-    {
-        if (defined($key)) {
-            return (string) constant($key);
-        }
-        $env = getenv($key);
-        if ($env !== false && $env !== '') {
-            return (string) $env;
-        }
-        if (isset($_ENV[$key]) && $_ENV[$key] !== '') {
-            return (string) $_ENV[$key];
-        }
-        return $default;
     }
 
     private static function hasTables(PDO $pdo): bool
@@ -148,8 +178,31 @@ class Database
         }
 
         if (file_exists($seedPath)) {
-            $seed = (string) file_get_contents($seedPath);
+            $seed = self::sqliteDates((string) file_get_contents($seedPath));
             $pdo->exec($seed);
         }
+    }
+
+    /**
+     * seed.sql is written for MySQL. Rewrite its date arithmetic, such as
+     * DATE_ADD(CURDATE(), INTERVAL 10 HOUR) + INTERVAL 15 MINUTE,
+     * into SQLite's datetime(CURDATE(), '+10 hours', '+15 minutes').
+     */
+    private static function sqliteDates(string $sql): string
+    {
+        $interval = '\s*INTERVAL\s+(\d+)\s+(SECOND|MINUTE|HOUR|DAY)';
+        $pattern = '/DATE_ADD\(\s*(CURDATE\(\)|NOW\(\))\s*,' . $interval . '\s*\)(?:\s*\+' . $interval . ')?/i';
+
+        return preg_replace_callback(
+            $pattern,
+            static function (array $m): string {
+                $modifiers = ["'+{$m[2]} " . strtolower($m[3]) . "s'"];
+                if (($m[4] ?? '') !== '') {
+                    $modifiers[] = "'+{$m[4]} " . strtolower($m[5]) . "s'";
+                }
+                return 'datetime(' . strtoupper($m[1]) . ', ' . implode(', ', $modifiers) . ')';
+            },
+            $sql
+        ) ?? $sql;
     }
 }

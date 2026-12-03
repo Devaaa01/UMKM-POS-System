@@ -118,10 +118,10 @@ class OrderController
     ): array {
         $txId = 'TX-' . time() . '-' . $orderNumber;
         $insTx = $pdo->prepare("
-            INSERT INTO transactions (id, order_id, order_number, order_type, total, payment_method, cash_received, change_amount, customer_note)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+            INSERT INTO transactions (id, order_id, order_number, order_type, total, payment_method, cash_received, change_amount, customer_note, created_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         ");
-        $insTx->execute([$txId, $orderId, $orderNumber, $orderType, $total, $paymentMethod, $cashReceived, $changeAmount, $customerNote]);
+        $insTx->execute([$txId, $orderId, $orderNumber, $orderType, $total, $paymentMethod, $cashReceived, $changeAmount, $customerNote, date('Y-m-d H:i:s')]);
 
         return [
             'id' => $txId,
@@ -226,8 +226,8 @@ class OrderController
 
             // 4. Insert into orders
             $insOrder = $pdo->prepare("
-                INSERT INTO orders (id, order_number, order_type, total, payment_method, payment_status, status, customer_note)
-                VALUES (?, ?, ?, ?, ?, ?, 'active', ?)
+                INSERT INTO orders (id, order_number, order_type, total, payment_method, payment_status, status, customer_note, created_at)
+                VALUES (?, ?, ?, ?, ?, ?, 'active', ?, ?)
             ");
             $insOrder->execute([
                 $orderId,
@@ -237,6 +237,7 @@ class OrderController
                 $paymentMethod,
                 $payLater ? 'unpaid' : 'paid',
                 $customerNote,
+                date('Y-m-d H:i:s'),
             ]);
 
             // 5. Insert order_items
@@ -410,8 +411,8 @@ class OrderController
         }
 
         // COALESCE keeps the original finish time when a delivered order is moved back
-        $stmt = $pdo->prepare("UPDATE orders SET status = 'completed', completed_at = COALESCE(completed_at, CURRENT_TIMESTAMP) WHERE id = ?");
-        $stmt->execute([$id]);
+        $stmt = $pdo->prepare("UPDATE orders SET status = 'completed', completed_at = COALESCE(completed_at, ?) WHERE id = ?");
+        $stmt->execute([date('Y-m-d H:i:s'), $id]);
 
         return self::findOrder($pdo, $id) ?? ['id' => $id, 'status' => 'completed'];
     }
@@ -431,8 +432,8 @@ class OrderController
             throw new InvalidArgumentException("Order {$id} has been cancelled", 400);
         }
 
-        $stmt = $pdo->prepare("UPDATE orders SET status = 'delivered', completed_at = COALESCE(completed_at, CURRENT_TIMESTAMP) WHERE id = ?");
-        $stmt->execute([$id]);
+        $stmt = $pdo->prepare("UPDATE orders SET status = 'delivered', completed_at = COALESCE(completed_at, ?) WHERE id = ?");
+        $stmt->execute([date('Y-m-d H:i:s'), $id]);
 
         return self::findOrder($pdo, $id) ?? ['id' => $id, 'status' => 'delivered'];
     }

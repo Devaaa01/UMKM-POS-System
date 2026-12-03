@@ -14,6 +14,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'OPTIONS') {
 
 header("Content-Type: application/json; charset=UTF-8");
 
+require_once dirname(__DIR__) . '/config/Config.php';
 require_once dirname(__DIR__) . '/config/Database.php';
 require_once dirname(__DIR__) . '/controllers/AuthController.php';
 require_once dirname(__DIR__) . '/controllers/CategoryController.php';
@@ -22,6 +23,10 @@ require_once dirname(__DIR__) . '/controllers/ProductController.php';
 require_once dirname(__DIR__) . '/controllers/OrderController.php';
 require_once dirname(__DIR__) . '/controllers/TransactionController.php';
 require_once dirname(__DIR__) . '/controllers/BackupController.php';
+require_once dirname(__DIR__) . '/controllers/AiController.php';
+
+// Dates and times follow the warung's local time (WIB)
+date_default_timezone_set(Config::TIMEZONE);
 
 function jsonResponse(mixed $data, int $status = 200): void
 {
@@ -185,6 +190,20 @@ try {
     if ($method === 'GET' && $path === '/api/reports/summary') {
         $period = (string) ($_GET['period'] ?? 'today');
         jsonResponse(TransactionController::getSummary($pdo, $period), 200);
+    }
+
+    // AI assistant: login check + sales summary, then forwarded to the AI service
+    if ($method === 'POST' && $path === '/api/ai/insight') {
+        [$body, $status] = AiController::insight($pdo, getBearerToken(), getRequestBody());
+        jsonResponse($body, $status);
+    }
+    if ($method === 'POST' && $path === '/api/ai/chat') {
+        [$body, $status] = AiController::chat($pdo, getBearerToken(), getRequestBody());
+        jsonResponse($body, $status);
+    }
+    if ($method === 'POST' && $path === '/api/ai/recommendations') {
+        [$body, $status] = AiController::recommendations($pdo, getBearerToken(), getRequestBody());
+        jsonResponse($body, $status);
     }
 
     // Backup & Restore
