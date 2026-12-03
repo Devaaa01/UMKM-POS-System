@@ -17,8 +17,8 @@ Frontend tidak memanggil AI service secara langsung. PHP mengirim header `X-Inte
 | AI service | Usulan proxy PHP | Request | Response 200 | Tersedia |
 | --- | --- | --- | --- | --- |
 | `GET /health` | – | – | `{status, version}` | Fase 0 |
-| `POST /v1/insight` | `POST /api/ai/insight` | `insight_request.json` | `assistant_response.json` | Fase 1 |
-| `POST /v1/chat` | `POST /api/ai/chat` | `chat_request.json` | `assistant_response.json` | Fase 1 |
+| `POST /v1/insight` | `POST /api/ai/insight` | `insight_request.json` | `assistant_response.json` | Sudah |
+| `POST /v1/chat` | `POST /api/ai/chat` | `chat_request.json` | `assistant_response.json` | Sudah |
 | `POST /v1/recommendations` | `POST /api/ai/recommendations` | `recommendation_request.json` | `recommendation_response.json` | Setelah model dilatih |
 
 ## Cara PHP mengisi ringkasan penjualan
@@ -40,7 +40,11 @@ Field lain ditolak. `customer_note` dan data pelanggan tidak boleh dikirim.
 
 ## Error
 
-Format: `{error, message, fallback?}`. `message` berbahasa Indonesia dan bisa langsung ditampilkan. Berlaku mulai Fase 1.
+Format: `{error, message, fallback?}`. `message` berbahasa Indonesia dan bisa langsung ditampilkan.
+
+Batas waktu panggilan Gemini 20 detik, jadi timeout di PHP harus lebih lama (misalnya 30 detik). PHP perlu membaca body juga saat status bukan 200, karena `fallback` ada di sana.
+
+Insight yang sama disimpan di memori selama satu hari (`source: "cache"`). Jika penjualan nol, jawabannya `rule_based` tanpa memanggil Gemini.
 
 | HTTP | `error` | Kapan | `fallback` |
 | --- | --- | --- | --- |

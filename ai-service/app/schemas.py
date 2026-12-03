@@ -64,14 +64,19 @@ class ChatRequest(RequestModel):
     data: SalesSummary
 
 
-class AssistantResponse(BaseModel):
-    """Returned by both /v1/insight and /v1/chat."""
+class ModelAnswer(BaseModel):
+    """The part of a response that the language model writes."""
 
     summary: str
     highlights: list[str]
     recommendations: list[str]
     spoken_summary: str = Field(description="At most two sentences")
     in_scope: bool
+
+
+class AssistantResponse(ModelAnswer):
+    """Returned by both /v1/insight and /v1/chat."""
+
     source: Literal["gemini", "cache", "rule_based"]
     model: str | None = None
     generated_at: datetime
