@@ -44,6 +44,8 @@ Format: `{error, message, fallback?}`. `message` berbahasa Indonesia dan bisa la
 
 Batas waktu panggilan Gemini 20 detik, jadi timeout di PHP harus lebih lama (misalnya 30 detik). PHP perlu membaca body juga saat status bukan 200, karena `fallback` ada di sana.
 
+Pertanyaan di luar topik tetap berstatus 200, dengan `in_scope: false`, `summary` berisi kalimat penolakan, serta `highlights` dan `recommendations` kosong. Jawaban model yang memuat angka di luar payload dibuang dan menjadi 502 dengan `fallback`.
+
 Insight yang sama disimpan di memori selama satu hari (`source: "cache"`). Jika penjualan nol, jawabannya `rule_based` tanpa memanggil Gemini.
 
 | HTTP | `error` | Kapan | `fallback` |

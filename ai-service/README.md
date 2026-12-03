@@ -2,7 +2,7 @@
 
 Microservice FastAPI untuk AI Business Assistant dan rekomendasi menu.
 
-**Status (Fase 1):** `/v1/insight` dan `/v1/chat` tersedia dengan secret header, penanganan error, cache harian, dan fallback rule-based. Prompt masih versi dasar; few-shot dan guardrails lengkap menyusul di Fase 2.
+**Status (Fase 2):** `/v1/insight` dan `/v1/chat` tersedia dengan secret header, penanganan error, cache harian, fallback rule-based, prompt few-shot, dan guardrails.
 
 ## Menjalankan (Python 3.10 atau lebih baru)
 
@@ -64,6 +64,24 @@ pytest -v
 ```
 
 Tes tidak memanggil Gemini asli dan tidak memakai kuota.
+
+## Guardrails
+
+1. **Prompt** (`app/prompts.py`): cakupan dibatasi pada warung, ada template penolakan dan contoh few-shot.
+2. **`in_scope`**: jika model menilai pertanyaan di luar topik, seluruh jawabannya diganti template penolakan.
+3. **Pemeriksaan angka** (`app/guardrails.py`): angka di jawaban harus ada di data atau di pertanyaan. Jika tidak, jawaban dibuang dan dikirim fallback rule-based (error `upstream_invalid_response`).
+
+`customer_note` tidak pernah sampai ke model karena field yang tidak dikenal ditolak.
+
+**Keterbatasan:** pemeriksaan angka hanya memastikan angkanya ada, bukan dipasangkan dengan hal yang benar, dan tidak membaca angka yang ditulis dengan huruf.
+
+### Uji dengan model asli
+
+```bash
+python -m scripts.eval_guardrails
+```
+
+Memakai 16 request. Hasilnya ditulis ke `docs/EVAL_GUARDRAILS.md`.
 
 ## Kontrak API
 

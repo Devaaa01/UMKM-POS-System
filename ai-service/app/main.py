@@ -22,7 +22,7 @@ from app.service import Generate, InsightCache, answer_question, create_insight
 
 logger = logging.getLogger("uvicorn.error")
 
-app = FastAPI(title="Ayam Cabe Ijo AI Service", version="0.2.0")
+app = FastAPI(title="Ayam Cabe Ijo AI Service", version="0.3.0")
 cache = InsightCache()
 
 internal_key_header = APIKeyHeader(name="X-Internal-Key", auto_error=False)

@@ -4,7 +4,9 @@ import hashlib
 from collections.abc import Callable
 
 from app.clock import now_wib
+from app.errors import ServiceError
 from app.fallback import build_fallback
+from app.guardrails import enforce
 from app.prompts import SYSTEM_PROMPT, chat_prompt, insight_prompt
 from app.schemas import AssistantResponse, ChatRequest, ModelAnswer, SalesSummary
 
@@ -49,13 +51,17 @@ def create_insight(
     if cached is not None:
         return cached.model_copy(update={"source": "cache"})
 
-    response = _respond(generate(SYSTEM_PROMPT, insight_prompt(data)), model)
+    answer = enforce(generate(SYSTEM_PROMPT, insight_prompt(data)), data)
+    if not answer.in_scope:  # an insight request is never off-topic
+        raise ServiceError("upstream_invalid_response", "Model refused an insight request")
+    response = _respond(answer, model)
     cache.put(key, response)
     return response
 
 
 def answer_question(request: ChatRequest, generate: Generate, model: str) -> AssistantResponse:
-    return _respond(generate(SYSTEM_PROMPT, chat_prompt(request)), model)
+    answer = generate(SYSTEM_PROMPT, chat_prompt(request))
+    return _respond(enforce(answer, request.data, request.question), model)
 
 
 def _respond(answer: ModelAnswer, model: str) -> AssistantResponse:
