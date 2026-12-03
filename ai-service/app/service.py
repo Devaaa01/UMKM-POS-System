@@ -1,4 +1,4 @@
-"""Insight and chat logic, independent of the web framework and the Gemini SDK."""
+"""Insight, chat and recommendation logic, independent of the web framework and the Gemini SDK."""
 
 import hashlib
 from collections.abc import Callable
@@ -8,7 +8,16 @@ from app.errors import ServiceError
 from app.fallback import build_fallback
 from app.guardrails import enforce
 from app.prompts import SYSTEM_PROMPT, chat_prompt, insight_prompt
-from app.schemas import AssistantResponse, ChatRequest, ModelAnswer, SalesSummary
+from app.recommender import Recommender
+from app.schemas import (
+    AssistantResponse,
+    ChatRequest,
+    ModelAnswer,
+    RecommendationRequest,
+    RecommendationResponse,
+    RecommendedProduct,
+    SalesSummary,
+)
 
 # (system_prompt, user_prompt) -> answer; raises ServiceError when Gemini fails.
 Generate = Callable[[str, str], ModelAnswer]
@@ -62,6 +71,17 @@ def create_insight(
 def answer_question(request: ChatRequest, generate: Generate, model: str) -> AssistantResponse:
     answer = generate(SYSTEM_PROMPT, chat_prompt(request))
     return _respond(enforce(answer, request.data, request.question), model)
+
+
+def recommend_products(
+    request: RecommendationRequest, recommender: Recommender
+) -> RecommendationResponse:
+    strategy, items = recommender.recommend(set(request.product_ids), request.limit)
+    return RecommendationResponse(
+        items=[RecommendedProduct(product_id=i, score=score) for i, score in items],
+        strategy=strategy,
+        generated_at=now_wib(),
+    )
 
 
 def _respond(answer: ModelAnswer, model: str) -> AssistantResponse:

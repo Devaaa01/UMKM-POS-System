@@ -2,7 +2,7 @@
 
 Microservice FastAPI untuk AI Business Assistant dan rekomendasi menu.
 
-**Status (Fase 2):** `/v1/insight` dan `/v1/chat` tersedia dengan secret header, penanganan error, cache harian, fallback rule-based, prompt few-shot, dan guardrails.
+**Status (Fase 3):** insight dan chat (Gemini, dengan prompt few-shot, guardrails, cache harian, dan fallback) serta rekomendasi menu (model sendiri).
 
 ## Menjalankan (Python 3.10 atau lebih baru)
 
@@ -82,6 +82,24 @@ python -m scripts.eval_guardrails
 ```
 
 Memakai 16 request. Hasilnya ditulis ke `docs/EVAL_GUARDRAILS.md`.
+
+## Model rekomendasi menu
+
+**Masalah:** saat kasir menginput pesanan, sistem menyarankan menu tambahan yang sering dibeli bersama isi keranjang.
+
+**Model:** item-item co-occurrence yang dibuat sendiri (`app/recommender.py`), dilatih dari data penjualan tim DS. Tiga cara memberi skor (confidence, cosine, lift) dibandingkan dengan baseline menu terpopuler. Hasil dan langkah pembersihan data ada di [docs/EVAL_RECOMMENDER.md](docs/EVAL_RECOMMENDER.md).
+
+Latih ulang (folder data DS berisi `raw/` dan `reference/`):
+
+```bash
+python -m training.train_recommender --data path/ke/data
+```
+
+Hasilnya `models/recommender.json`, hanya berisi jumlah kemunculan produk, tanpa data pelanggan.
+
+**Sumber data:** dataset penjualan sintetis buatan tim DS proyek ini (1 Juni–30 November 2026). **Library:** pelatihan dan inferensi hanya memakai pustaka standar Python.
+
+**Keterbatasan:** karena datanya sintetis, model hanya mempelajari pola yang ditanam saat data dibuat. Angka evaluasinya tidak membuktikan kinerja pada penjualan nyata, dan model perlu dilatih ulang dengan data POS asli.
 
 ## Kontrak API
 

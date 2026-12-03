@@ -86,6 +86,26 @@ def test_gemini_failures_return_error_with_fallback(setup, path, example, code, 
     assert body["fallback"]["source"] == "rule_based"
 
 
+def test_recommendations(setup):
+    client, generate = setup()
+    payload = load("recommendation_request.json")
+
+    response = client.post("/v1/recommendations", json=payload, headers=AUTH)
+
+    assert response.status_code == 200
+    assert response.json()["strategy"] == "co_occurrence"
+    assert response.json()["items"][0]["product_id"] == 19
+    assert generate.calls == []
+
+
+def test_recommendations_need_the_key(setup):
+    client, _ = setup()
+
+    response = client.post("/v1/recommendations", json=load("recommendation_request.json"))
+
+    assert response.status_code == 401
+
+
 def test_invalid_payload_uses_contract_error_format(setup):
     client, _ = setup()
     payload = load("insight_request.json") | {"customer_note": "Sambal pisah"}

@@ -19,7 +19,7 @@ Frontend tidak memanggil AI service secara langsung. PHP mengirim header `X-Inte
 | `GET /health` | – | – | `{status, version}` | Fase 0 |
 | `POST /v1/insight` | `POST /api/ai/insight` | `insight_request.json` | `assistant_response.json` | Sudah |
 | `POST /v1/chat` | `POST /api/ai/chat` | `chat_request.json` | `assistant_response.json` | Sudah |
-| `POST /v1/recommendations` | `POST /api/ai/recommendations` | `recommendation_request.json` | `recommendation_response.json` | Setelah model dilatih |
+| `POST /v1/recommendations` | `POST /api/ai/recommendations` | `recommendation_request.json` | `recommendation_response.json` | Sudah |
 
 ## Cara PHP mengisi ringkasan penjualan
 
@@ -36,7 +36,16 @@ Frontend tidak memanggil AI service secara langsung. PHP mengirim header `X-Inte
 
 Field lain ditolak. `customer_note` dan data pelanggan tidak boleh dikirim.
 
-`/v1/recommendations` mengembalikan `product_id` saja. Nama, harga, dan ketersediaan diambil PHP dari database.
+## Rekomendasi menu
+
+Request: `product_ids` (isi keranjang, `products.id`) dan `limit` (1–5, default 3). Response: daftar `product_id` berurut dari `score` tertinggi; produk yang sudah di keranjang tidak ikut.
+
+- PHP mengambil nama, harga, dan ketersediaan dari database, lalu membuang produk yang tidak tersedia. Minta `limit: 5` jika ingin tetap menampilkan 3.
+- `score` hanya untuk mengurutkan, jangan ditampilkan sebagai persentase.
+- `strategy: popularity` berarti keranjang tidak dikenal model (misalnya hanya menu baru), sehingga yang dikirim adalah menu terlaris.
+- Daftar bisa lebih pendek dari `limit`, atau kosong.
+- Model mengenal id 1–24 dari seed saat ini. Menu baru tidak direkomendasikan sampai model dilatih ulang.
+- Tidak memakai Gemini, jadi tidak menghabiskan kuota.
 
 ## Error
 

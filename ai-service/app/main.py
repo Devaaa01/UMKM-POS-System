@@ -1,6 +1,7 @@
 import logging
 import secrets
 from functools import lru_cache
+from pathlib import Path
 
 from fastapi import Depends, FastAPI, Request, Security
 from fastapi.exceptions import RequestValidationError
@@ -11,19 +12,30 @@ from app.config import Settings, get_settings
 from app.errors import ERRORS, ServiceError
 from app.fallback import build_fallback
 from app.gemini import GeminiGenerator
+from app.recommender import Recommender
 from app.schemas import (
     AssistantResponse,
     ChatRequest,
     ErrorResponse,
     HealthResponse,
+    RecommendationRequest,
+    RecommendationResponse,
     SalesSummary,
 )
-from app.service import Generate, InsightCache, answer_question, create_insight
+from app.service import (
+    Generate,
+    InsightCache,
+    answer_question,
+    create_insight,
+    recommend_products,
+)
 
 logger = logging.getLogger("uvicorn.error")
 
-app = FastAPI(title="Ayam Cabe Ijo AI Service", version="0.3.0")
+app = FastAPI(title="Ayam Cabe Ijo AI Service", version="0.4.0")
 cache = InsightCache()
+# Trained offline by training/train_recommender.py; no Gemini involved.
+recommender = Recommender.load(Path(__file__).resolve().parents[1] / "models" / "recommender.json")
 
 internal_key_header = APIKeyHeader(name="X-Internal-Key", auto_error=False)
 error_docs = {status: {"model": ErrorResponse} for status, _ in ERRORS.values()}
@@ -109,3 +121,13 @@ def chat(
     except ServiceError as error:
         logger.warning("Chat failed: %s", error)
         return error_json(error.code, build_fallback(request.data))
+
+
+@app.post(
+    "/v1/recommendations",
+    response_model=RecommendationResponse,
+    responses={status: {"model": ErrorResponse} for status in (401, 422)},
+    dependencies=[Depends(require_internal_key)],
+)
+def recommendations(request: RecommendationRequest):
+    return recommend_products(request, recommender)
