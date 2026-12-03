@@ -9,11 +9,13 @@ Aplikasi kasir Point of Sale (POS) dan manajemen operasional terpadu berbasis we
 ### 1. Kasir POS Responsif & Transaksi Cepat
 - Katalog **24 menu resmi warung** (Ayam, Nila, Lele, Tahu, Tempe, Sate, Minuman) dengan filter kategori dinamis dan pencarian langsung.
 - Pilihan tipe pesanan: **Makan di Tempat (Dine-in)** atau **Bungkus (Takeaway)**.
+- **Pesan dulu, bayar belakangan (open bill)**: tombol *Proses Pesanan* langsung mengirim pesanan ke antrean dapur dengan status *Belum Bayar*. Pembatalan hanya bisa dari tab *Antrean Aktif*. Setelah diantarkan, tombol *Lanjut Pembayaran* memindahkan pesanan ke tab *Pembayaran* untuk dibayar.
 - Kalkulator pembayaran tunai cerdas dengan tombol uang pas/pecahan cepat dan kalkulasi kembalian otomatis.
 - Dukungan pembayaran non-tunai (QRIS statis).
 
 ### 2. Kitchen Display System (KDS) Antrean Dapur FIFO
 - Tiket pesanan dapur berurutan murni **FIFO (First-In, First-Out)** berdasarkan waktu transaksi.
+- Tiga tab antrean: **Antrean Aktif** → **Sudah Diantarkan** → **Pembayaran**. Pesanan yang sudah diantarkan tidak bisa dibatalkan; tombol *Bayar* hanya muncul di tab Pembayaran.
 - Penomoran antrean dinamis bersih (`#1`, `#2`, `#3`) dengan promosi otomatis saat pesanan selesai.
 - Notifikasi audio bel (*chime*) otomatis saat pesanan baru masuk dari kasir.
 - Tab riwayat pesanan selesai dengan fitur pemulihan (*restore*) tiket antrean.
@@ -75,7 +77,7 @@ Aplikasi kasir Point of Sale (POS) dan manajemen operasional terpadu berbasis we
 │   │   ├── services/       # Client API RESTful
 │   │   ├── types/          # TypeScript interface definitions
 │   │   └── utils/          # Generator nota, ekspor CSV, audio chime, quick cash
-│   └── test-e2e.ts         # Test suite E2E spesifikasi frontend (106 checks)
+│   └── test-e2e.ts         # Test suite E2E spesifikasi frontend (125 checks)
 ├── run-backend.ps1         # Skrip otomatis jalankan server PHP backend
 ├── run-dev.ps1             # Skrip otomatis jalankan Vite dev server
 └── package.json            # Root task runner
@@ -137,13 +139,13 @@ Buka peramban di `http://localhost:5173`, masukkan kredensial default untuk meng
 Proyek ini dilengkapi dengan rangkaian pengujian menyeluruh:
 
 ```bash
-# Pengujian Frontend E2E (106 assertions lolos 100%):
+# Pengujian Frontend E2E (125 assertions lolos 100%):
 npm test --prefix frontend
 
 # Kompilasi Produksi Frontend:
 npm run build --prefix frontend
 
-# Pengujian Backend REST API (33 endpoint checks lolos 100%):
+# Pengujian Backend REST API (48 endpoint checks lolos 100%):
 php backend/tests/api_test.php
 ```
 

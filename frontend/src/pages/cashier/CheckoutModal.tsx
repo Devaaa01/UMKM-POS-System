@@ -3,49 +3,38 @@ import { X } from 'lucide-react';
 import { usePos } from '../../context/PosContext';
 import { PaymentMethod, QueueOrder, Transaction } from '../../types';
 import { getQuickCashOptions } from '../../utils/quickCash';
-import { productIngredientMap as initialProductIngredientMap } from '../../data/seedData';
+import { formatOrderNumber } from '../../utils/orderNumber';
 
 export interface CheckoutModalProps {
   isOpen: boolean;
   onClose: () => void;
+  /** The unpaid queue order being paid. */
+  order?: QueueOrder | null;
   onSuccess?: (transaction: Transaction) => void;
 }
 
 export const CheckoutModal: React.FC<CheckoutModalProps> = ({
   isOpen,
   onClose,
+  order = null,
   onSuccess,
 }) => {
-  const {
-    cart,
-    cartSubtotal,
-    orderType,
-    customerNote,
-    queueOrders,
-    addQueueOrder,
-    transactions,
-    addTransaction,
-    ingredients,
-    productIngredientMap,
-    adjustStock,
-    clearCart,
-    showToast,
-  } = usePos();
+  const { payQueueOrder, showToast } = usePos();
 
+  const total = order?.total ?? 0;
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('cash');
-  const [cashReceived, setCashReceived] = useState<number | ''>(cartSubtotal);
+  const [cashReceived, setCashReceived] = useState<number | ''>(total);
+  const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
 
-  const quickCashOptions = useMemo(
-    () => getQuickCashOptions(cartSubtotal),
-    [cartSubtotal]
-  );
+  const quickCashOptions = useMemo(() => getQuickCashOptions(total), [total]);
 
   useEffect(() => {
     if (isOpen) {
-      setCashReceived(cartSubtotal);
+      setCashReceived(total);
       setPaymentMethod('cash');
+      setIsSubmitting(false);
     }
-  }, [isOpen, cartSubtotal]);
+  }, [isOpen, total, order?.id]);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -66,120 +55,38 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
   if (!isOpen) return null;
 
   const receivedAmount = typeof cashReceived === 'number' ? cashReceived : 0;
-  const changeAmount = receivedAmount - cartSubtotal;
-  const isCashShort = paymentMethod === 'cash' && receivedAmount < cartSubtotal;
-  const isSubmitDisabled = cart.length === 0 || isCashShort;
+  const changeAmount = receivedAmount - total;
+  const isCashShort = paymentMethod === 'cash' && receivedAmount < total;
+  const isSubmitDisabled = !order || isCashShort || isSubmitting;
 
   const handleQuickCash = (val: 'exact' | number) => {
     if (val === 'exact') {
-      setCashReceived(cartSubtotal);
+      setCashReceived(total);
     } else {
       setCashReceived(val);
     }
   };
 
-  const handleCompleteTransaction = () => {
-    if (cart.length === 0) return;
+  const handleCompleteTransaction = async () => {
+    if (!order || isSubmitting) return;
 
-    if (paymentMethod === 'cash' && receivedAmount < cartSubtotal) {
+    if (isCashShort) {
       showToast('Nominal uang tunai yang diterima kurang!');
       return;
     }
 
-    const ingredientDemand: Record<number, number> = {};
-    for (const item of cart) {
-      let recipe =
-        productIngredientMap[item.product.id] ||
-        initialProductIngredientMap[item.product.id] ||
-        [];
-      if (recipe.length === 0 && item.product.category) {
-        const pCat = item.product.category.toLowerCase();
-        const matchingIng = ingredients.find(
-          (i) => i.category && i.category.toLowerCase() === pCat
-        );
-        if (matchingIng) {
-          recipe = [{ ingredientId: matchingIng.id, amount: 1 }];
-        }
-      }
-      for (const req of recipe) {
-        ingredientDemand[req.ingredientId] =
-          (ingredientDemand[req.ingredientId] || 0) + req.amount * item.quantity;
-      }
-    }
-
-    for (const [ingIdStr, totalNeeded] of Object.entries(ingredientDemand)) {
-      const ingId = Number(ingIdStr);
-      const ing = ingredients.find((i) => i.id === ingId);
-      if (!ing || ing.stock < totalNeeded) {
-        showToast('Stok bahan baku tidak mencukupi untuk menyelesaikan transaksi!');
-        return;
-      }
-    }
-
-    const change = paymentMethod === 'cash' ? Math.max(0, changeAmount) : 0;
-    const isoTimestamp = new Date().toISOString();
-
-    for (const item of cart) {
-      let recipe =
-        productIngredientMap[item.product.id] ||
-        initialProductIngredientMap[item.product.id] ||
-        [];
-      if (recipe.length === 0 && item.product.category) {
-        const pCat = item.product.category.toLowerCase();
-        const matchingIng = ingredients.find(
-          (i) => i.category && i.category.toLowerCase() === pCat
-        );
-        if (matchingIng) {
-          recipe = [{ ingredientId: matchingIng.id, amount: 1 }];
-        }
-      }
-      for (const req of recipe) {
-        adjustStock(req.ingredientId, -(req.amount * item.quantity));
-      }
-    }
-
-    const todayStr = isoTimestamp.slice(0, 10);
-    const todayTxCount = transactions.filter((t) => t.timestamp.startsWith(todayStr)).length;
-    const orderNumber = todayTxCount + 1;
-
-    const newQueueOrder: QueueOrder = {
-      id: `Q-${String(orderNumber).padStart(3, '0')}`,
-      orderNumber,
-      orderType,
-      items: [...cart],
-      total: cartSubtotal,
+    setIsSubmitting(true);
+    const tx = await payQueueOrder(order.id, {
       paymentMethod,
-      status: 'active',
-      createdAt: isoTimestamp,
-      customerNote: customerNote.trim() || undefined,
-    };
-    addQueueOrder(newQueueOrder);
-
-    const newTx: Transaction = {
-      id: `TX-${Date.now()}-${orderNumber}`,
-      orderNumber,
-      orderType,
-      items: [...cart],
-      total: cartSubtotal,
-      paymentMethod,
-      cashReceived: paymentMethod === 'cash' ? receivedAmount : cartSubtotal,
-      change,
-      timestamp: isoTimestamp,
-      customerNote: customerNote.trim() || undefined,
-    };
-    addTransaction(newTx);
-
-    clearCart();
+      cashReceived: paymentMethod === 'cash' ? receivedAmount : total,
+    });
+    setIsSubmitting(false);
+    if (!tx) return;
 
     onClose();
     if (onSuccess) {
-      onSuccess(newTx);
+      onSuccess(tx);
     }
-
-    const typeLabel = orderType === 'dine_in' ? 'Makan Sini' : 'Bungkus';
-    showToast(
-      `Pesanan ${typeLabel} LUNAS (${paymentMethod.toUpperCase()}). Kembalian: Rp ${change.toLocaleString('id-ID')}`
-    );
   };
 
   return (
@@ -195,7 +102,15 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
         aria-modal="true"
       >
         <div className="flex items-center justify-between pb-2 border-b border-border">
-          <h3 className="text-sm font-bold text-ink">Konfirmasi Pembayaran</h3>
+          <div>
+            <h3 className="text-sm font-bold text-ink">Konfirmasi Pembayaran</h3>
+            {order && (
+              <p className="text-[11px] text-ink-secondary mt-0.5" id="checkout-order-label">
+                Pesanan {formatOrderNumber(order.orderNumber)} ·{' '}
+                {order.orderType === 'dine_in' ? 'Makan Sini' : 'Bungkus'}
+              </p>
+            )}
+          </div>
           <button
             type="button"
             onClick={onClose}
@@ -206,13 +121,28 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
           </button>
         </div>
 
+        {order && order.items.length > 0 && (
+          <ul className="text-xs text-ink space-y-0.5" id="checkout-order-items">
+            {order.items.map((item, idx) => (
+              <li key={`${item.product.id}-${idx}`} className="flex justify-between gap-2">
+                <span className="truncate">
+                  {item.quantity}x {item.product.name}
+                </span>
+                <span className="font-mono text-ink-secondary flex-shrink-0">
+                  Rp {(item.product.price * item.quantity).toLocaleString('id-ID')}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+
         <div className="bg-subtle p-3 rounded-lg text-center border border-border">
           <span className="text-xs text-ink-secondary block">Total Tagihan</span>
           <span
             className="text-2xl font-bold font-mono text-ink mt-0.5 block"
             id="checkout-amount-display"
           >
-            Rp {cartSubtotal.toLocaleString('id-ID')}
+            Rp {total.toLocaleString('id-ID')}
           </span>
         </div>
 
@@ -290,14 +220,14 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                 className={`font-mono font-bold ${isCashShort ? 'text-rose-600' : 'text-ink'}`}
               >
                 {isCashShort
-                  ? `Kurang Rp ${(cartSubtotal - receivedAmount).toLocaleString('id-ID')}`
+                  ? `Kurang Rp ${(total - receivedAmount).toLocaleString('id-ID')}`
                   : `Rp ${changeAmount.toLocaleString('id-ID')}`}
               </span>
             </div>
 
             {isCashShort && (
               <div className="text-[11px] text-rose-600 bg-rose-50 border border-rose-200 rounded-md p-1.5 text-center font-medium">
-                Nominal uang tunai kurang Rp {(cartSubtotal - receivedAmount).toLocaleString('id-ID')}
+                Nominal uang tunai kurang Rp {(total - receivedAmount).toLocaleString('id-ID')}
               </div>
             )}
           </div>
@@ -332,7 +262,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
           disabled={isSubmitDisabled}
           className="btn-touch w-full py-2.5 bg-accent text-white hover:bg-accent-hover text-xs font-semibold rounded-lg cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed transition-opacity"
         >
-          Selesaikan Transaksi
+          {isSubmitting ? 'Memproses...' : 'Selesaikan Transaksi'}
         </button>
       </div>
     </div>

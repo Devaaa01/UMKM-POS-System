@@ -5,14 +5,16 @@ export interface CartDrawerProps {
   isOpen: boolean;
   onOpen: () => void;
   onClose: () => void;
-  onOpenCheckout: () => void;
+  onProcessOrder: () => void;
+  isProcessing?: boolean;
 }
 
 export const CartDrawer: React.FC<CartDrawerProps> = ({
   isOpen,
   onOpen,
   onClose,
-  onOpenCheckout,
+  onProcessOrder,
+  isProcessing = false,
 }) => {
   const {
     cart,
@@ -29,8 +31,8 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
   } = usePos();
 
   const handleProcessOrder = () => {
-    onClose();
-    onOpenCheckout();
+    // The drawer is closed by the parent once the order is in the queue
+    onProcessOrder();
   };
 
   return (
@@ -198,11 +200,11 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
               </div>
               <button
                 type="button"
-                disabled={cart.length === 0}
+                disabled={cart.length === 0 || isProcessing}
                 onClick={handleProcessOrder}
                 className="btn-touch w-full py-2.5 bg-accent text-white hover:bg-accent-hover text-xs font-semibold rounded-lg text-center cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                Proses Pesanan
+                {isProcessing ? 'Memproses...' : 'Proses Pesanan'}
               </button>
             </div>
           </div>

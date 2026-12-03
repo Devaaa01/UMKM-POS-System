@@ -2,10 +2,11 @@ import React from 'react';
 import { usePos } from '../../context/PosContext';
 
 export interface CartSidebarProps {
-  onOpenCheckout: () => void;
+  onProcessOrder: () => void;
+  isProcessing?: boolean;
 }
 
-export const CartSidebar: React.FC<CartSidebarProps> = ({ onOpenCheckout }) => {
+export const CartSidebar: React.FC<CartSidebarProps> = ({ onProcessOrder, isProcessing = false }) => {
   const {
     cart,
     orderType,
@@ -156,11 +157,11 @@ export const CartSidebar: React.FC<CartSidebarProps> = ({ onOpenCheckout }) => {
         </div>
         <button
           type="button"
-          disabled={cart.length === 0}
-          onClick={onOpenCheckout}
+          disabled={cart.length === 0 || isProcessing}
+          onClick={onProcessOrder}
           className="btn-touch w-full py-2.5 px-3 rounded-lg bg-accent text-white hover:bg-accent-hover text-xs font-semibold text-center cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
         >
-          Proses Pesanan
+          {isProcessing ? 'Memproses...' : 'Proses Pesanan'}
         </button>
       </div>
     </aside>

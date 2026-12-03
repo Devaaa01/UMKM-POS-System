@@ -26,12 +26,17 @@ class Database
         ];
 
         if (strtolower($connection) === 'mysql' && extension_loaded('pdo_mysql')) {
+            $mysql = null;
             try {
                 $dsn = sprintf('mysql:host=%s;port=%s;dbname=%s;charset=utf8mb4', $host, $port, $database);
-                self::$instance = new PDO($dsn, $user, $pass, $options);
-                return self::$instance;
+                $mysql = new PDO($dsn, $user, $pass, $options);
             } catch (PDOException $e) {
                 // Graceful fallback to SQLite
+            }
+            if ($mysql !== null) {
+                self::ensureSchema($mysql);
+                self::$instance = $mysql;
+                return self::$instance;
             }
         }
 
@@ -58,8 +63,45 @@ class Database
             self::bootstrapSqlite($pdo, $sqliteDir);
         }
 
+        self::ensureSchema($pdo);
         self::$instance = $pdo;
         return self::$instance;
+    }
+
+    /**
+     * Lightweight migration for the "pay later" (open bill) flow.
+     * Databases created before this feature lack orders.payment_status and
+     * transactions.order_id, so add them on the fly when missing.
+     * Existing orders were always paid at creation, hence the 'paid' default.
+     */
+    private static function ensureSchema(PDO $pdo): void
+    {
+        $columns = [
+            ['orders', 'payment_status', "VARCHAR(20) DEFAULT 'paid'"],
+            ['transactions', 'order_id', 'VARCHAR(50) NULL'],
+        ];
+
+        foreach ($columns as [$table, $column, $definition]) {
+            if (!self::canQuery($pdo, "SELECT 1 FROM {$table} LIMIT 0")) {
+                continue; // Table not created yet (schema not imported)
+            }
+            if (!self::canQuery($pdo, "SELECT {$column} FROM {$table} LIMIT 0")) {
+                $pdo->exec("ALTER TABLE {$table} ADD COLUMN {$column} {$definition}");
+            }
+        }
+    }
+
+    private static function canQuery(PDO $pdo, string $sql): bool
+    {
+        try {
+            $stmt = $pdo->query($sql);
+            if ($stmt !== false) {
+                $stmt->closeCursor();
+            }
+            return true;
+        } catch (PDOException $e) {
+            return false;
+        }
     }
 
     public static function reset(): void

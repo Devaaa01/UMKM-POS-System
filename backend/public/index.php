@@ -161,6 +161,18 @@ try {
     if ($method === 'POST' && preg_match('#^/api/orders/([^/]+)/reopen$#', $path, $m)) {
         jsonResponse(OrderController::reopenOrder($pdo, $m[1]), 200);
     }
+    if ($method === 'POST' && preg_match('#^/api/orders/([^/]+)/deliver$#', $path, $m)) {
+        jsonResponse(OrderController::deliverOrder($pdo, $m[1]), 200);
+    }
+    if ($method === 'POST' && preg_match('#^/api/orders/([^/]+)/bill$#', $path, $m)) {
+        jsonResponse(OrderController::billOrder($pdo, $m[1]), 200);
+    }
+    if ($method === 'POST' && preg_match('#^/api/orders/([^/]+)/pay$#', $path, $m)) {
+        jsonResponse(OrderController::payOrder($pdo, $m[1], getRequestBody()), 200);
+    }
+    if ($method === 'POST' && preg_match('#^/api/orders/([^/]+)/cancel$#', $path, $m)) {
+        jsonResponse(OrderController::cancelOrder($pdo, $m[1]), 200);
+    }
 
     // Transactions & Reports
     if ($method === 'GET' && $path === '/api/transactions') {

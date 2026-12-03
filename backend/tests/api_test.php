@@ -580,6 +580,265 @@ try {
         "Got status {$resRestore['status']}, success: " . (($resRestore['data']['success'] ?? false) ? 'YES' : 'NO')
     );
 
+    // SUITE 11: OPEN BILL (ORDER -> QUEUE -> PAY LATER / CANCEL)
+    echo "\n--- SUITE 11: Open Bill (Pay Later) ---\n";
+    $getStock = static function (int $ingredientId) use ($baseUrl): int {
+        foreach (apiRequest('GET', "{$baseUrl}/api/ingredients")['data'] ?? [] as $ing) {
+            if ((int) $ing['id'] === $ingredientId) {
+                return (int) $ing['stock'];
+            }
+        }
+        return -1;
+    };
+    $findTx = static function (string $id) use ($baseUrl): ?array {
+        foreach (apiRequest('GET', "{$baseUrl}/api/transactions?period=all")['data'] ?? [] as $t) {
+            if (($t['id'] ?? '') === $id) {
+                return $t;
+            }
+        }
+        return null;
+    };
+
+    // Product 2 (Ayam Paket Lengkap) uses 1x Ayam Potong (ingredient 1)
+    $stockBeforeOpen = $getStock(1);
+    $txCountBefore = count(apiRequest('GET', "{$baseUrl}/api/transactions?period=all")['data'] ?? []);
+    $resOpen = apiRequest('POST', "{$baseUrl}/api/orders", [
+        'order_type' => 'dine_in',
+        'customer_note' => 'Meja 7',
+        'pay_later' => true,
+        'items' => [['product_id' => 2, 'quantity' => 2, 'note' => 'Pedas']],
+    ]);
+    $openOrder = $resOpen['data']['order'] ?? [];
+    $openId = (string) ($openOrder['id'] ?? '');
+    $txCountAfter = count(apiRequest('GET', "{$baseUrl}/api/transactions?period=all")['data'] ?? []);
+    assertCheck(
+        $resOpen['status'] === 201 && $openId !== '' &&
+        ($openOrder['payment_status'] ?? '') === 'unpaid' &&
+        is_array($resOpen['data']) && array_key_exists('transaction', $resOpen['data']) && $resOpen['data']['transaction'] === null &&
+        $txCountAfter === $txCountBefore &&
+        $getStock(1) === $stockBeforeOpen - 2,
+        'OpenBill',
+        'POST /api/orders with pay_later queues an unpaid order, deducts stock once, records no transaction',
+        "Status {$resOpen['status']}, payment_status " . ($openOrder['payment_status'] ?? '-')
+    );
+
+    $unpaidIds = array_column(apiRequest('GET', "{$baseUrl}/api/orders?status=unpaid")['data'] ?? [], 'id');
+    $activeIds = array_column(apiRequest('GET', "{$baseUrl}/api/orders?status=active")['data'] ?? [], 'id');
+    assertCheck(
+        in_array($openId, $unpaidIds, true) && in_array($openId, $activeIds, true),
+        'OpenBill',
+        'GET /api/orders?status=unpaid and ?status=active both list the open bill',
+        'In unpaid: ' . (in_array($openId, $unpaidIds, true) ? 'YES' : 'NO')
+    );
+
+    $resSecond = apiRequest('POST', "{$baseUrl}/api/orders", [
+        'order_type' => 'takeaway',
+        'pay_later' => true,
+        'items' => [['product_id' => 21, 'quantity' => 1]],
+    ]);
+    $secondNumber = (int) ($resSecond['data']['order']['order_number'] ?? 0);
+    assertCheck(
+        $resSecond['status'] === 201 && $secondNumber > (int) ($openOrder['order_number'] ?? 0),
+        'OpenBill',
+        'Consecutive unpaid orders receive distinct, increasing order numbers',
+        'Numbers: ' . ($openOrder['order_number'] ?? '-') . " then {$secondNumber}"
+    );
+
+    $resShortPay = apiRequest('POST', "{$baseUrl}/api/orders/{$openId}/pay", [
+        'payment_method' => 'cash',
+        'cash_received' => 1000,
+    ]);
+    assertCheck(
+        $resShortPay['status'] === 400,
+        'OpenBill',
+        'POST /api/orders/:id/pay rejects insufficient cash with HTTP 400',
+        "Got status {$resShortPay['status']}"
+    );
+
+    $openTotal = (int) ($openOrder['total'] ?? 0);
+    $resPay = apiRequest('POST', "{$baseUrl}/api/orders/{$openId}/pay", [
+        'payment_method' => 'cash',
+        'cash_received' => $openTotal + 5000,
+    ]);
+    $paidTx = $resPay['data']['transaction'] ?? [];
+    $listedTx = $findTx((string) ($paidTx['id'] ?? ''));
+    assertCheck(
+        $resPay['status'] === 200 &&
+        ($resPay['data']['order']['payment_status'] ?? '') === 'paid' &&
+        (int) ($paidTx['change_amount'] ?? -1) === 5000 &&
+        ($paidTx['order_id'] ?? '') === $openId &&
+        $listedTx !== null && count($listedTx['items'] ?? []) === 1 &&
+        $getStock(1) === $stockBeforeOpen - 2,
+        'OpenBill',
+        'POST /api/orders/:id/pay records a linked transaction with its items and does not touch stock again',
+        "Status {$resPay['status']}"
+    );
+
+    $resPayAgain = apiRequest('POST', "{$baseUrl}/api/orders/{$openId}/pay", ['payment_method' => 'qris']);
+    $resCancelPaid = apiRequest('POST', "{$baseUrl}/api/orders/{$openId}/cancel");
+    assertCheck(
+        $resPayAgain['status'] === 400 && $resCancelPaid['status'] === 400,
+        'OpenBill',
+        'Paid orders cannot be paid twice or cancelled (HTTP 400)',
+        "Pay again: {$resPayAgain['status']}, cancel: {$resCancelPaid['status']}"
+    );
+
+    $stockBeforeCancel = $getStock(1);
+    $resCancelOrder = apiRequest('POST', "{$baseUrl}/api/orders", [
+        'order_type' => 'dine_in',
+        'pay_later' => true,
+        'items' => [['product_id' => 2, 'quantity' => 3]],
+    ]);
+    $cancelId = (string) ($resCancelOrder['data']['order']['id'] ?? '');
+    $stockAfterPlace = $getStock(1);
+    $resCancel = apiRequest('POST', "{$baseUrl}/api/orders/{$cancelId}/cancel");
+    $stillUnpaid = in_array($cancelId, array_column(apiRequest('GET', "{$baseUrl}/api/orders?status=unpaid")['data'] ?? [], 'id'), true);
+    assertCheck(
+        $resCancel['status'] === 200 &&
+        ($resCancel['data']['status'] ?? '') === 'cancelled' &&
+        $stockAfterPlace === $stockBeforeCancel - 3 &&
+        $getStock(1) === $stockBeforeCancel &&
+        !$stillUnpaid,
+        'OpenBill',
+        'POST /api/orders/:id/cancel cancels an unpaid order and restores its stock',
+        "Stock {$stockBeforeCancel} -> {$stockAfterPlace} -> " . $getStock(1)
+    );
+
+    $resPayCancelled = apiRequest('POST', "{$baseUrl}/api/orders/{$cancelId}/pay", ['payment_method' => 'qris']);
+    $resCancelTwice = apiRequest('POST', "{$baseUrl}/api/orders/{$cancelId}/cancel");
+    assertCheck(
+        $resPayCancelled['status'] === 400 && $resCancelTwice['status'] === 400,
+        'OpenBill',
+        'Cancelled orders cannot be paid or cancelled again (HTTP 400)',
+        "Pay: {$resPayCancelled['status']}, cancel again: {$resCancelTwice['status']}"
+    );
+
+    $stockBeforeVoid = $getStock(1);
+    $resVoidOpen = apiRequest('POST', "{$baseUrl}/api/transactions/" . ($paidTx['id'] ?? 'none') . '/void', [
+        'void_reason' => 'Tes void open bill',
+    ]);
+    assertCheck(
+        $resVoidOpen['status'] === 200 && $getStock(1) === $stockBeforeVoid + 2,
+        'OpenBill',
+        'Voiding a pay-later transaction restores exactly its own order stock',
+        "Stock {$stockBeforeVoid} -> " . $getStock(1)
+    );
+
+    // Cleanup: cancel the extra unpaid test order so it does not linger in the kitchen queue
+    $secondId = (string) ($resSecond['data']['order']['id'] ?? '');
+    if ($secondId !== '') {
+        apiRequest('POST', "{$baseUrl}/api/orders/{$secondId}/cancel");
+    }
+
+    // SUITE 12: DELIVERY STATUS (SERVED -> DELIVERED -> BACK TO SERVED)
+    echo "\n--- SUITE 12: Delivery Status ---\n";
+    $boardStatuses = static function () use ($baseUrl): array {
+        return array_column(apiRequest('GET', "{$baseUrl}/api/orders?status=board")['data'] ?? [], 'status', 'id');
+    };
+
+    $resServed = apiRequest('POST', "{$baseUrl}/api/orders", [
+        'order_type' => 'dine_in',
+        'payment_method' => 'qris',
+        'items' => [['product_id' => 21, 'quantity' => 1]],
+    ]);
+    $servedId = (string) ($resServed['data']['order']['id'] ?? '');
+    $servedTxId = (string) ($resServed['data']['transaction']['id'] ?? '');
+    $resServedComplete = apiRequest('POST', "{$baseUrl}/api/orders/{$servedId}/complete");
+    $resDeliver = apiRequest('POST', "{$baseUrl}/api/orders/{$servedId}/deliver");
+    $deliveredIds = array_column(apiRequest('GET', "{$baseUrl}/api/orders?status=delivered")['data'] ?? [], 'id');
+    $board = $boardStatuses();
+    assertCheck(
+        $resServedComplete['status'] === 200 &&
+        $resDeliver['status'] === 200 && ($resDeliver['data']['status'] ?? '') === 'delivered' &&
+        in_array($servedId, $deliveredIds, true) && ($board[$servedId] ?? '') === 'delivered',
+        'Delivery',
+        'POST /api/orders/:id/deliver marks a served order as delivered (listed in ?status=delivered and on the board)',
+        "Status {$resDeliver['status']}, board: " . ($board[$servedId] ?? 'missing')
+    );
+
+    $finishedAt = $resDeliver['data']['completed_at'] ?? null;
+    $resBackToServed = apiRequest('POST', "{$baseUrl}/api/orders/{$servedId}/complete");
+    assertCheck(
+        $resBackToServed['status'] === 200 &&
+        ($resBackToServed['data']['status'] ?? '') === 'completed' &&
+        $finishedAt !== null && ($resBackToServed['data']['completed_at'] ?? null) === $finishedAt,
+        'Delivery',
+        'POST /api/orders/:id/complete moves a delivered order back to served and keeps its finish time',
+        'completed_at ' . var_export($finishedAt, true) . ' -> ' . var_export($resBackToServed['data']['completed_at'] ?? null, true)
+    );
+
+    $resToCancel = apiRequest('POST', "{$baseUrl}/api/orders", [
+        'order_type' => 'takeaway',
+        'pay_later' => true,
+        'items' => [['product_id' => 21, 'quantity' => 1]],
+    ]);
+    $toCancelId = (string) ($resToCancel['data']['order']['id'] ?? '');
+    apiRequest('POST', "{$baseUrl}/api/orders/{$toCancelId}/cancel");
+    $resDeliverCancelled = apiRequest('POST', "{$baseUrl}/api/orders/{$toCancelId}/deliver");
+    $resDeliverMissing = apiRequest('POST', "{$baseUrl}/api/orders/Q-does-not-exist/deliver");
+    $board = $boardStatuses();
+    assertCheck(
+        $resDeliverCancelled['status'] === 400 && $resDeliverMissing['status'] === 404 && !isset($board[$toCancelId]),
+        'Delivery',
+        'Cancelled orders cannot be delivered and stay off the board; unknown orders return 404',
+        "Cancelled: {$resDeliverCancelled['status']}, missing: {$resDeliverMissing['status']}"
+    );
+
+    // Cleanup: void the test sale so it leaves the board and its stock returns
+    if ($servedTxId !== '') {
+        apiRequest('POST', "{$baseUrl}/api/transactions/{$servedTxId}/void", ['void_reason' => 'Test cleanup']);
+    }
+
+    // SUITE 13: LANJUT PEMBAYARAN (DELIVERED -> BILLING -> PAID)
+    echo "\n--- SUITE 13: Lanjut Pembayaran ---\n";
+    $resBillOrder = apiRequest('POST', "{$baseUrl}/api/orders", [
+        'order_type' => 'dine_in',
+        'pay_later' => true,
+        'items' => [['product_id' => 21, 'quantity' => 2]],
+    ]);
+    $billId = (string) ($resBillOrder['data']['order']['id'] ?? '');
+    $resBillTooEarly = apiRequest('POST', "{$baseUrl}/api/orders/{$billId}/bill");
+    apiRequest('POST', "{$baseUrl}/api/orders/{$billId}/deliver");
+    $resBill = apiRequest('POST', "{$baseUrl}/api/orders/{$billId}/bill");
+    $board = $boardStatuses();
+    assertCheck(
+        $resBillTooEarly['status'] === 400 &&
+        $resBill['status'] === 200 && ($resBill['data']['status'] ?? '') === 'billing' &&
+        ($board[$billId] ?? '') === 'billing',
+        'Billing',
+        'POST /api/orders/:id/bill moves a delivered unpaid order to billing (rejected before delivery)',
+        "Before delivery: {$resBillTooEarly['status']}, after: {$resBill['status']}"
+    );
+
+    $billTotal = (int) ($resBill['data']['total'] ?? 0);
+    $resBillPay = apiRequest('POST', "{$baseUrl}/api/orders/{$billId}/pay", [
+        'payment_method' => 'cash',
+        'cash_received' => $billTotal,
+    ]);
+    $billTxId = (string) ($resBillPay['data']['transaction']['id'] ?? '');
+    assertCheck(
+        $resBillPay['status'] === 200 &&
+        ($resBillPay['data']['order']['status'] ?? '') === 'delivered' &&
+        ($resBillPay['data']['order']['payment_status'] ?? '') === 'paid',
+        'Billing',
+        'Paying a billing order records it as delivered and paid',
+        "Status {$resBillPay['status']}, order status " . ($resBillPay['data']['order']['status'] ?? '-')
+    );
+
+    $resBillPaid = apiRequest('POST', "{$baseUrl}/api/orders/{$billId}/bill");
+    $resBillMissing = apiRequest('POST', "{$baseUrl}/api/orders/Q-does-not-exist/bill");
+    assertCheck(
+        $resBillPaid['status'] === 400 && $resBillMissing['status'] === 404,
+        'Billing',
+        'Paid orders cannot be billed again; unknown orders return 404',
+        "Paid: {$resBillPaid['status']}, missing: {$resBillMissing['status']}"
+    );
+
+    // Cleanup: void the test sale so it leaves the board and its stock returns
+    if ($billTxId !== '') {
+        apiRequest('POST', "{$baseUrl}/api/transactions/{$billTxId}/void", ['void_reason' => 'Test cleanup']);
+    }
+
 } finally {
     if ($spawnedPid !== null) {
         echo "\nShutting down temporary test server (PID: {$spawnedPid})...\n";

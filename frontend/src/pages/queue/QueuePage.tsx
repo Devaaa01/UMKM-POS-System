@@ -1,7 +1,12 @@
 import React, { useState, useRef, useEffect, useMemo } from 'react';
 import { usePos } from '../../context/PosContext';
 import { QueueCard } from './QueueCard';
+import { CheckoutModal } from '../cashier/CheckoutModal';
+import { InvoiceModal } from '../../components/invoice/InvoiceModal';
+import { ConfirmModal } from '../../components/ui/ConfirmModal';
+import { QueueOrder, Transaction } from '../../types';
 import { playKitchenChime } from '../../utils/audioAlert';
+import { formatOrderNumber } from '../../utils/orderNumber';
 
 const parseOrderTime = (timeStr: string): number => {
   if (!timeStr) return 0;
@@ -15,9 +20,20 @@ const parseOrderTime = (timeStr: string): number => {
   return isNaN(parsed) ? 0 : parsed;
 };
 
+type ViewMode = 'active' | 'delivered' | 'payment';
+
+// Handed to the customer. Data from before this change may still say 'completed'
+// (the former "Selesai Disajikan" stage); it is treated the same way.
+const isDelivered = (order: QueueOrder): boolean =>
+  order.status === 'delivered' || order.status === 'completed';
+
 export const QueuePage: React.FC = () => {
-  const { queueOrders, completeQueueOrder, reopenQueueOrder, showToast } = usePos();
-  const [viewMode, setViewMode] = useState<'active' | 'completed'>('active');
+  const { queueOrders, deliverQueueOrder, sendQueueOrderToPayment, cancelQueueOrder, showToast } =
+    usePos();
+  const [viewMode, setViewMode] = useState<ViewMode>('active');
+  const [payingOrder, setPayingOrder] = useState<QueueOrder | null>(null);
+  const [cancellingOrder, setCancellingOrder] = useState<QueueOrder | null>(null);
+  const [paidTx, setPaidTx] = useState<Transaction | null>(null);
 
   const activeOrders = useMemo(() => {
     return queueOrders
@@ -30,18 +46,22 @@ export const QueuePage: React.FC = () => {
       });
   }, [queueOrders]);
 
-  const completedOrders = useMemo(() => {
+  const deliveredOrders = useMemo(() => {
     return queueOrders
-      .filter((o) => o.status === 'completed')
-      .sort((a, b) => {
-        const timeA = parseOrderTime(a.createdAt);
-        const timeB = parseOrderTime(b.createdAt);
-        return timeB - timeA;
-      });
+      .filter(isDelivered)
+      .sort((a, b) => parseOrderTime(b.createdAt) - parseOrderTime(a.createdAt));
+  }, [queueOrders]);
+
+  // Sent to the cashier with "Lanjut Pembayaran", waiting to be paid
+  const paymentOrders = useMemo(() => {
+    return queueOrders
+      .filter((o) => o.status === 'billing')
+      .sort((a, b) => parseOrderTime(a.createdAt) - parseOrderTime(b.createdAt));
   }, [queueOrders]);
 
   const activeCount = activeOrders.length;
-  const completedCount = completedOrders.length;
+  const deliveredCount = deliveredOrders.length;
+  const paymentCount = paymentOrders.length;
 
   const prevActiveCountRef = useRef(activeCount);
   useEffect(() => {
@@ -51,12 +71,26 @@ export const QueuePage: React.FC = () => {
     prevActiveCountRef.current = activeCount;
   }, [activeCount]);
 
-  const handleComplete = (id: string, queuePosition: number) => {
-    completeQueueOrder(id);
-    showToast(`Pesanan #${queuePosition} selesai disajikan.`);
+  const handleDeliver = (order: QueueOrder) => {
+    deliverQueueOrder(order.id);
+    showToast(`Pesanan ${formatOrderNumber(order.orderNumber)} sudah diantarkan`);
   };
 
-  const displayedOrders = viewMode === 'active' ? activeOrders : completedOrders;
+  const handleContinueToPayment = (order: QueueOrder) => {
+    sendQueueOrderToPayment(order.id);
+    setViewMode('payment');
+    showToast(`Pesanan ${formatOrderNumber(order.orderNumber)} masuk Pembayaran`);
+  };
+
+  const displayedOrders =
+    viewMode === 'active' ? activeOrders : viewMode === 'delivered' ? deliveredOrders : paymentOrders;
+
+  const tabClass = (mode: ViewMode): string =>
+    `flex-1 sm:flex-none px-2 sm:px-4 py-1.5 text-xs leading-tight ${
+      viewMode === mode
+        ? 'bg-surface text-ink font-semibold shadow-2xs border border-border rounded-lg'
+        : 'text-ink-secondary'
+    }`;
 
   return (
     <div className="space-y-4 pb-24 md:pb-8">
@@ -66,48 +100,87 @@ export const QueuePage: React.FC = () => {
           <p className="text-xs text-ink-secondary mt-0.5">
             Daftar pesanan aktif yang perlu disiapkan dapur (berurutan dari yang pertama masuk).
           </p>
+          {paymentCount > 0 && viewMode !== 'payment' && (
+            <button
+              type="button"
+              id="queue-payment-hint"
+              onClick={() => setViewMode('payment')}
+              className="text-[11px] text-rose-700 font-medium mt-1 underline underline-offset-2 cursor-pointer text-left"
+            >
+              {paymentCount} pesanan menunggu pembayaran. Buka tab Pembayaran
+            </button>
+          )}
         </div>
-        <div className="inline-flex bg-subtle p-1 rounded-xl border border-border">
-          <button
-            type="button"
-            onClick={() => setViewMode('active')}
-            className={viewMode === 'active' ? 'bg-surface text-ink font-semibold shadow-2xs border border-border px-4 py-1.5 rounded-lg text-xs' : 'text-ink-secondary px-4 py-1.5 text-xs'}
-          >
+        <div className="flex sm:inline-flex w-full sm:w-auto bg-subtle p-1 rounded-xl border border-border">
+          <button type="button" onClick={() => setViewMode('active')} className={tabClass('active')}>
             Antrean Aktif ({activeCount})
           </button>
-          <button
-            type="button"
-            onClick={() => setViewMode('completed')}
-            className={viewMode === 'completed' ? 'bg-surface text-ink font-semibold shadow-2xs border border-border px-4 py-1.5 rounded-lg text-xs' : 'text-ink-secondary px-4 py-1.5 text-xs'}
-          >
-            Selesai Disajikan ({completedCount})
+          <button type="button" onClick={() => setViewMode('delivered')} className={tabClass('delivered')}>
+            Sudah Diantarkan ({deliveredCount})
+          </button>
+          <button type="button" onClick={() => setViewMode('payment')} className={tabClass('payment')}>
+            Pembayaran ({paymentCount})
           </button>
         </div>
       </div>
 
       {displayedOrders.length > 0 ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
-          {displayedOrders.map((order, idx) => {
-            const queuePosition = idx + 1;
-            return (
-              <QueueCard
-                key={order.id}
-                order={order}
-                queuePosition={queuePosition}
-                isCompleted={viewMode === 'completed'}
-                onComplete={(id) => handleComplete(id, queuePosition)}
-                onReopen={(id) => reopenQueueOrder(id)}
-              />
-            );
-          })}
+          {displayedOrders.map((order, idx) => (
+            <QueueCard
+              key={order.id}
+              order={order}
+              queuePosition={idx + 1}
+              view={viewMode}
+              onDeliver={() => handleDeliver(order)}
+              onContinueToPayment={() => handleContinueToPayment(order)}
+              onPay={() => setPayingOrder(order)}
+              onCancel={() => setCancellingOrder(order)}
+            />
+          ))}
         </div>
       ) : (
         <div className="col-span-full py-16 text-center text-ink-tertiary text-xs bg-surface border border-border rounded-xl">
           {viewMode === 'active'
             ? 'Tidak ada antrean pesanan aktif saat ini'
-            : 'Belum ada pesanan yang selesai disajikan'}
+            : viewMode === 'delivered'
+              ? 'Belum ada pesanan yang sudah diantarkan'
+              : 'Tidak ada pesanan yang menunggu pembayaran'}
         </div>
       )}
+
+      {/* Payment for an unpaid (open bill) order */}
+      <CheckoutModal
+        isOpen={payingOrder !== null}
+        order={payingOrder}
+        onClose={() => setPayingOrder(null)}
+        onSuccess={(tx) => {
+          setPayingOrder(null);
+          setPaidTx(tx);
+        }}
+      />
+
+      {/* Receipt after payment: print, WhatsApp, PNG */}
+      <InvoiceModal
+        isOpen={paidTx !== null}
+        onClose={() => setPaidTx(null)}
+        transaction={paidTx}
+      />
+
+      <ConfirmModal
+        isOpen={cancellingOrder !== null}
+        onClose={() => setCancellingOrder(null)}
+        onConfirm={() => {
+          if (cancellingOrder) {
+            void cancelQueueOrder(cancellingOrder.id);
+          }
+        }}
+        title={`Batalkan pesanan ${cancellingOrder ? formatOrderNumber(cancellingOrder.orderNumber) : ''}?`}
+        message="Pesanan dihapus dari antrean dan stok bahan baku dikembalikan. Pesanan ini belum dibayar, jadi tidak ada transaksi yang tercatat di laporan."
+        confirmLabel="Batalkan Pesanan"
+        cancelLabel="Kembali"
+        variant="danger"
+      />
     </div>
   );
 };
