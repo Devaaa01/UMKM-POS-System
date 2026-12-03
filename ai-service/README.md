@@ -111,6 +111,10 @@ Membandingkan `gemini-3.5-flash-lite` dan `gemini-3.8-flash` dengan 30 panggilan
 
 Rencana awal membandingkan Flash dan Pro, tetapi model Pro tidak tersedia di free tier.
 
+## Deploy
+
+Langkah deploy ke Render dan cara mengujinya ada di [docs/DEPLOY.md](docs/DEPLOY.md).
+
 ## Kontrak API
 
 Lihat [docs/API_CONTRACT.md](docs/API_CONTRACT.md). Sumber kebenarannya `app/schemas.py`.
