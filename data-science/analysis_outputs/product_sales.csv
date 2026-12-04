@@ -1,0 +1,25 @@
+﻿product_id,product_name,category,quantity,revenue
+21,Es Teh Manis,minuman,2792,13960000
+2,Ayam Paket Lengkap,ayam,2247,44940000
+3,Ayam + Nasi,ayam,1604,28872000
+10,Lele Paket Lengkap,lele,1382,23494000
+17,Tahu,tambahan,1034,1034000
+22,Vit Botol 550ml,minuman,1009,4036000
+6,Nila Paket Lengkap,nila,999,22977000
+18,Tempe,tambahan,949,949000
+11,Lele + Nasi,lele,908,13620000
+19,Nasi Putih,tambahan,701,2804000
+13,Sate Kulit,tambahan,565,2260000
+24,Teh Pucuk,minuman,525,2625000
+23,Le Mineral 600ml,minuman,503,2515000
+7,Nila + Nasi,nila,483,10143000
+4,Ayam,ayam,478,7170000
+20,Teh Manis Hangat,minuman,478,1912000
+1,Ayam Paket Special,ayam,396,11880000
+15,Sate Usus,tambahan,359,1077000
+14,Sate Ati Ampela,tambahan,346,1038000
+12,Lele,lele,301,3311000
+16,Kepala Ayam,tambahan,202,606000
+8,Nila,nila,199,3383000
+5,Nila Paket Special,nila,189,6615000
+9,Lele Paket Special,lele,173,4671000
