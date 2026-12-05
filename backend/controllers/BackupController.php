@@ -38,6 +38,15 @@ class BackupController
         if (!is_array($tablesData)) {
             throw new InvalidArgumentException('Invalid backup payload', 400);
         }
+        // Checked before anything is deleted: an incomplete file must not wipe the data
+        foreach (self::TABLES as $table) {
+            if (!is_array($tablesData[$table] ?? null)) {
+                throw new InvalidArgumentException("Backup tidak lengkap: tabel {$table} tidak ada. Data lama tidak diubah.", 400);
+            }
+        }
+        if ($tablesData['products'] === []) {
+            throw new InvalidArgumentException('Backup tidak berisi menu. Data lama tidak diubah.', 400);
+        }
 
         $isSqlite = ($pdo->getAttribute(PDO::ATTR_DRIVER_NAME) === 'sqlite');
 
@@ -71,6 +80,12 @@ class BackupController
                         continue;
                     }
                     $cols = array_keys($row);
+                    // Column names go into the SQL text, so only plain names are allowed
+                    foreach ($cols as $col) {
+                        if (preg_match('/^[a-z_]+$/', (string) $col) !== 1) {
+                            throw new InvalidArgumentException("Backup tidak valid: nama kolom di tabel {$table}", 400);
+                        }
+                    }
                     $colNames = implode(',', array_map(static fn($c) => "`{$c}`", $cols));
                     $placeholders = implode(',', array_fill(0, count($cols), '?'));
                     $sql = "INSERT INTO `{$table}` ({$colNames}) VALUES ({$placeholders})";

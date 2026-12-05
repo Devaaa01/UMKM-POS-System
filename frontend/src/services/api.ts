@@ -81,6 +81,13 @@ export const setAuthToken = (token: string | null): void => {
   authToken = token;
 };
 
+let onUnauthorized: (() => void) | null = null;
+
+// Called when the server no longer accepts the session
+export const setUnauthorizedHandler = (handler: (() => void) | null): void => {
+  onUnauthorized = handler;
+};
+
 export const getApiBaseUrl = (): string => {
   if (customBaseUrl) return customBaseUrl;
   const envUrl = (import.meta as unknown as { env?: { VITE_API_BASE_URL?: string } }).env?.VITE_API_BASE_URL;
@@ -119,6 +126,7 @@ async function request<T>(endpoint: string, options: RequestInit = {}): Promise<
     const data = isJson ? await res.json() : await res.text();
 
     if (!res.ok) {
+      if (res.status === 401 && cleanEndpoint !== '/auth/login') onUnauthorized?.();
       const errorMsg =
         (typeof data === 'object' && data !== null && ('error' in data || 'message' in data))
           ? (data as { error?: string; message?: string }).message || (data as { error?: string }).error || 'Request failed'

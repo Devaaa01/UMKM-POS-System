@@ -100,6 +100,13 @@ try {
         jsonResponse(AuthController::me($pdo, getBearerToken() ?? ''), 200);
     }
 
+    // Every route below needs a login; backup and restore are for the owner only.
+    // The /api/ai/* routes check the login themselves (AiController).
+    if (!str_starts_with($path, '/api/ai/')) {
+        $roles = str_starts_with($path, '/api/backup') ? ['owner'] : [];
+        AuthController::requireUser($pdo, getBearerToken(), $roles);
+    }
+
     // Categories
     if ($method === 'GET' && $path === '/api/categories') {
         jsonResponse(CategoryController::getAll($pdo), 200);

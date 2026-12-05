@@ -71,15 +71,19 @@ if ($isLive) {
     echo "Test server running on {$baseUrl} (PID: {$spawnedPid})\n\n";
 }
 
+$sessionToken = null;
+
+// A null token means "use the logged-in session"; pass '' to send no token at all.
 function apiRequest(string $method, string $url, ?array $body = null, ?string $token = null): array
 {
+    $token ??= $GLOBALS['sessionToken'];
     $ch = curl_init($url);
     $headers = [
         'Content-Type: application/json',
         'Accept: application/json',
     ];
 
-    if ($token !== null) {
+    if ($token !== null && $token !== '') {
         $headers[] = "Authorization: Bearer {$token}";
     }
 
@@ -170,7 +174,8 @@ try {
     );
 
     // Unauthorized without token
-    $resMeNoAuth = apiRequest('GET', "{$baseUrl}/api/auth/me");
+    $sessionToken = $token;
+    $resMeNoAuth = apiRequest('GET', "{$baseUrl}/api/auth/me", null, '');
     assertCheck(
         $resMeNoAuth['status'] === 401,
         'Auth',
@@ -839,6 +844,61 @@ try {
         apiRequest('POST', "{$baseUrl}/api/transactions/{$billTxId}/void", ['void_reason' => 'Test cleanup']);
     }
 
+
+    // SUITE: SECURITY
+    echo "\n--- SUITE: Security ---\n";
+    $protected = [
+        ['GET', '/api/products'], ['GET', '/api/transactions'], ['POST', '/api/orders'],
+        ['DELETE', '/api/products/1'], ['GET', '/api/backup'], ['POST', '/api/backup/restore'],
+    ];
+    $open = [];
+    foreach ($protected as [$m, $route]) {
+        if (apiRequest($m, "{$baseUrl}{$route}", null, '')['status'] !== 401) {
+            $open[] = "{$m} {$route}";
+        }
+    }
+    assertCheck($open === [], 'Security', 'Protected routes return 401 without a token', implode(', ', $open));
+
+    $productsBefore = count(apiRequest('GET', "{$baseUrl}/api/products")['data'] ?? []);
+    $resEmptyRestore = apiRequest('POST', "{$baseUrl}/api/backup/restore", []);
+    $resPartialRestore = apiRequest('POST', "{$baseUrl}/api/backup/restore", ['tables' => ['products' => []]]);
+    $productsAfter = count(apiRequest('GET', "{$baseUrl}/api/products")['data'] ?? []);
+    assertCheck(
+        $resEmptyRestore['status'] === 400 && $resPartialRestore['status'] === 400 && $productsAfter === $productsBefore && $productsAfter > 0,
+        'Security',
+        'An empty or partial restore is rejected and keeps the data',
+        "status {$resEmptyRestore['status']}/{$resPartialRestore['status']}, products {$productsBefore} -> {$productsAfter}"
+    );
+
+    $price = 0;
+    foreach (apiRequest('GET', "{$baseUrl}/api/products")['data'] ?? [] as $product) {
+        if ((int) $product['id'] === 1) {
+            $price = (int) $product['price'];
+        }
+    }
+    $resCheap = apiRequest('POST', "{$baseUrl}/api/orders", [
+        'order_type' => 'dine_in',
+        'pay_later' => true,
+        'total' => 1,
+        'items' => [['product_id' => 1, 'product_name' => 'Palsu', 'product_price' => 1, 'quantity' => 2]],
+    ]);
+    $cheap = $resCheap['data']['order'] ?? [];
+    assertCheck(
+        $price > 0 && (int) ($cheap['total'] ?? 0) === $price * 2 && (int) ($cheap['items'][0]['product_price'] ?? 0) === $price && ($cheap['items'][0]['product_name'] ?? '') !== 'Palsu',
+        'Security',
+        'Order price, name and total come from the database, not the client',
+        "price {$price}, got total " . ($cheap['total'] ?? 'none')
+    );
+    if (!empty($cheap['id'])) {
+        apiRequest('POST', "{$baseUrl}/api/orders/{$cheap['id']}/cancel");
+    }
+
+    $resBadType = apiRequest('POST', "{$baseUrl}/api/orders", [
+        'order_type' => 'gratis',
+        'pay_later' => true,
+        'items' => [['product_id' => 1, 'quantity' => 1]],
+    ]);
+    assertCheck($resBadType['status'] === 400, 'Security', 'Unknown order_type is rejected', "status {$resBadType['status']}");
 } finally {
     if ($spawnedPid !== null) {
         echo "\nShutting down temporary test server (PID: {$spawnedPid})...\n";

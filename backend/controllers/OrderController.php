@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 class OrderController
 {
+    private const ORDER_TYPES = ['dine_in', 'takeaway'];
+
     public static function getOrders(PDO $pdo, string $status = 'active'): array
     {
         if ($status === 'completed') {
@@ -150,6 +152,10 @@ class OrderController
         }
 
         $payLater = filter_var($data['pay_later'] ?? false, FILTER_VALIDATE_BOOLEAN);
+        $orderType = (string) ($data['order_type'] ?? 'dine_in');
+        if (!in_array($orderType, self::ORDER_TYPES, true)) {
+            throw new InvalidArgumentException('Unknown order_type', 400);
+        }
 
         $pdo->beginTransaction();
         try {
@@ -170,8 +176,9 @@ class OrderController
                     throw new RuntimeException("Product with ID {$pId} not found", 404);
                 }
 
-                $pName = (string) ($item['product_name'] ?? $prod['name']);
-                $pPrice = isset($item['product_price']) ? (int) $item['product_price'] : (int) $prod['price'];
+                // Name and price always come from the database, never from the client
+                $pName = (string) $prod['name'];
+                $pPrice = (int) $prod['price'];
                 $totalAmount += ($pPrice * $qty);
 
                 $resolvedItems[] = [
@@ -193,7 +200,7 @@ class OrderController
                 }
             }
 
-            $orderTotal = isset($data['total']) ? (int) $data['total'] : $totalAmount;
+            $orderTotal = $totalAmount;
             $paymentMethod = null;
             $cashReceived = null;
             $changeAmount = 0;
@@ -221,7 +228,6 @@ class OrderController
             $orderNumber = ((int) $numStmt->fetch()['cnt']) + 1;
 
             $orderId = 'Q-' . uniqid();
-            $orderType = (string) ($data['order_type'] ?? 'dine_in');
             $customerNote = trim((string) ($data['customer_note'] ?? ''));
 
             // 4. Insert into orders

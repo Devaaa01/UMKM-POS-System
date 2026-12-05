@@ -22,6 +22,7 @@ import {
 } from '../data/seedData';
 import { api, ApiError } from '../services/api';
 import { formatOrderNumber } from '../utils/orderNumber';
+import { useAuth } from './AuthContext';
 
 // status 0 = the request never reached the backend (offline / server down)
 const isNetworkError = (err: unknown): boolean => err instanceof ApiError && err.status === 0;
@@ -239,8 +240,11 @@ export const PosProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   }, [transactions]);
 
   const [isOnline, setIsOnline] = useState<boolean>(true);
+  const { token } = useAuth();
 
   useEffect(() => {
+    // The API needs a login, so load server data only once there is one (and again after re-login)
+    if (!token) return;
     let isMounted = true;
     const syncWithServer = async () => {
       try {
@@ -296,7 +300,7 @@ export const PosProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     return () => {
       isMounted = false;
     };
-  }, []);
+  }, [token]);
 
   const [cart, setCart] = useState<CartItem[]>([]);
   const [orderType, setOrderType] = useState<OrderType>('dine_in');

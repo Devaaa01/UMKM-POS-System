@@ -265,7 +265,7 @@ try {
         'pay_later' => true,
         'total' => 20000,
         'items' => [['product_id' => 2, 'product_name' => 'Ayam Paket Lengkap', 'product_price' => 20000, 'quantity' => 1]],
-    ]);
+    ], $token);
     $createdAt = (string) ($order['data']['order']['created_at'] ?? '');
     check('[WIB] A new order is stamped with the current WIB time', $createdAt !== '' && abs(strtotime($createdAt) - time()) < 120, "created_at {$createdAt}, now " . date('Y-m-d H:i:s'));
 
@@ -283,6 +283,10 @@ try {
     check('[Auth] An unknown token returns 401', $badToken['status'] === 401, "status {$badToken['status']}");
     check('[Auth] An expired token returns 401', $expired['status'] === 401, "status {$expired['status']}");
     check('[Auth] A non-owner role returns 403', $cashier['status'] === 403, "status {$cashier['status']}");
+    $export = api('GET', "{$base}/api/backup", null, 'token-kasir');
+    $restore = api('POST', "{$base}/api/backup/restore", [], 'token-kasir');
+    $menu = api('GET', "{$base}/api/products", null, 'token-kasir');
+    check('[Auth] A non-owner cannot export or restore a backup but can read the menu', $export['status'] === 403 && $restore['status'] === 403 && $menu['status'] === 200, "status {$export['status']}/{$restore['status']}/{$menu['status']}");
     check('[Auth] Rejected requests never reach the AI service', count(mockRequests()) === $requests);
     $me = api('GET', "{$base}/api/auth/me", null, 'token-kedaluwarsa');
     check('[Auth] /api/auth/me also rejects an expired token', $me['status'] === 401, "status {$me['status']}");
@@ -304,7 +308,7 @@ try {
     check('[Payload] Matches the SalesSummary schema', $problems === [], implode('; ', $problems));
     check('[Payload] period and timezone', ($summary['period'] ?? '') === '7days' && ($summary['timezone'] ?? '') === 'Asia/Jakarta');
 
-    $report = api('GET', "{$base}/api/reports/summary?period=7days");
+    $report = api('GET', "{$base}/api/reports/summary?period=7days", null, $token);
     $sameAsReport = true;
     foreach (['total_omset', 'order_count', 'portions_sold', 'avg_order', 'void_count'] as $key) {
         $sameAsReport = $sameAsReport && ($report['data'][$key] ?? null) === ($summary['kpi'][$key] ?? null);
