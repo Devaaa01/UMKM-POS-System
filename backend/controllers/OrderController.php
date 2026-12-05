@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 class OrderController
 {
-    private const ORDER_TYPES = ['dine_in', 'takeaway'];
+    // Delivery apps collect the money themselves, so it never reaches the cash drawer or QRIS
+    private const APP_CHANNELS = ['grabfood', 'shopeefood', 'gofood'];
+    private const ORDER_TYPES = ['dine_in', 'takeaway', 'whatsapp', 'grabfood', 'shopeefood', 'gofood'];
     private const OFFLINE_DAYS = 7;
 
     public static function getOrders(PDO $pdo, string $status = 'active'): array
@@ -114,19 +116,25 @@ class OrderController
      * Validates payment input against the bill total.
      * Returns [paymentMethod, cashReceived, changeAmount].
      */
-    private static function resolvePayment(array $data, int $total): array
+    private static function resolvePayment(array $data, int $total, string $orderType): array
     {
-        $paymentMethod = (string) ($data['payment_method'] ?? 'cash');
+        $paymentMethod = strtolower((string) ($data['payment_method'] ?? 'cash'));
+        if (!in_array($paymentMethod, ['cash', 'qris', 'platform'], true)) {
+            throw new InvalidArgumentException('Unknown payment_method', 400);
+        }
+        if (($paymentMethod === 'platform') !== in_array($orderType, self::APP_CHANNELS, true)) {
+            throw new InvalidArgumentException("payment_method {$paymentMethod} is not allowed for {$orderType}", 400);
+        }
         $cashReceived = isset($data['cash_received']) ? (int) $data['cash_received'] : null;
         $changeAmount = 0;
 
-        if (strtolower($paymentMethod) === 'cash') {
+        if ($paymentMethod === 'cash') {
             if ($cashReceived === null || $cashReceived < $total) {
                 throw new InvalidArgumentException("Cash received ({$cashReceived}) is less than total ({$total})", 400);
             }
             $changeAmount = $cashReceived - $total;
         } else {
-            $cashReceived = $cashReceived ?? $total;
+            $cashReceived = $paymentMethod === 'platform' ? $total : ($cashReceived ?? $total);
         }
 
         return [$paymentMethod, $cashReceived, $changeAmount];
@@ -238,7 +246,7 @@ class OrderController
             $cashReceived = null;
             $changeAmount = 0;
             if (!$payLater) {
-                [$paymentMethod, $cashReceived, $changeAmount] = self::resolvePayment($data, $orderTotal);
+                [$paymentMethod, $cashReceived, $changeAmount] = self::resolvePayment($data, $orderTotal, $orderType);
             }
 
             // 2. Validate ingredient stock
@@ -350,7 +358,7 @@ class OrderController
             }
 
             $total = (int) $order['total'];
-            [$paymentMethod, $cashReceived, $changeAmount] = self::resolvePayment($data, $total);
+            [$paymentMethod, $cashReceived, $changeAmount] = self::resolvePayment($data, $total, (string) ($order['order_type'] ?? 'dine_in'));
 
             // Guarded update so the same bill can never be paid twice.
             // An order waiting at the cashier ('billing') returns to 'delivered' once paid.

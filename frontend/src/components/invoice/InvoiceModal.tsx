@@ -18,6 +18,7 @@ import {
   printReceipt,
 } from '../../utils/invoiceGenerator';
 import { usePos } from '../../context/PosContext';
+import { paymentLabel, receiptTypeLabel } from '../../utils/channels';
 
 export interface InvoiceModalProps {
   isOpen: boolean;
@@ -62,10 +63,9 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({
   const orderNum = transaction.orderNumber
     ? `#${String(transaction.orderNumber).padStart(3, '0')}`
     : transaction.id.slice(-6);
-  const isDineIn = transaction.orderType === 'dine_in';
-  const typeLabel = isDineIn ? 'Makan di Tempat' : 'Bungkus (Takeaway)';
+  const typeLabel = receiptTypeLabel(transaction.orderType);
   const formattedDate = formatTxDate(transaction.timestamp);
-  const paymentLabel = transaction.paymentMethod === 'cash' ? 'Tunai' : 'QRIS';
+  const methodLabel = paymentLabel(transaction.paymentMethod);
 
   const handleSendWhatsApp = () => {
     const url = getWhatsAppShareUrl(transaction, customerPhone);
@@ -163,7 +163,7 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({
               </div>
               <div className="flex justify-between">
                 <span>Tipe: <strong className="text-gray-900">{typeLabel}</strong></span>
-                <span>Metode: <strong className="text-gray-900">{paymentLabel}</strong></span>
+                <span>Metode: <strong className="text-gray-900">{methodLabel}</strong></span>
               </div>
             </div>
 

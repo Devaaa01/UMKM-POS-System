@@ -979,6 +979,63 @@ try {
         'created_at ' . ($old['data']['order']['created_at'] ?? 'none') . ", bad id status {$badId['status']}"
     );
     apiRequest('POST', "{$baseUrl}/api/orders/Q-C-old{$uniq}/cancel");
+
+    echo "\n--- SUITE: Sales channels ---\n";
+    $place = static fn(string $type): array => apiRequest('POST', "{$baseUrl}/api/orders", [
+        'order_type' => $type,
+        'pay_later' => true,
+        'items' => [['product_id' => 1, 'quantity' => 1]],
+    ]);
+    $pay = static fn(string $id, string $method): array => apiRequest('POST', "{$baseUrl}/api/orders/{$id}/pay", [
+        'payment_method' => $method,
+        'cash_received' => 100000,
+    ]);
+    apiRequest('POST', "{$baseUrl}/api/ingredients/restock-all");
+
+    $accepted = [];
+    $paidRows = [];
+    foreach (['whatsapp' => 'qris', 'grabfood' => 'platform', 'shopeefood' => 'platform', 'gofood' => 'platform'] as $type => $method) {
+        $order = $place($type)['data']['order'] ?? [];
+        $accepted[$type] = $order['order_type'] ?? null;
+        $paidRows[$type] = $pay((string) ($order['id'] ?? 'none'), $method)['data']['transaction'] ?? [];
+    }
+    assertCheck(
+        array_keys($accepted) === array_values($accepted),
+        'Channel',
+        'WhatsApp, GrabFood, ShopeeFood and GoFood orders are accepted',
+        json_encode($accepted)
+    );
+    $gofood = $paidRows['gofood'];
+    assertCheck(
+        ($gofood['order_type'] ?? '') === 'gofood' && ($gofood['payment_method'] ?? '') === 'platform'
+            && (int) ($gofood['change_amount'] ?? -1) === 0
+            && (int) ($gofood['cash_received'] ?? -1) === (int) ($gofood['total'] ?? -2),
+        'Channel',
+        'An app order is recorded as paid through the platform, with no change',
+        json_encode($gofood)
+    );
+
+    $appOrder = (string) ($place('grabfood')['data']['order']['id'] ?? 'none');
+    $walkIn = (string) ($place('dine_in')['data']['order']['id'] ?? 'none');
+    $statuses = [
+        $pay($appOrder, 'cash')['status'],
+        $pay($appOrder, 'qris')['status'],
+        $pay($walkIn, 'platform')['status'],
+        $pay($walkIn, 'voucher')['status'],
+    ];
+    assertCheck(
+        $statuses === [400, 400, 400, 400],
+        'Channel',
+        'App orders cannot be paid by cash or QRIS, other orders cannot use platform, unknown methods are rejected',
+        json_encode($statuses)
+    );
+    apiRequest('POST', "{$baseUrl}/api/orders/{$appOrder}/cancel");
+    apiRequest('POST', "{$baseUrl}/api/orders/{$walkIn}/cancel");
+    foreach ($paidRows as $row) {
+        if (isset($row['id'])) {
+            apiRequest('POST', "{$baseUrl}/api/transactions/{$row['id']}/void", ['void_reason' => 'test']);
+        }
+    }
 } finally {
     if ($spawnedPid !== null) {
         echo "\nShutting down temporary test server (PID: {$spawnedPid})...\n";

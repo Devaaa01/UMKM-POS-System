@@ -4,6 +4,7 @@ import { usePos } from '../../context/PosContext';
 import { PaymentMethod, QueueOrder, Transaction } from '../../types';
 import { getQuickCashOptions } from '../../utils/quickCash';
 import { formatOrderNumber } from '../../utils/orderNumber';
+import { isAppOrder, orderTypeLabel } from '../../utils/channels';
 
 export interface CheckoutModalProps {
   isOpen: boolean;
@@ -22,7 +23,9 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
   const { payQueueOrder, showToast } = usePos();
 
   const total = order?.total ?? 0;
-  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('cash');
+  const [chosenMethod, setPaymentMethod] = useState<PaymentMethod>('cash');
+  const isApp = order ? isAppOrder(order.orderType) : false;
+  const paymentMethod: PaymentMethod = isApp ? 'platform' : chosenMethod;
   const [cashReceived, setCashReceived] = useState<number | ''>(total);
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
 
@@ -107,7 +110,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
             {order && (
               <p className="text-[11px] text-ink-secondary mt-0.5" id="checkout-order-label">
                 Pesanan {formatOrderNumber(order.orderNumber)} ·{' '}
-                {order.orderType === 'dine_in' ? 'Makan Sini' : 'Bungkus'}
+                {orderTypeLabel(order.orderType)}
               </p>
             )}
           </div>
@@ -146,32 +149,41 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
           </span>
         </div>
 
-        <div className="grid grid-cols-2 gap-2 text-xs font-semibold">
-          <button
-            type="button"
-            id="pay-method-cash"
-            onClick={() => setPaymentMethod('cash')}
-            className={`btn-touch py-2 rounded-lg border cursor-pointer transition ${
-              paymentMethod === 'cash'
-                ? 'border-accent bg-accent-soft text-accent-text'
-                : 'border-border bg-surface text-ink-secondary hover:text-ink'
-            }`}
+        {order && isApp ? (
+          <p
+            id="platform-payment-info"
+            className="bg-accent-soft text-accent-text border border-accent rounded-lg p-2.5 text-xs text-center"
           >
-            Uang Tunai
-          </button>
-          <button
-            type="button"
-            id="pay-method-qris"
-            onClick={() => setPaymentMethod('qris')}
-            className={`btn-touch py-2 rounded-lg border cursor-pointer transition ${
-              paymentMethod === 'qris'
-                ? 'border-accent bg-accent-soft text-accent-text'
-                : 'border-border bg-surface text-ink-secondary hover:text-ink'
-            }`}
-          >
-            QRIS Statis
-          </button>
-        </div>
+            Dibayar lewat aplikasi {orderTypeLabel(order.orderType)}. Uang tidak masuk laci kas.
+          </p>
+        ) : (
+          <div className="grid grid-cols-2 gap-2 text-xs font-semibold">
+            <button
+              type="button"
+              id="pay-method-cash"
+              onClick={() => setPaymentMethod('cash')}
+              className={`btn-touch py-2 rounded-lg border cursor-pointer transition ${
+                paymentMethod === 'cash'
+                  ? 'border-accent bg-accent-soft text-accent-text'
+                  : 'border-border bg-surface text-ink-secondary hover:text-ink'
+              }`}
+            >
+              Uang Tunai
+            </button>
+            <button
+              type="button"
+              id="pay-method-qris"
+              onClick={() => setPaymentMethod('qris')}
+              className={`btn-touch py-2 rounded-lg border cursor-pointer transition ${
+                paymentMethod === 'qris'
+                  ? 'border-accent bg-accent-soft text-accent-text'
+                  : 'border-border bg-surface text-ink-secondary hover:text-ink'
+              }`}
+            >
+              QRIS Statis
+            </button>
+          </div>
+        )}
 
         {paymentMethod === 'cash' && (
           <div id="cash-payment-form" className="space-y-3">

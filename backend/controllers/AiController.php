@@ -303,7 +303,7 @@ class AiController
         return $hours;
     }
 
-    /** Orders and revenue per sales channel. The cashier records dine_in and takeaway for now. */
+    /** Orders and revenue per sales channel. */
     private static function salesByChannel(PDO $pdo, string $from): array
     {
         $stmt = $pdo->prepare("

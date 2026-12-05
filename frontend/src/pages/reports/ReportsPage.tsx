@@ -4,6 +4,7 @@ import { usePos } from '../../context/PosContext';
 import { exportTransactionsToCSV } from '../../utils/csvExporter';
 import { Transaction } from '../../types';
 import { ReportsTable } from './ReportsTable';
+import { ChannelRecap } from './ChannelRecap';
 import { ConfirmModal } from '../../components/ui/ConfirmModal';
 import { InvoiceModal } from '../../components/invoice/InvoiceModal';
 
@@ -77,6 +78,8 @@ export const ReportsPage: React.FC = () => {
   const takeawayCount = useMemo(() => {
     return validTransactions.filter((t) => t.orderType === 'takeaway').length;
   }, [validTransactions]);
+
+  const onlineCount = totalCount - dineInCount - takeawayCount;
 
   const peakHourInfo = useMemo(() => {
     if (validTransactions.length === 0) {
@@ -221,7 +224,7 @@ export const ReportsPage: React.FC = () => {
             </span>
           </div>
           <span className="text-[10px] text-ink-tertiary block mt-1">
-            {dineInCount} Makan Sini • {takeawayCount} Bungkus
+            {dineInCount} Makan Sini • {takeawayCount} Bungkus • {onlineCount} Online
           </span>
         </div>
 
@@ -249,6 +252,8 @@ export const ReportsPage: React.FC = () => {
           </span>
         </div>
       </div>
+
+      <ChannelRecap transactions={validTransactions} />
 
       {/* Data Table / Card Container */}
       <div className="bg-surface border border-border rounded-xl overflow-hidden">

@@ -1,6 +1,7 @@
 import React from 'react';
 import { QueueOrder } from '../../types';
 import { formatOrderNumber } from '../../utils/orderNumber';
+import { orderTypeLabel } from '../../utils/channels';
 
 /** The queue tab a card is shown in: it decides which buttons the card offers. */
 export type QueueCardView = 'active' | 'delivered' | 'payment';
@@ -58,7 +59,7 @@ export const QueueCard: React.FC<QueueCardProps> = ({
                   : 'text-amber-800 bg-amber-50'
               }`}
             >
-              {isDineIn ? 'Makan Sini' : 'Bungkus'}
+              {orderTypeLabel(order.orderType)}
             </span>
             {isUnpaid && (
               <span className="text-[10px] font-semibold px-2 py-0.5 rounded text-rose-700 bg-rose-50 border border-rose-200">

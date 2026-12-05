@@ -1,5 +1,6 @@
 import React from 'react';
 import { usePos } from '../../context/PosContext';
+import { OrderTypeSelector } from './OrderTypeSelector';
 
 export interface CartSidebarProps {
   onProcessOrder: () => void;
@@ -9,8 +10,6 @@ export interface CartSidebarProps {
 export const CartSidebar: React.FC<CartSidebarProps> = ({ onProcessOrder, isProcessing = false }) => {
   const {
     cart,
-    orderType,
-    setOrderType,
     customerNote,
     setCustomerNote,
     updateCartQty,
@@ -43,35 +42,7 @@ export const CartSidebar: React.FC<CartSidebarProps> = ({ onProcessOrder, isProc
       </div>
 
       {/* Order Type Selector */}
-      <div className="p-2.5 border-b border-border bg-surface">
-        <div className="grid grid-cols-2 gap-1.5 text-xs font-semibold">
-          <button
-            type="button"
-            id="order-type-dinein"
-            onClick={() => setOrderType('dine_in')}
-            className={`btn-touch py-1.5 rounded-md border text-center transition cursor-pointer ${
-              orderType === 'dine_in'
-                ? 'border-accent bg-accent-soft text-accent-text'
-                : 'border-border bg-surface text-ink-secondary hover:text-ink'
-            }`}
-          >
-            Makan Sini
-          </button>
-
-          <button
-            type="button"
-            id="order-type-takeaway"
-            onClick={() => setOrderType('takeaway')}
-            className={`btn-touch py-1.5 rounded-md border text-center transition cursor-pointer ${
-              orderType === 'takeaway'
-                ? 'border-accent bg-accent-soft text-accent-text'
-                : 'border-border bg-surface text-ink-secondary hover:text-ink'
-            }`}
-          >
-            Bungkus
-          </button>
-        </div>
-      </div>
+      <OrderTypeSelector />
 
       {/* Scrollable Cart Items List */}
       <div

@@ -1,5 +1,6 @@
 import React from 'react';
 import { usePos } from '../../context/PosContext';
+import { OrderTypeSelector } from './OrderTypeSelector';
 
 export interface CartDrawerProps {
   isOpen: boolean;
@@ -18,8 +19,6 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
 }) => {
   const {
     cart,
-    orderType,
-    setOrderType,
     customerNote,
     setCustomerNote,
     updateCartQty,
@@ -90,34 +89,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
               </button>
             </div>
 
-            <div className="p-2.5 border-b border-border bg-surface">
-              <div className="grid grid-cols-2 gap-1.5 text-xs font-semibold">
-                <button
-                  type="button"
-                  id="mobile-order-type-dinein"
-                  onClick={() => setOrderType('dine_in')}
-                  className={`btn-touch py-1.5 rounded-md border text-center transition cursor-pointer ${
-                    orderType === 'dine_in'
-                      ? 'border-accent bg-accent-soft text-accent-text'
-                      : 'border-border bg-surface text-ink-secondary hover:text-ink'
-                  }`}
-                >
-                  Makan Sini
-                </button>
-                <button
-                  type="button"
-                  id="mobile-order-type-takeaway"
-                  onClick={() => setOrderType('takeaway')}
-                  className={`btn-touch py-1.5 rounded-md border text-center transition cursor-pointer ${
-                    orderType === 'takeaway'
-                      ? 'border-accent bg-accent-soft text-accent-text'
-                      : 'border-border bg-surface text-ink-secondary hover:text-ink'
-                  }`}
-                >
-                  Bungkus
-                </button>
-              </div>
-            </div>
+            <OrderTypeSelector idPrefix="mobile-" />
 
             <div
               className="flex-1 overflow-y-auto p-4 space-y-2 divide-y divide-border"

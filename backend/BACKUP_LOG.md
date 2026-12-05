@@ -30,6 +30,16 @@ Backup dilakukan karena tenggat proyek. Hasil kerja pemilik tetap di branch mere
 - Waktu dari browser hanya diterima jika paling lama 7 hari ke belakang; selain itu dipakai waktu server.
 - Tes: `backend/tests/api_test.php` (suite "Offline resend") dan `frontend/test-outbox.ts`.
 
+## Backup 6 Desember 2026: enam jalur penjualan
+
+- `order_type` menerima `dine_in`, `takeaway`, `whatsapp`, `grabfood`, `shopeefood`, `gofood`. Tidak ada perubahan struktur database maupun kontrak AI.
+- `payment_method` hanya `cash`, `qris`, atau `platform` (tampil sebagai "Aplikasi"). Nilai lain sekarang ditolak.
+- GrabFood, ShopeeFood, dan GoFood wajib `platform`; jalur lain tidak boleh memakainya.
+- Kasir: pilihan enam jalur, kembali ke Makan Sini setelah pesanan diproses. Antrean, nota, CSV, dan tabel rekap memakai nama jalur.
+- Rekap Penjualan: omset dan jumlah order per jalur, serta total per metode bayar, mengikuti filter periode.
+- Keputusan Theon: harga jalur aplikasi sama dengan harga menu.
+- Tes: suite "Sales channels" di `backend/tests/api_test.php`.
+
 ## Belum ditangani
 
 - Nomor antrean pesanan offline dihitung di perangkat dan bisa berubah setelah terkirim jika perangkat lain juga membuat pesanan.
@@ -41,3 +51,7 @@ Backup dilakukan karena tenggat proyek. Hasil kerja pemilik tetap di branch mere
 - Role selain owner masih bisa mengubah menu dan stok. Belum ada akun kasir.
 - Jika harga di browser sudah usang, server memakai harga terbaru; struk di browser bisa berbeda sampai data dimuat ulang.
 - `backend/test_wave2.php` dan `backend/test_wave3.php` (skrip lama) masih memanggil API tanpa token sehingga akan gagal.
+- Harga dan omset jalur aplikasi belum memperhitungkan markup atau komisi platform.
+- Pesanan aplikasi baru tercatat sebagai transaksi setelah dilewatkan ke Pembayaran dan ditekan Bayar.
+- Data sintetis DS hanya berisi `dine_in` dan `takeaway`.
+

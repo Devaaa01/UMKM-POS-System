@@ -26,9 +26,8 @@ export const DistributionDonuts: React.FC<DistributionDonutsProps> = ({
     return validTransactions.filter((t) => t.orderType === 'dine_in').length;
   }, [validTransactions]);
 
-  const realTakeawayCount = useMemo(() => {
-    return validTransactions.filter((t) => t.orderType === 'takeaway').length;
-  }, [validTransactions]);
+  // Takeaway, WhatsApp and the delivery apps all leave the shop
+  const realTakeawayCount = validTransactions.length - realDineInCount;
 
   const totalOrders = realDineInCount + realTakeawayCount;
 
@@ -57,7 +56,7 @@ export const DistributionDonuts: React.FC<DistributionDonutsProps> = ({
         {/* SVG Donut */}
         <div className="relative w-24 h-24 flex-shrink-0">
           <svg className="w-full h-full -rotate-90" viewBox="0 0 36 36">
-            {/* Takeaway / Bungkus slice (background or amber track) */}
+            {/* Takeaway and online slice (background or amber track) */}
             <path
               className="text-amber-100"
               strokeWidth="4.5"
@@ -97,7 +96,7 @@ export const DistributionDonuts: React.FC<DistributionDonutsProps> = ({
           <div className="flex items-center justify-between text-ink-secondary">
             <div className="flex items-center gap-1.5">
               <span className="w-2.5 h-2.5 rounded-full bg-amber-400 flex-shrink-0" />
-              <span>Bungkus</span>
+              <span>Bungkus & Online</span>
             </div>
             <span className="font-mono font-medium">
               {takeawayCount} pesanan

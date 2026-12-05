@@ -32,6 +32,7 @@ import {
   sendOrQueue,
   sendStamp,
 } from '../services/outbox';
+import { paymentCode } from '../utils/channels';
 import { formatOrderNumber } from '../utils/orderNumber';
 import { useAuth } from './AuthContext';
 
@@ -969,6 +970,8 @@ export const PosProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     if (!order.localOnly) refreshIngredientsFromServer();
     setQueueOrders((prev) => [...prev, order]);
     clearCart();
+    // The next order must not inherit a delivery-app channel by accident
+    setOrderType('dine_in');
     showToast(`Pesanan ${formatOrderNumber(order.orderNumber)} masuk antrean (belum bayar)`);
     return order;
   }, [
@@ -1048,7 +1051,7 @@ export const PosProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       );
 
       showToast(
-        `Pesanan ${formatOrderNumber(order.orderNumber)} LUNAS (${payment.paymentMethod.toUpperCase()}). Kembalian: Rp ${change.toLocaleString('id-ID')}`
+        `Pesanan ${formatOrderNumber(order.orderNumber)} LUNAS (${paymentCode(payment.paymentMethod)}). Kembalian: Rp ${change.toLocaleString('id-ID')}`
       );
       return tx;
     },

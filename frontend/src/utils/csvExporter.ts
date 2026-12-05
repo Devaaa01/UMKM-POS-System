@@ -1,4 +1,5 @@
 import { Transaction } from '../types';
+import { orderTypeLabel, paymentLabel } from './channels';
 
 function escapeCSV(val: string | number): string {
   const str = String(val ?? '');
@@ -26,10 +27,10 @@ export function exportTransactionsToCSV(
   const rows = transactions.map((t, idx) => {
     const no = idx + 1;
     const orderNo = t.orderNumber ? `#${t.orderNumber}` : t.id;
-    const orderType = t.orderType === 'dine_in' ? 'Makan Sini' : 'Bungkus';
+    const orderType = orderTypeLabel(t.orderType);
     const waktu = t.timestamp;
     const items = t.items.map((i) => `${i.product.name} (${i.quantity}x)`).join('; ');
-    const payment = t.paymentMethod === 'cash' ? 'Tunai' : 'QRIS';
+    const payment = paymentLabel(t.paymentMethod);
     const total = t.total;
     const note = t.customerNote || '-';
 

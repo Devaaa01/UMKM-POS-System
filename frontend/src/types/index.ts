@@ -1,5 +1,6 @@
-export type OrderType = 'dine_in' | 'takeaway';
-export type PaymentMethod = 'cash' | 'qris';
+export type OrderType = 'dine_in' | 'takeaway' | 'whatsapp' | 'grabfood' | 'shopeefood' | 'gofood';
+/** 'platform' = money collected by a delivery app. */
+export type PaymentMethod = 'cash' | 'qris' | 'platform';
 // active = cooking, delivered = with the customer, billing = sent to the cashier (Pembayaran).
 // 'completed' is the former "Selesai Disajikan" stage, still found in older data.
 export type QueueStatus = 'active' | 'completed' | 'delivered' | 'billing';
