@@ -13,6 +13,7 @@ export interface HealthResponse {
   status: string;
   timestamp: string;
   driver: string;
+  database_fallback?: boolean;
 }
 
 export interface User {

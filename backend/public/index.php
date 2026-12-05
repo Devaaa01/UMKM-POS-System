@@ -89,7 +89,7 @@ try {
 
     // Health
     if ($method === 'GET' && ($path === '/api/health' || $path === '/health')) {
-        jsonResponse(['status' => 'ok', 'timestamp' => date('c'), 'driver' => $pdo->getAttribute(PDO::ATTR_DRIVER_NAME)]);
+        jsonResponse(['status' => 'ok', 'timestamp' => date('c'), 'driver' => $pdo->getAttribute(PDO::ATTR_DRIVER_NAME), 'database_fallback' => Database::isFallback()]);
     }
 
     // Auth

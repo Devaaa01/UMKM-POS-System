@@ -11,6 +11,9 @@ class Database
 
     private static ?PDO $instance = null;
 
+    /** True when another database was configured but SQLite is serving the data. */
+    private static bool $fallback = false;
+
     public static function getConnection(): PDO
     {
         if (self::$instance !== null) {
@@ -36,7 +39,7 @@ class Database
                 $dsn = sprintf('mysql:host=%s;port=%s;dbname=%s;charset=utf8mb4', $host, $port, $database);
                 $mysql = new PDO($dsn, $user, $pass, $options);
             } catch (PDOException $e) {
-                // Graceful fallback to SQLite
+                error_log('MySQL connection failed, using SQLite instead: ' . $e->getMessage());
             }
             if ($mysql !== null) {
                 // NOW(), CURDATE() and TIMESTAMP columns in the warung's local time (WIB)
@@ -45,9 +48,12 @@ class Database
                 self::$instance = $mysql;
                 return self::$instance;
             }
+        } elseif (strtolower($connection) === 'mysql') {
+            error_log('PHP extension pdo_mysql is not loaded, using SQLite instead');
         }
 
         // SQLite connection & bootstrap
+        self::$fallback = strtolower($connection) !== 'sqlite';
         $sqliteDir = dirname(__DIR__) . '/database';
         if (!is_dir($sqliteDir)) {
             mkdir($sqliteDir, 0755, true);
@@ -152,6 +158,12 @@ class Database
     public static function reset(): void
     {
         self::$instance = null;
+        self::$fallback = false;
+    }
+
+    public static function isFallback(): bool
+    {
+        return self::$fallback;
     }
 
     private static function hasTables(PDO $pdo): bool

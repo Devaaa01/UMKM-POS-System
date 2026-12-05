@@ -53,6 +53,13 @@ export function buildTransactionsCsv(transactions: Transaction[]): string {
   return '\uFEFF' + [headers.map(escapeCSV).join(','), ...rows].join('\r\n');
 }
 
+// File name with the period and the export date in WIB, so exports do not overwrite each other
+export function reportFileName(period: 'today' | '7days' | 'month', now: Date = new Date()): string {
+  const label = { today: 'hari-ini', '7days': '7-hari', month: 'bulan-ini' }[period];
+  const date = new Date(now.getTime() + 7 * 3600_000).toISOString().slice(0, 10);
+  return `rekap-penjualan-${label}-${date}.csv`;
+}
+
 export function exportTransactionsToCSV(
   transactions: Transaction[],
   filename = 'rekap-penjualan-ayam-cabe-ijo.csv'

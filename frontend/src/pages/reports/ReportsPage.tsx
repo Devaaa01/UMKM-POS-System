@@ -1,7 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { Download } from 'lucide-react';
 import { usePos } from '../../context/PosContext';
-import { exportTransactionsToCSV } from '../../utils/csvExporter';
+import { exportTransactionsToCSV, reportFileName } from '../../utils/csvExporter';
 import { Transaction } from '../../types';
 import { ReportsTable } from './ReportsTable';
 import { ChannelRecap } from './ChannelRecap';
@@ -123,7 +123,7 @@ export const ReportsPage: React.FC = () => {
       showToast('Tidak ada transaksi pada periode ini');
       return;
     }
-    exportTransactionsToCSV(filteredTransactions);
+    exportTransactionsToCSV(filteredTransactions, reportFileName(period));
   };
 
   const handleVoid = (t: Transaction) => {

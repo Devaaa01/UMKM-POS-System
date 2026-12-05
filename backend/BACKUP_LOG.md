@@ -64,6 +64,14 @@ Dibuat mengikuti arahan UI dari Theon (`UI_ASISTEN_AI.md`).
 - Beda dari arahan UI: tidak ada tombol "Masuk ulang" untuk 401 karena aplikasi sudah otomatis keluar saat sesi berakhir.
 - Tes: `frontend/test-ai.ts` dan satu pemeriksaan baru di `backend/tests/ai_test.php`.
 
+## Backup 6 Desember 2026: peringatan database cadangan dan nama file CSV
+
+- Jika database yang diatur (default MySQL) tidak tersambung, backend tetap memakai SQLite seperti sebelumnya, tetapi sekarang mencatatnya di log server dan aplikasi menampilkan peringatan.
+- Perubahan kontrak API (tambahan saja): `GET /api/health` punya field `database_fallback` (true/false).
+- `DB_CONNECTION=sqlite` dianggap pilihan sengaja, jadi tidak ada peringatan.
+- Nama file ekspor Rekap sekarang `rekap-penjualan-<periode>-<tanggal WIB>.csv`.
+- Tes: `backend/tests/db_fallback_test.php` dan dua pemeriksaan baru di `frontend/test-reports.ts`.
+
 ## Belum ditangani
 
 - Nomor antrean pesanan offline dihitung di perangkat dan bisa berubah setelah terkirim jika perangkat lain juga membuat pesanan.

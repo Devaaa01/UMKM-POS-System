@@ -1,5 +1,5 @@
 // Tests for the CSV export and the dashboard numbers. Run: npx tsx test-reports.ts
-import { buildTransactionsCsv } from './src/utils/csvExporter';
+import { buildTransactionsCsv, reportFileName } from './src/utils/csvExporter';
 import { dashboardMetrics, timeframeRange } from './src/pages/dashboard/dashboardMetrics';
 import { trendBars } from './src/pages/dashboard/trendBars';
 import { Transaction } from './src/types';
@@ -40,6 +40,11 @@ check(lines[2].includes(',2026-12-06 01:55:29,') && lines[2].includes(',30000,Di
 check(lines[1].includes(',35000,Selesai,35000,'), 'a valid sale counts its total', lines[1]);
 check(lines[3].includes(`"'=HYPERLINK(""x"")"`), 'a note cannot become a spreadsheet formula', lines[3]);
 check(lines[1].endsWith(',-'), 'an empty note stays "-"', lines[1]);
+
+// 18:30 UTC is 01:30 the next day in WIB
+const exportedAt = new Date('2026-12-05T18:30:00Z');
+check(reportFileName('today', exportedAt) === 'rekap-penjualan-hari-ini-2026-12-06.csv', 'file name has the period and the WIB date', reportFileName('today', exportedAt));
+check(reportFileName('7days', exportedAt).includes('-7-hari-') && reportFileName('month', exportedAt).includes('-bulan-ini-'), 'each period has its own file name');
 
 // ---------- Dashboard ----------
 const now = new Date('2026-12-06T12:00:00+07:00');
