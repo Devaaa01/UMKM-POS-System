@@ -6,7 +6,7 @@
 | Pertanyaan bisnis | Metrik / pendekatan | Temuan simulasi | Penggunaan di dashboard |
 | --- | --- | --- | --- |
 | Bagaimana perkembangan penjualan dari waktu ke waktu? | Omzet dan jumlah transaksi sah per hari/bulan | Agustus tertinggi: Rp39.021.000 dari 994 transaksi | Tren penjualan dengan filter tanggal |
-| Kapan permintaan paling ramai? | Jumlah transaksi sah dikelompokkan berdasarkan jam WIB | 12.00–12.59: 1.167 transaksi; 18.00–18.59: 789 | Peak Hours; dasar simulasi persiapan dapur |
+| Kapan permintaan paling ramai? | Jumlah transaksi sah dikelompokkan berdasarkan jam WIB | 18.00–18.59: 1.044 transaksi; 17.00–17.59: 1.006; 17.00–19.59 memuat 2.610 (47,7%) | Peak Hours; dasar simulasi persiapan dapur |
 | Berapa volume penjualan dan rata-rata belanja? | Jumlah seluruh unit menu, porsi utama, omzet/jumlah transaksi | 18.822 unit; 9.359 porsi utama; Rp39.425 per transaksi | Empat KPI; porsi utama sebagai metrik tambahan |
 | Menu apa yang paling banyak dipesan? | Kuantitas dari detail transaksi sah, tidak menghitung transaksi void | Es Teh Manis dan Ayam Paket Lengkap menempati dua posisi tertinggi | Referensi untuk Awalin; pemeringkatan final menjadi bagian tugasnya |
 | Bagaimana distribusi metode pembayaran dan jenis layanan? | Frekuensi dan omzet berdasarkan `payment_method` dan `order_type` | Tunai 3.613; QRIS 1.863 transaksi | Distribusi pembayaran dan layanan |
@@ -23,4 +23,4 @@
 
 ## Batasan dan implikasi
 
-Pola permintaan dihasilkan dari asumsi generator. Gunakan angka untuk menguji fitur, bukan mengklaim rekomendasi bisnis riil. HPP tidak tersedia; kontribusi omzet berbeda dari margin. Awalin tetap menangani analisis margin, ekspor dan rekomendasi akhir. Tidak ada perubahan dataset bersih. Forecasting belum dibuat karena status wajibnya belum dikonfirmasi dalam jadwal tim.
+Pola permintaan dihasilkan dari asumsi generator. Jam transaksi disesuaikan pada Desember 2026 mengikuti asumsi use case (ramai pukul 17.00–19.00); lihat `data/README.md`. Gunakan angka untuk menguji fitur, bukan mengklaim rekomendasi bisnis riil. HPP tidak tersedia; kontribusi omzet berbeda dari margin. Awalin tetap menangani analisis margin, ekspor dan rekomendasi akhir. Tidak ada perubahan dataset bersih. Forecasting belum dibuat karena status wajibnya belum dikonfirmasi dalam jadwal tim.

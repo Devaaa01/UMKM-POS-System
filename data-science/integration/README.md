@@ -34,4 +34,4 @@ const metrics = dashboardMetrics(transactions, range);
 
 ## Angka kontrol
 
-Filter 2026-06-01 s.d. 2026-11-30: Rp215.892.000; 5.476 transaksi; 18.822 unit; rata-rata Rp39.425; 1.167 transaksi pukul 12. Filter 2026-12-04: semua nol untuk dataset ini. Angka periode lain tersedia di `../analysis_outputs/`. Uji Python/SQLite dan helper TypeScript telah dijalankan; komponen React dan web aktual masih menunggu review dan build FS.
+Filter 2026-06-01 s.d. 2026-11-30: Rp215.892.000; 5.476 transaksi; 18.822 unit; rata-rata Rp39.425; 1.044 transaksi pukul 18. Filter 2026-12-04: semua nol untuk dataset ini. Angka periode lain tersedia di `../analysis_outputs/`. Uji Python/SQLite dan helper TypeScript telah dijalankan; komponen React dan web aktual masih menunggu review dan build FS.

@@ -40,7 +40,7 @@ Hindari memasukkan `.venv-analytics/`, `__pycache__/`, atau `.ipynb_checkpoints/
 
 ## Hasil snapshot
 
-1 Juni–30 November 2026, WIB: Rp215.892.000 omzet, 5.476 transaksi sah, 18.822 seluruh unit menu, 9.359 porsi utama, Rp39.425 rata-rata belanja. 53 transaksi void dikecualikan dari metrik. Agustus tertinggi Rp39.021.000; jam 12.00–12.59 tersibuk (1.167 transaksi). Hasil sintetis hanya untuk pengujian dan demonstrasi.
+1 Juni–30 November 2026, WIB: Rp215.892.000 omzet, 5.476 transaksi sah, 18.822 seluruh unit menu, 9.359 porsi utama, Rp39.425 rata-rata belanja. 53 transaksi void dikecualikan dari metrik. Agustus tertinggi Rp39.021.000; jam 18.00–18.59 tersibuk (1.044 transaksi), disusul 17.00–17.59 (1.006). Hasil sintetis hanya untuk pengujian dan demonstrasi.
 
 ## Impor demo — koordinasi Irwanto
 

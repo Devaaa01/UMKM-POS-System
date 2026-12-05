@@ -7,6 +7,7 @@ Dataset penjualan sintetis untuk proyek UMKM POS System (Asah 2026, A26-CS217). 
 - Periode: 1 Juni–30 November 2026 (WIB / Asia/Jakarta).
 - Simulasi 183 hari kalender, termasuk 180 hari berjualan dan tiga hari tutup (13 Juli, 14 September, dan 9 November).
 - Target simulasi sekitar 50 porsi menu utama per hari. Pola permintaan, jam operasional (10.00–20.59), popularitas menu, dan distribusi pembayaran merupakan asumsi, bukan hasil observasi UMKM.
+- Jam ramai diatur ke 17.00–19.59 mengikuti asumsi use case. Penyesuaian dilakukan dengan `data-science/scripts/retime_peak_hours.py` (seed tetap, bobot per jam ada di skrip): hanya jam yang berubah, sedangkan tanggal, ID, jumlah baris, nominal, durasi selesai/void, format tanggal, dan cacat data yang disengaja tetap.
 - Struktur data mengikuti `backend/database/schema.sql`; katalog, harga, kategori, bahan baku, dan resep mengacu pada `backend/database/seed.sql`.
 - Data transaksi bersifat sintetis, belum dibersihkan, dan tidak memuat identitas pelanggan. Stok pada data referensi merupakan stok awal contoh dari seed, bukan riwayat stok.
 
