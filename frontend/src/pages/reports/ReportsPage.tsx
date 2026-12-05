@@ -11,7 +11,7 @@ import { InvoiceModal } from '../../components/invoice/InvoiceModal';
 export type ReportPeriod = 'today' | '7days' | 'month';
 
 export const ReportsPage: React.FC = () => {
-  const { transactions, voidTransaction } = usePos();
+  const { transactions, voidTransaction, showToast } = usePos();
   const [period, setPeriod] = useState<ReportPeriod>('today');
   const [voidingTx, setVoidingTx] = useState<Transaction | null>(null);
   const [selectedInvoiceTx, setSelectedInvoiceTx] = useState<Transaction | null>(null);
@@ -38,7 +38,8 @@ export const ReportsPage: React.FC = () => {
 
     const now = new Date();
     const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-    const sevenDaysAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+    // Today and the 6 days before it, the same range as the server
+    const sevenDaysAgo = new Date(startOfToday.getTime() - 6 * 24 * 60 * 60 * 1000);
     const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
 
     return transactions.filter((t) => {
@@ -118,9 +119,11 @@ export const ReportsPage: React.FC = () => {
   }, [validTransactions]);
 
   const handleExportCSV = () => {
-    const dataToExport =
-      filteredTransactions.length > 0 ? filteredTransactions : transactions;
-    exportTransactionsToCSV(dataToExport);
+    if (filteredTransactions.length === 0) {
+      showToast('Tidak ada transaksi pada periode ini');
+      return;
+    }
+    exportTransactionsToCSV(filteredTransactions);
   };
 
   const handleVoid = (t: Transaction) => {

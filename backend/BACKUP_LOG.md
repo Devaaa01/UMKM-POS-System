@@ -40,11 +40,26 @@ Backup dilakukan karena tenggat proyek. Hasil kerja pemilik tetap di branch mere
 - Keputusan Theon: harga jalur aplikasi sama dengan harga menu.
 - Tes: suite "Sales channels" di `backend/tests/api_test.php`.
 
+## Backup 6 Desember 2026: angka dashboard, jam ramai, dan CSV
+
+- Angka contoh dihapus dari dashboard (KPI, grafik tren, donut, menu terlaris), termasuk label tetap "14%" dan "100% Selesai". Periode tanpa penjualan tampil nol.
+- Filter "24 Jam" diganti "Hari Ini" (sejak pukul 00.00 WIB). Semua kartu mengikuti tanggal WIB.
+- Grafik "Jam Tersibuk" ditambahkan. `dashboardMetrics.ts` dan `PeakHoursChart.tsx` disalin tanpa perubahan dari usulan **Arga (DS)** di `data-science/integration/`.
+- Aplikasi tidak lagi mulai dengan transaksi contoh di browser. Daftar kosong dari server menggantikan data lama.
+- Dashboard dan Rekap memuat ulang data server saat dibuka.
+- Pendapatan menu terlaris memakai harga saat terjual, bukan harga menu sekarang.
+- CSV: kolom `Status` dan `Omset` (0 untuk yang dibatalkan), semua waktu dalam WIB, sel teks yang bisa dibaca Excel sebagai rumus diberi tanda `'`.
+- Rekap: "7 Hari" berarti hari ini dan 6 hari sebelumnya (sama dengan server). Ekspor periode kosong tidak lagi mengunduh seluruh riwayat.
+- Tes: `frontend/test-reports.ts`. Di `frontend/test-e2e.ts`, dua pemeriksaan halaman Rekap sekarang menyiapkan transaksi contohnya sendiri.
+- Tidak ada perubahan backend, database, atau kontrak API.
+
 ## Belum ditangani
 
 - Nomor antrean pesanan offline dihitung di perangkat dan bisa berubah setelah terkirim jika perangkat lain juga membuat pesanan.
 - Perubahan menu, stok, dan opname saat offline tidak masuk antrean kirim ulang.
-- Yang dimuat ulang otomatis hanya papan antrean. Stok dan rekap di perangkat lain perlu muat ulang halaman.
+- Yang dimuat ulang berkala hanya papan antrean. Dashboard dan Rekap memuat ulang saat dibuka; stok di perangkat lain perlu muat ulang halaman.
+- `backend/database/seed.sql` mengisi database baru dengan transaksi contoh bertanggal hari ini. Dashboard menampilkannya sebagai penjualan.
+- Kartu jam ramai di Rekap memakai zona waktu perangkat; dashboard selalu WIB.
 - Membuka atau memuat ulang aplikasi tetap butuh server frontend (belum PWA).
 - Request yang menggantung (sinyal sangat lemah) belum punya batas waktu.
 - Pesanan lama berawalan `LOCAL-` dari versi sebelumnya tidak dikirim.

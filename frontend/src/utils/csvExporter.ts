@@ -2,25 +2,34 @@ import { Transaction } from '../types';
 import { orderTypeLabel, paymentLabel } from './channels';
 
 function escapeCSV(val: string | number): string {
-  const str = String(val ?? '');
-  if (str.includes(',') || str.includes('"') || str.includes('\n') || str.includes(';')) {
+  let str = String(val ?? '');
+  // Excel runs a cell that starts like this as a formula, so keep it as text
+  if (typeof val === 'string' && /^[=+@\t\r]|^-./.test(str)) str = `'${str}`;
+  if (/[",;\r\n]/.test(str)) {
     return `"${str.replace(/"/g, '""')}"`;
   }
   return str;
 }
 
-export function exportTransactionsToCSV(
-  transactions: Transaction[],
-  filename = 'rekap-penjualan-ayam-cabe-ijo.csv'
-): void {
+// Sales made on this device carry UTC time, sales from the server are already WIB
+function toWibText(timestamp: string): string {
+  if (!/(Z|[+-]\d{2}:\d{2})$/.test(timestamp)) return timestamp;
+  const ms = Date.parse(timestamp);
+  if (Number.isNaN(ms)) return timestamp;
+  return new Date(ms + 7 * 3600_000).toISOString().slice(0, 19).replace('T', ' ');
+}
+
+export function buildTransactionsCsv(transactions: Transaction[]): string {
   const headers = [
     'No',
     'No Order',
     'Tipe Pesanan',
-    'Waktu',
+    'Waktu (WIB)',
     'Item Pesanan',
     'Metode Bayar',
     'Total',
+    'Status',
+    'Omset',
     'Catatan',
   ];
 
@@ -28,18 +37,27 @@ export function exportTransactionsToCSV(
     const no = idx + 1;
     const orderNo = t.orderNumber ? `#${t.orderNumber}` : t.id;
     const orderType = orderTypeLabel(t.orderType);
-    const waktu = t.timestamp;
+    const waktu = toWibText(t.timestamp);
     const items = t.items.map((i) => `${i.product.name} (${i.quantity}x)`).join('; ');
     const payment = paymentLabel(t.paymentMethod);
     const total = t.total;
+    const status = t.isVoided ? 'Dibatalkan' : 'Selesai';
+    const revenue = t.isVoided ? 0 : t.total;
     const note = t.customerNote || '-';
 
-    return [no, orderNo, orderType, waktu, items, payment, total, note]
+    return [no, orderNo, orderType, waktu, items, payment, total, status, revenue, note]
       .map(escapeCSV)
       .join(',');
   });
 
-  const csvContent = '\uFEFF' + [headers.map(escapeCSV).join(','), ...rows].join('\r\n');
+  return '\uFEFF' + [headers.map(escapeCSV).join(','), ...rows].join('\r\n');
+}
+
+export function exportTransactionsToCSV(
+  transactions: Transaction[],
+  filename = 'rekap-penjualan-ayam-cabe-ijo.csv'
+): void {
+  const csvContent = buildTransactionsCsv(transactions);
   const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');

@@ -1,6 +1,7 @@
-import React, { useMemo } from 'react';
+import React from 'react';
 import { DollarSign, CheckCircle2, Utensils, Clock3 } from 'lucide-react';
-import { Timeframe, timeframeChartData, isTxInTimeframe } from './SalesOverviewChart';
+import { Timeframe } from './SalesOverviewChart';
+import { dashboardMetrics, timeframeRange } from './dashboardMetrics';
 import { usePos } from '../../context/PosContext';
 
 interface KpiCardsProps {
@@ -13,54 +14,22 @@ export const KpiCards: React.FC<KpiCardsProps> = ({
   className = 'lg:col-span-5 grid grid-cols-2 gap-3',
 }) => {
   const { transactions } = usePos();
-  const baseline = timeframeChartData[timeframe] || timeframeChartData['30d'];
+  const range = timeframeRange(timeframe);
+  const metrics = dashboardMetrics(transactions, range);
+  // Counted with the same rules, so "dibatalkan" covers exactly the same period
+  const voidCount = dashboardMetrics(
+    transactions.filter((t) => t.isVoided).map((t) => ({ ...t, isVoided: false })),
+    range
+  ).orderCount;
 
-  const validTransactions = useMemo(() => {
-    return (transactions || []).filter(
-      (t) => !t.isVoided && isTxInTimeframe(t.timestamp, timeframe)
-    );
-  }, [transactions, timeframe]);
-
-  const hasRealTransactions = validTransactions.length > 0;
-
-  const totalSales = useMemo(() => {
-    return validTransactions.reduce((acc, t) => acc + (t.total || 0), 0);
-  }, [validTransactions]);
-
-  const orderCount = validTransactions.length;
-
-  const totalPortions = useMemo(() => {
-    return validTransactions.reduce((acc, t) => {
-      const portions = (t.items || []).reduce((sum, item) => sum + (item.quantity || 0), 0);
-      return acc + portions;
-    }, 0);
-  }, [validTransactions]);
-
-  const avgOrder = orderCount > 0 ? Math.round(totalSales / orderCount) : 0;
-
-  const displaySales = hasRealTransactions
-    ? `Rp ${totalSales.toLocaleString('id-ID')}`
-    : baseline.sales;
-
-  const displayOrders = hasRealTransactions
-    ? `${orderCount.toLocaleString('id-ID')} Order`
-    : baseline.orders;
-
-  const displayPortions = hasRealTransactions
-    ? `${totalPortions.toLocaleString('id-ID')} Porsi`
-    : baseline.portions;
-
-  const displayAvg = hasRealTransactions
-    ? `Rp ${avgOrder.toLocaleString('id-ID')}`
-    : baseline.avg;
-
-  const ordersSubtitle = hasRealTransactions
-    ? `Dari ${orderCount} pesanan`
-    : `Dari ${baseline.orders.toLowerCase()}`;
-
-  const avgSubtitle = hasRealTransactions && orderCount > 0
-    ? `~${(totalPortions / orderCount).toFixed(1)} menu / order`
-    : '~2.9 menu / order';
+  const displaySales = `Rp ${metrics.totalOmset.toLocaleString('id-ID')}`;
+  const displayOrders = `${metrics.orderCount.toLocaleString('id-ID')} Order`;
+  const displayPortions = `${metrics.portionsSold.toLocaleString('id-ID')} Porsi`;
+  const displayAvg = `Rp ${metrics.avgOrder.toLocaleString('id-ID')}`;
+  const ordersSubtitle = `Dari ${metrics.orderCount} pesanan`;
+  const avgSubtitle = metrics.orderCount
+    ? `~${(metrics.portionsSold / metrics.orderCount).toFixed(1)} menu / order`
+    : 'Belum ada pesanan';
 
   return (
     <div className={className}>
@@ -76,10 +45,7 @@ export const KpiCards: React.FC<KpiCardsProps> = ({
           <div className="text-xl sm:text-2xl font-bold font-mono text-ink">
             {displaySales}
           </div>
-          <div className="text-[11px] text-accent-text mt-1 flex items-center gap-1">
-            <span>&uarr; 14%</span>
-            <span className="text-ink-tertiary">vs hari lalu</span>
-          </div>
+          <div className="text-[11px] text-ink-secondary mt-1">Tidak termasuk yang dibatalkan</div>
         </div>
       </div>
 
@@ -96,7 +62,7 @@ export const KpiCards: React.FC<KpiCardsProps> = ({
             {displayOrders}
           </div>
           <div className="text-[11px] text-ink-secondary mt-1">
-            Status: <span className="font-bold text-accent-text font-mono">100% Selesai</span>
+            Dibatalkan: <span className="font-bold font-mono">{voidCount}</span>
           </div>
         </div>
       </div>

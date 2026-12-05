@@ -202,6 +202,8 @@ async function runE2E() {
 
   // 5. REPORTS VIEW & CSV EXPORT
   try {
+    // The app no longer starts with sample sales, so the table tests provide their own
+    storage['pos_transactions'] = JSON.stringify(initialTransactions);
     const html = ReactDOMServer.renderToString(
       React.createElement(TestHarness, null, React.createElement(ReportsPage, null))
     );
@@ -277,6 +279,7 @@ async function runE2E() {
   }
 
   try {
+    storage['pos_transactions'] = JSON.stringify(initialTransactions);
     const htmlReports = ReactDOMServer.renderToString(
       React.createElement(TestHarness, null, React.createElement(ReportsPage, null))
     );

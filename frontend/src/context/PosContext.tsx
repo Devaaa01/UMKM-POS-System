@@ -17,7 +17,6 @@ import {
   initialIngredients,
   initialProducts,
   initialQueueOrders,
-  initialTransactions,
   productIngredientMap as initialProductIngredientMap,
 } from '../data/seedData';
 import { api } from '../services/api';
@@ -197,7 +196,7 @@ export const PosProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       setStoredValue('pos_products', initialProducts);
       setStoredValue('pos_product_ingredient_map', initialProductIngredientMap);
       setStoredValue('pos_queue_orders', initialQueueOrders);
-      setStoredValue('pos_transactions', initialTransactions);
+      setStoredValue('pos_transactions', []);
       return initialProducts;
     }
     return getStoredValue<Product[]>('pos_products', initialProducts);
@@ -234,9 +233,9 @@ export const PosProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [transactions, setTransactions] = useState<Transaction[]>(() => {
     const version = getStoredValue<string>('pos_menu_banner_version', '');
     if (version !== OFFICIAL_BANNER_MENU_VERSION) {
-      return initialTransactions;
+      return [];
     }
-    return getStoredValue<Transaction[]>('pos_transactions', initialTransactions);
+    return getStoredValue<Transaction[]>('pos_transactions', []);
   });
 
   useEffect(() => {
@@ -327,7 +326,8 @@ export const PosProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           // open bills, and today's served/delivered orders. Unsent ones stay local.
           setQueueOrders((prev) => mergeBoard(apiOrders, prev));
         }
-        if (Array.isArray(apiTxs) && apiTxs.length > 0) {
+        // An empty list is a real answer too: show it instead of older cached sales
+        if (Array.isArray(apiTxs)) {
           setTransactions((prev) => [
             ...prev.filter((t) => isPending(t.id)),
             ...apiTxs.filter((t) => !isPending(t.id)),
@@ -386,6 +386,10 @@ export const PosProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [customerNote, setCustomerNote] = useState<string>('');
   const [activeTab, setActiveTab] = useState<ActiveTab>('dashboard');
   const [manageSubTab, setManageSubTab] = useState<ManageSubTab>('stock');
+  // Sales made on other devices arrive when the dashboard or report is opened
+  useEffect(() => {
+    if (activeTab === 'dashboard' || activeTab === 'reports') resyncRef.current?.();
+  }, [activeTab]);
   const [toast, setToast] = useState<ToastState>({ message: '', visible: false });
 
   const [isAddIngredientModalOpen, setIsAddIngredientModalOpen] = useState<boolean>(false);
