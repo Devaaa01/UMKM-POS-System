@@ -30,3 +30,14 @@ jupyter nbconvert --to notebook --execute --inplace data-science/notebooks/02_sa
 ```
 
 Jangan stage `processed_clean.zip` yang dibuat notebook cleaning.
+
+## Backup 6 Desember 2026: target data Awalin
+
+Daftar pemeriksaan data dan uji ekspor CSV pertama tetap hasil kerja Awalin. Yang ditambahkan lewat backup:
+
+- `scripts/menu_margin_analysis.py`: peringkat menu, margin per kategori, transaksi tanpa minuman, pemakaian bahan harian.
+- `reference/hpp_assumption.csv`: HPP **asumsi** (tidak ada angka asli). Perkiraan sendiri; patokan umum restoran lebih rendah (sekitar 35–37% untuk makanan, 28–32% untuk minuman, menurut accurate.id/bisnis-ukm/cara-menghitung-hpp-makanan-dang-food-cost/).
+- `scripts/check_report_totals.py`: mencocokkan CSV ekspor dengan database SQLite.
+- `docs/rekomendasi_bisnis.md` dan `docs/laporan_uji_data.md`.
+- Data mentah, data bersih, dan hasil analisis lama tidak diubah.
+- Data sintetis tetap hanya `dine_in`/`takeaway` dan `cash`/`qris`; empat jalur lain tidak dibuat-buat.

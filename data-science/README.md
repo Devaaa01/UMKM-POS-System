@@ -9,7 +9,11 @@ Kontribusi Data Science: Arga Bona Simarmata. Dataset penjualan sintetis untuk A
 | `docs/business_questions.md` | Lima pertanyaan bisnis, temuan, definisi KPI |
 | `notebooks/02_sales_analysis.ipynb` | EDA, grafik tren penjualan, Peak Hours, distribusi, validasi |
 | `scripts/sales_analysis.py` | Validasi input dan agregasi yang dapat direproduksi |
-| `analysis_outputs/` | Delapan CSV agregat historis (UTF-8 BOM); bukan tabel transaksi untuk impor |
+| `analysis_outputs/` | CSV agregat historis (UTF-8 BOM); bukan tabel transaksi untuk impor |
+| `scripts/menu_margin_analysis.py` | Peringkat menu, margin per kategori (HPP **asumsi**), pemakaian bahan harian |
+| `reference/hpp_assumption.csv` | Asumsi HPP per kategori; ubah lalu jalankan ulang skrip di atas |
+| `scripts/check_report_totals.py` | Cocokkan CSV ekspor aplikasi dengan database SQLite |
+| `docs/rekomendasi_bisnis.md`, `docs/laporan_uji_data.md` | Rekomendasi satu halaman dan laporan uji bagian data |
 | `scripts/import_demo.py` | Validasi dan impor opsional riwayat ke MySQL demo |
 | `integration/` | Usulan helper KPI, komponen React Peak Hours, petunjuk integrasi FS |
 | `tests/` | Uji Python, pembanding query SQLite, dan parity TypeScript |
@@ -26,6 +30,7 @@ python3 -m venv .venv-analytics
 source .venv-analytics/bin/activate
 python -m pip install -r data-science/requirements-analytics.txt
 python data-science/scripts/sales_analysis.py
+python data-science/scripts/menu_margin_analysis.py
 python -m unittest discover -s data-science/tests -v
 jupyter notebook data-science/notebooks/02_sales_analysis.ipynb
 ```
@@ -62,4 +67,4 @@ Skrip menolak database yang tidak berakhiran `_demo`, tabel histori tidak kosong
 
 ## Integrasi dan status
 
-Lihat `integration/README.md`. Helper TypeScript diuji terhadap data bersih dengan enam periode, termasuk kosong dan batas WIB. Komponen React baru adalah usulan integrasi, belum di-build dengan aplikasi. Validasi Python/SQLite meniru logika `TransactionController::getSummary`, bukan uji API PHP/MySQL/E2E aktual. Dashboard dan UAT tetap memerlukan FS. Forecasting belum dikerjakan karena status wajib belum dikonfirmasi. Pekerjaan margin, ekspor, dan rekomendasi akhir tetap menjadi tanggung jawab Awalin.
+Lihat `integration/README.md`. Helper TypeScript diuji terhadap data bersih dengan enam periode, termasuk kosong dan batas WIB. Komponen React baru adalah usulan integrasi, belum di-build dengan aplikasi. Validasi Python/SQLite meniru logika `TransactionController::getSummary`, bukan uji API PHP/MySQL/E2E aktual. Dashboard dan UAT tetap memerlukan FS. Forecasting belum dikerjakan karena status wajib belum dikonfirmasi. Margin, pencocokan total, dan rekomendasi akhir dikerjakan lewat backup AE (lihat `docs/BACKUP_LOG.md`).
