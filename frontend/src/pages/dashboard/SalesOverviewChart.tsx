@@ -83,22 +83,31 @@ export const SalesOverviewChart: React.FC<SalesOverviewChartProps> = ({
 
       {/* Bars Chart */}
       <div className="pt-2">
-        <div className="h-44 flex items-end justify-between gap-2 sm:gap-3 border-b border-border pb-2">
+        {/* Columns and bars shrink so that even 24 hours stay inside the card */}
+        <div
+          className={`h-44 flex items-end justify-between border-b border-border pb-2 ${
+            bars.length > 12 ? 'gap-0.5 sm:gap-1' : 'gap-2 sm:gap-3'
+          }`}
+        >
           {bars.map((bar, idx) => (
-            <div key={idx} className="flex-1 flex flex-col items-center h-full justify-end group">
-              <div className="w-full flex items-end justify-center gap-1 sm:gap-1.5 h-36">
+            <div key={idx} className="flex-1 min-w-0 flex flex-col items-center h-full justify-end group">
+              <div className="w-full flex items-end justify-center gap-px sm:gap-1 h-36">
                 <div
-                  className="w-2 sm:w-3.5 bg-accent rounded-t-sm transition-all duration-300"
+                  className="flex-1 max-w-[8px] sm:max-w-[14px] bg-accent rounded-t-sm transition-all duration-300"
                   style={{ height: `${(100 * bar.omset) / maxOmset}%` }}
                   title={`${bar.label}: Rp ${bar.omset.toLocaleString('id-ID')}`}
                 />
                 <div
-                  className="w-2 sm:w-3.5 bg-amber-400 rounded-t-sm transition-all duration-300"
+                  className="flex-1 max-w-[8px] sm:max-w-[14px] bg-amber-400 rounded-t-sm transition-all duration-300"
                   style={{ height: `${(100 * bar.portions) / maxPortions}%` }}
                   title={`${bar.label}: ${bar.portions} porsi`}
                 />
               </div>
-              <span className="text-[10px] sm:text-[11px] font-mono text-ink-secondary mt-1.5">
+              <span
+                className={`text-[10px] sm:text-[11px] font-mono text-ink-secondary mt-1.5 whitespace-nowrap ${
+                  bars.length > 12 && idx % 2 ? 'invisible sm:visible' : ''
+                }`}
+              >
                 {bar.label}
               </span>
             </div>
