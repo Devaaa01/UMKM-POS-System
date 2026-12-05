@@ -899,6 +899,86 @@ try {
         'items' => [['product_id' => 1, 'quantity' => 1]],
     ]);
     assertCheck($resBadType['status'] === 400, 'Security', 'Unknown order_type is rejected', "status {$resBadType['status']}");
+
+    // SUITE: OFFLINE RESEND
+    echo "\n--- SUITE: Offline resend ---\n";
+    $stockOf = static function () use ($baseUrl): int {
+        foreach (apiRequest('GET', "{$baseUrl}/api/ingredients")['data'] ?? [] as $ing) {
+            if ((int) $ing['id'] === 1) {
+                return (int) $ing['stock'];
+            }
+        }
+        return -1;
+    };
+    apiRequest('POST', "{$baseUrl}/api/ingredients/restock-all");
+    $uniq = bin2hex(random_bytes(5));
+    $twoDaysAgo = (new DateTimeImmutable('-2 days', new DateTimeZone('Asia/Jakarta')))->setTime(18, 5);
+    $offlineOrder = [
+        'client_id' => "Q-C-{$uniq}",
+        'created_at' => $twoDaysAgo->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d\TH:i:s.000\Z'),
+        'order_type' => 'takeaway',
+        'pay_later' => true,
+        'items' => [['product_id' => 1, 'quantity' => 1]],
+    ];
+    $stockStart = $stockOf();
+    $first = apiRequest('POST', "{$baseUrl}/api/orders", $offlineOrder);
+    $second = apiRequest('POST', "{$baseUrl}/api/orders", $offlineOrder);
+    assertCheck(
+        $first['status'] === 201 && $second['status'] === 201
+            && ($first['data']['order']['id'] ?? '') === "Q-C-{$uniq}"
+            && ($second['data']['order']['id'] ?? '') === "Q-C-{$uniq}"
+            && $stockOf() === $stockStart - 1,
+        'Offline',
+        'Sending the same order twice creates it once and deducts stock once',
+        "status {$first['status']}/{$second['status']}, stock {$stockStart} -> " . $stockOf()
+    );
+    assertCheck(
+        ($first['data']['order']['created_at'] ?? '') === $twoDaysAgo->format('Y-m-d H:i:s'),
+        'Offline',
+        'An offline order keeps the time it was taken (WIB)',
+        'created_at ' . ($first['data']['order']['created_at'] ?? 'none')
+    );
+
+    $payment = [
+        'payment_method' => 'cash',
+        'cash_received' => 100000,
+        'client_tx_id' => "TX-C-{$uniq}",
+        'paid_at' => $offlineOrder['created_at'],
+    ];
+    $paid = apiRequest('POST', "{$baseUrl}/api/orders/Q-C-{$uniq}/pay", $payment);
+    $paidAgain = apiRequest('POST', "{$baseUrl}/api/orders/Q-C-{$uniq}/pay", $payment);
+    $stored = null;
+    foreach (apiRequest('GET', "{$baseUrl}/api/transactions?period=all")['data'] ?? [] as $t) {
+        if (($t['id'] ?? '') === "TX-C-{$uniq}") {
+            $stored = $t;
+        }
+    }
+    assertCheck(
+        $paid['status'] === 200 && $paidAgain['status'] === 400 && str_contains($paidAgain['data']['error'] ?? '', 'already paid')
+            && ($stored['created_at'] ?? '') === $twoDaysAgo->format('Y-m-d H:i:s'),
+        'Offline',
+        'A resent payment keeps its id and time and cannot be recorded twice',
+        "status {$paid['status']}/{$paidAgain['status']}, created_at " . ($stored['created_at'] ?? 'none')
+    );
+
+    $old = apiRequest('POST', "{$baseUrl}/api/orders", [
+        'client_id' => "Q-C-old{$uniq}",
+        'created_at' => '2020-01-01T00:00:00Z',
+        'pay_later' => true,
+        'items' => [['product_id' => 1, 'quantity' => 1]],
+    ]);
+    $badId = apiRequest('POST', "{$baseUrl}/api/orders", [
+        'client_id' => 'Q-123',
+        'pay_later' => true,
+        'items' => [['product_id' => 1, 'quantity' => 1]],
+    ]);
+    assertCheck(
+        str_starts_with($old['data']['order']['created_at'] ?? '', (new DateTimeImmutable('now', new DateTimeZone('Asia/Jakarta')))->format('Y-m-d')) && $badId['status'] === 400,
+        'Offline',
+        'A time older than 7 days is replaced by now; a malformed client_id is rejected',
+        'created_at ' . ($old['data']['order']['created_at'] ?? 'none') . ", bad id status {$badId['status']}"
+    );
+    apiRequest('POST', "{$baseUrl}/api/orders/Q-C-old{$uniq}/cancel");
 } finally {
     if ($spawnedPid !== null) {
         echo "\nShutting down temporary test server (PID: {$spawnedPid})...\n";

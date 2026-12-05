@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect, useMemo, useCallback } from 'react';
+import React, { createContext, useContext, useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import {
   ActiveTab,
   CartItem,
@@ -20,12 +20,31 @@ import {
   initialTransactions,
   productIngredientMap as initialProductIngredientMap,
 } from '../data/seedData';
-import { api, ApiError } from '../services/api';
+import { api } from '../services/api';
+import {
+  discardRejected,
+  flushOutbox,
+  getOutbox,
+  isPending,
+  newClientId,
+  onOutboxChange,
+  OutboxOp,
+  sendOrQueue,
+  sendStamp,
+} from '../services/outbox';
 import { formatOrderNumber } from '../utils/orderNumber';
 import { useAuth } from './AuthContext';
 
-// status 0 = the request never reached the backend (offline / server down)
-const isNetworkError = (err: unknown): boolean => err instanceof ApiError && err.status === 0;
+// How often the queue board is reloaded, so orders from other devices appear (ms)
+const POLL_INTERVAL_MS = 5000;
+
+// Server data wins, except for orders with actions still waiting to be sent
+const mergeBoard = (server: QueueOrder[], local: QueueOrder[]): QueueOrder[] => [
+  ...server.filter((o) => !isPending(o.id)),
+  // 'LOCAL-' orders were saved by an older version and were never sent
+  ...local.filter((q) => isPending(q.id) || q.id.startsWith('LOCAL-')),
+];
+
 const errorMessage = (err: unknown): string => {
   const msg = err instanceof Error ? err.message : String(err);
   // Translate the backend's most common rejections for the cashier
@@ -44,6 +63,10 @@ interface ToastState {
 
 export interface PosContextType {
   isOnline: boolean;
+  /** Order actions not yet on the server, and why the server refused one (if it did). */
+  unsentCount: number;
+  syncError: string | null;
+  discardUnsent: () => void;
   ingredients: Ingredient[];
   setIngredients: React.Dispatch<React.SetStateAction<Ingredient[]>>;
   adjustStock: (id: number, delta: number) => void;
@@ -242,12 +265,26 @@ export const PosProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [isOnline, setIsOnline] = useState<boolean>(true);
   const { token } = useAuth();
 
+  const [outbox, setOutbox] = useState(getOutbox);
+  useEffect(() => onOutboxChange(setOutbox), []);
+  const refused = outbox.find((e) => e.error)?.error;
+  const resyncRef = useRef<(() => void) | null>(null);
+  const discardUnsent = useCallback(() => {
+    discardRejected();
+    // Reload so the screen shows what the server really has
+    resyncRef.current?.();
+  }, []);
+
   useEffect(() => {
     // The API needs a login, so load server data only once there is one (and again after re-login)
     if (!token) return;
     let isMounted = true;
+    let needsFullSync = true;
+    let isPolling = false;
     const syncWithServer = async () => {
       try {
+        await flushOutbox();
+        const stamp = sendStamp();
         const [apiIngs, apiProds, apiCats, apiOrders, apiTxs] = await Promise.all([
           api.getIngredients(),
           api.getProducts(),
@@ -258,6 +295,9 @@ export const PosProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
         if (!isMounted) return;
         setIsOnline(true);
+        // An action was sent while loading: this answer may be older, so load again later
+        if (stamp === null || stamp !== sendStamp()) return;
+        needsFullSync = false;
 
         if (Array.isArray(apiIngs) && apiIngs.length > 0) {
           setIngredients(apiIngs);
@@ -283,22 +323,60 @@ export const PosProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         }
         if (Array.isArray(apiOrders)) {
           // Server is the source of truth for the queue board: orders still cooking,
-          // open bills, and today's served/delivered orders. Offline orders stay local.
-          setQueueOrders((prev) => [...apiOrders, ...prev.filter((q) => q.localOnly)]);
+          // open bills, and today's served/delivered orders. Unsent ones stay local.
+          setQueueOrders((prev) => mergeBoard(apiOrders, prev));
         }
         if (Array.isArray(apiTxs) && apiTxs.length > 0) {
-          setTransactions(apiTxs);
+          setTransactions((prev) => [
+            ...prev.filter((t) => isPending(t.id)),
+            ...apiTxs.filter((t) => !isPending(t.id)),
+          ]);
         }
       } catch (err) {
         if (!isMounted) return;
         setIsOnline(false);
+        needsFullSync = true;
         console.warn('Backend API unreachable, using cached localStorage state:', err);
       }
     };
 
-    syncWithServer();
+    const poll = async () => {
+      if (isPolling) return;
+      isPolling = true;
+      try {
+        if ((await flushOutbox()) > 0) needsFullSync = true;
+        if (needsFullSync) {
+          await syncWithServer();
+          return;
+        }
+        const stamp = sendStamp();
+        const apiOrders = await api.getOrders('board');
+        if (!isMounted) return;
+        setIsOnline(true);
+        if (stamp !== null && stamp === sendStamp()) {
+          setQueueOrders((prev) => mergeBoard(apiOrders, prev));
+        }
+      } catch {
+        if (!isMounted) return;
+        setIsOnline(false);
+        needsFullSync = true;
+      } finally {
+        isPolling = false;
+      }
+    };
+
+    resyncRef.current = () => {
+      needsFullSync = true;
+      void poll();
+    };
+    void poll();
+    const timer = setInterval(poll, POLL_INTERVAL_MS);
+    window.addEventListener('online', poll);
     return () => {
       isMounted = false;
+      resyncRef.current = null;
+      clearInterval(timer);
+      window.removeEventListener('online', poll);
     };
   }, [token]);
 
@@ -810,6 +888,17 @@ export const PosProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       });
   }, []);
 
+  // Queue actions the screen does not wait for: kept when offline, reported when refused
+  const sendInBackground = useCallback(
+    (orderId: string, op: Extract<OutboxOp, 'completeOrder' | 'deliverOrder' | 'billOrder' | 'reopenOrder'>) => {
+      if (orderId.startsWith('LOCAL-')) return;
+      sendOrQueue(orderId, op, [orderId]).catch((err) => {
+        showToast(`Gagal memperbarui pesanan: ${errorMessage(err)}`);
+      });
+    },
+    [showToast]
+  );
+
   const placeOrder = useCallback(async (): Promise<QueueOrder | null> => {
     if (cart.length === 0) return null;
 
@@ -825,38 +914,44 @@ export const PosProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
     const note = customerNote.trim() || undefined;
     const createdAt = new Date().toISOString();
-    let order: QueueOrder;
+    const clientId = newClientId('Q-C');
+    let saved: QueueOrder | null;
 
     try {
-      const saved = await api.placeOrder({
-        orderType,
-        customerNote: note,
-        total: cartSubtotal,
-        items: items.map((i) => ({
-          productId: i.product.id,
-          productName: i.product.name,
-          productPrice: i.product.price,
-          quantity: i.quantity,
-          note: i.note,
-        })),
-      });
-      // Use the server's id and number so pay/cancel/complete reach the same order
-      order = { ...saved, items, createdAt, customerNote: note, paymentStatus: 'unpaid' };
-      setIsOnline(true);
+      saved = await sendOrQueue(clientId, 'placeOrder', [
+        {
+          orderType,
+          customerNote: note,
+          total: cartSubtotal,
+          items: items.map((i) => ({
+            productId: i.product.id,
+            productName: i.product.name,
+            productPrice: i.product.price,
+            quantity: i.quantity,
+            note: i.note,
+          })),
+          clientId,
+          createdAt,
+        },
+      ]);
     } catch (err) {
-      if (!isNetworkError(err)) {
-        showToast(`Gagal memproses pesanan: ${errorMessage(err)}`);
-        return null;
-      }
-      setIsOnline(false);
-      console.warn('Backend unreachable, order kept in this browser only (placeOrder):', err);
+      showToast(`Gagal memproses pesanan: ${errorMessage(err)}`);
+      return null;
+    }
+    setIsOnline(saved !== null);
+
+    let order: QueueOrder;
+    if (saved) {
+      // Use the server's number and total so the screen matches the report
+      order = { ...saved, items, createdAt, customerNote: note, paymentStatus: 'unpaid' };
+    } else {
       const todayStr = createdAt.slice(0, 10);
       const usedNumbers = [
         ...queueOrders.filter((q) => q.createdAt.startsWith(todayStr)).map((q) => q.orderNumber),
         ...transactions.filter((t) => t.timestamp.startsWith(todayStr)).map((t) => t.orderNumber),
       ];
       order = {
-        id: `LOCAL-${Date.now()}`,
+        id: clientId,
         orderNumber: Math.max(0, ...usedNumbers) + 1,
         orderType,
         items,
@@ -907,19 +1002,21 @@ export const PosProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       }
       const change = isCash ? cashReceived - order.total : 0;
 
-      let txId = `TX-${Date.now()}-${order.orderNumber}`;
-      if (!order.localOnly) {
+      const paidAt = new Date().toISOString();
+      let txId: string = newClientId('TX-C');
+      if (!orderId.startsWith('LOCAL-')) {
         try {
-          const res = await api.payOrder(orderId, { paymentMethod: payment.paymentMethod, cashReceived });
-          txId = res.transaction.id;
-          setIsOnline(true);
+          const res = await sendOrQueue(
+            orderId,
+            'payOrder',
+            [orderId, { paymentMethod: payment.paymentMethod, cashReceived, clientTxId: txId, paidAt }],
+            txId
+          );
+          if (res) txId = res.transaction.id;
+          setIsOnline(res !== null);
         } catch (err) {
-          if (!isNetworkError(err)) {
-            showToast(`Gagal memproses pembayaran: ${errorMessage(err)}`);
-            return null;
-          }
-          setIsOnline(false);
-          console.warn('Backend unreachable, payment kept in this browser only (payOrder):', err);
+          showToast(`Gagal memproses pembayaran: ${errorMessage(err)}`);
+          return null;
         }
       }
 
@@ -932,7 +1029,7 @@ export const PosProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         paymentMethod: payment.paymentMethod,
         cashReceived,
         change,
-        timestamp: new Date().toISOString(),
+        timestamp: paidAt,
         customerNote: order.customerNote,
       };
       setTransactions((prev) => [tx, ...prev]);
@@ -964,18 +1061,13 @@ export const PosProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       if (!order || order.paymentStatus !== 'unpaid') return false;
 
       let syncedWithServer = false;
-      if (!order.localOnly) {
+      if (!orderId.startsWith('LOCAL-')) {
         try {
-          await api.cancelOrder(orderId);
-          syncedWithServer = true;
-          setIsOnline(true);
+          syncedWithServer = (await sendOrQueue(orderId, 'cancelOrder', [orderId])) !== null;
+          setIsOnline(syncedWithServer);
         } catch (err) {
-          if (!isNetworkError(err)) {
-            showToast(`Gagal membatalkan pesanan: ${errorMessage(err)}`);
-            return false;
-          }
-          setIsOnline(false);
-          console.warn('Backend unreachable, cancellation kept in this browser only (cancelOrder):', err);
+          showToast(`Gagal membatalkan pesanan: ${errorMessage(err)}`);
+          return false;
         }
       }
 
@@ -993,27 +1085,19 @@ export const PosProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       setQueueOrders((prev) =>
         prev.map((q) => (q.id === orderId ? { ...q, status: 'completed' } : q))
       );
-      api.completeOrder(orderId).catch((err) => {
-        setIsOnline(false);
-        console.warn('Background sync failed (completeOrder):', err);
-      });
+      sendInBackground(orderId, 'completeOrder');
     },
-    []
+    [sendInBackground]
   );
 
   const deliverQueueOrder = useCallback(
     (orderId: string) => {
-      const order = queueOrders.find((q) => q.id === orderId);
       setQueueOrders((prev) =>
         prev.map((q) => (q.id === orderId ? { ...q, status: 'delivered' } : q))
       );
-      if (order?.localOnly) return;
-      api.deliverOrder(orderId).catch((err) => {
-        setIsOnline(false);
-        console.warn('Background sync failed (deliverOrder):', err);
-      });
+      sendInBackground(orderId, 'deliverOrder');
     },
-    [queueOrders]
+    [sendInBackground]
   );
 
   const sendQueueOrderToPayment = useCallback(
@@ -1023,13 +1107,9 @@ export const PosProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       setQueueOrders((prev) =>
         prev.map((q) => (q.id === orderId ? { ...q, status: 'billing' } : q))
       );
-      if (order.localOnly) return;
-      api.billOrder(orderId).catch((err) => {
-        setIsOnline(false);
-        console.warn('Background sync failed (billOrder):', err);
-      });
+      sendInBackground(orderId, 'billOrder');
     },
-    [queueOrders]
+    [queueOrders, sendInBackground]
   );
 
   const reopenQueueOrder = useCallback(
@@ -1039,15 +1119,10 @@ export const PosProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       setQueueOrders((prev) =>
         prev.map((q) => (q.id === id ? { ...q, status: 'active' } : q))
       );
-      if (!order.localOnly) {
-        api.reopenOrder(id).catch((err) => {
-          setIsOnline(false);
-          console.warn('Background sync failed (reopenOrder):', err);
-        });
-      }
+      sendInBackground(id, 'reopenOrder');
       showToast(`Pesanan ${formatOrderNumber(order.orderNumber)} kembali ke Antrean Aktif`);
     },
-    [queueOrders, showToast]
+    [queueOrders, showToast, sendInBackground]
   );
 
   const addTransaction = useCallback(
@@ -1107,12 +1182,14 @@ export const PosProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         )
       );
 
-      api
-        .voidTransaction(txId, reason)
-        .then(() => refreshIngredientsFromServer())
+      // A void of a payment that is still waiting has to be sent after that payment
+      const orderKey = getOutbox().find((e) => e.txId === txId)?.orderId ?? txId;
+      sendOrQueue(orderKey, 'voidTransaction', [txId, reason], txId)
+        .then((res) => {
+          if (res) refreshIngredientsFromServer();
+        })
         .catch((err) => {
-          setIsOnline(false);
-          console.warn('Background sync failed (voidTransaction):', err);
+          showToast(`Gagal membatalkan transaksi di server: ${errorMessage(err)}`);
         });
 
       showToast(`Transaksi #${target.orderNumber} berhasil dibatalkan dan stok dikembalikan.`);
@@ -1141,6 +1218,9 @@ export const PosProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const value: PosContextType = {
     isOnline,
+    unsentCount: outbox.length,
+    syncError: refused ? errorMessage(refused) : null,
+    discardUnsent,
     ingredients,
     setIngredients,
     adjustStock,

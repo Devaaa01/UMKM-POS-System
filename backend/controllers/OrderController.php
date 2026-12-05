@@ -5,6 +5,7 @@ declare(strict_types=1);
 class OrderController
 {
     private const ORDER_TYPES = ['dine_in', 'takeaway'];
+    private const OFFLINE_DAYS = 7;
 
     public static function getOrders(PDO $pdo, string $status = 'active'): array
     {
@@ -85,6 +86,30 @@ class OrderController
         return $row ? self::formatOrders($pdo, [$row])[0] : null;
     }
 
+    /** An id made by the app (so a resent request can be recognised), or null if none was sent. */
+    private static function clientId(array $data, string $field, string $prefix): ?string
+    {
+        $id = (string) ($data[$field] ?? '');
+        if ($id === '') {
+            return null;
+        }
+        if (preg_match('/^' . $prefix . '-[A-Za-z0-9]{6,40}$/', $id) !== 1) {
+            throw new InvalidArgumentException("Invalid {$field}", 400);
+        }
+        return $id;
+    }
+
+    /** An offline action keeps the time it happened (up to OFFLINE_DAYS back), otherwise it is now. */
+    private static function eventTime(mixed $value): string
+    {
+        $now = time();
+        $time = is_string($value) ? strtotime($value) : false;
+        if ($time === false || $time > $now + 60 || $time < $now - self::OFFLINE_DAYS * 86400) {
+            $time = $now;
+        }
+        return date('Y-m-d H:i:s', $time);
+    }
+
     /**
      * Validates payment input against the bill total.
      * Returns [paymentMethod, cashReceived, changeAmount].
@@ -116,14 +141,16 @@ class OrderController
         string $paymentMethod,
         ?int $cashReceived,
         int $changeAmount,
-        string $customerNote
+        string $customerNote,
+        ?string $txId,
+        string $createdAt
     ): array {
-        $txId = 'TX-' . time() . '-' . $orderNumber;
+        $txId ??= 'TX-' . time() . '-' . $orderNumber;
         $insTx = $pdo->prepare("
             INSERT INTO transactions (id, order_id, order_number, order_type, total, payment_method, cash_received, change_amount, customer_note, created_at)
             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         ");
-        $insTx->execute([$txId, $orderId, $orderNumber, $orderType, $total, $paymentMethod, $cashReceived, $changeAmount, $customerNote, date('Y-m-d H:i:s')]);
+        $insTx->execute([$txId, $orderId, $orderNumber, $orderType, $total, $paymentMethod, $cashReceived, $changeAmount, $customerNote, $createdAt]);
 
         return [
             'id' => $txId,
@@ -156,6 +183,12 @@ class OrderController
         if (!in_array($orderType, self::ORDER_TYPES, true)) {
             throw new InvalidArgumentException('Unknown order_type', 400);
         }
+        $clientId = self::clientId($data, 'client_id', 'Q-C');
+        // The app resends orders after a lost connection: the same id must not create a second one
+        if ($clientId !== null && ($existing = self::findOrder($pdo, $clientId)) !== null) {
+            return ['order' => $existing, 'transaction' => null];
+        }
+        $createdAt = self::eventTime($data['created_at'] ?? null);
 
         $pdo->beginTransaction();
         try {
@@ -224,10 +257,11 @@ class OrderController
 
             // 3. Sequential daily order number. Counts orders (not transactions)
             //    so unpaid orders also get a unique number.
-            $numStmt = $pdo->query("SELECT COUNT(*) AS cnt FROM orders WHERE DATE(created_at) = CURDATE()");
+            $numStmt = $pdo->prepare("SELECT COUNT(*) AS cnt FROM orders WHERE DATE(created_at) = ?");
+            $numStmt->execute([substr($createdAt, 0, 10)]);
             $orderNumber = ((int) $numStmt->fetch()['cnt']) + 1;
 
-            $orderId = 'Q-' . uniqid();
+            $orderId = $clientId ?? 'Q-' . uniqid();
             $customerNote = trim((string) ($data['customer_note'] ?? ''));
 
             // 4. Insert into orders
@@ -243,7 +277,7 @@ class OrderController
                 $paymentMethod,
                 $payLater ? 'unpaid' : 'paid',
                 $customerNote,
-                date('Y-m-d H:i:s'),
+                $createdAt,
             ]);
 
             // 5. Insert order_items
@@ -267,7 +301,9 @@ class OrderController
                     (string) $paymentMethod,
                     $cashReceived,
                     $changeAmount,
-                    $customerNote
+                    $customerNote,
+                    null,
+                    $createdAt
                 );
             }
 
@@ -296,6 +332,8 @@ class OrderController
      */
     public static function payOrder(PDO $pdo, string $id, array $data): array
     {
+        $txId = self::clientId($data, 'client_tx_id', 'TX-C');
+        $paidAt = self::eventTime($data['paid_at'] ?? null);
         $pdo->beginTransaction();
         try {
             $stmt = $pdo->prepare("SELECT * FROM orders WHERE id = ? LIMIT 1");
@@ -337,7 +375,9 @@ class OrderController
                 $paymentMethod,
                 $cashReceived,
                 $changeAmount,
-                (string) ($order['customer_note'] ?? '')
+                (string) ($order['customer_note'] ?? ''),
+                $txId,
+                $paidAt
             );
 
             $pdo->commit();

@@ -18,6 +18,8 @@ export function playKitchenChime() {
     };
     playTone(587.33, 0, 0.15);
     playTone(880, 0.18, 0.25);
+    // Browsers limit open audio contexts, and the bell rings many times a day
+    setTimeout(() => void ctx.close?.(), 800);
   } catch {
     return;
   }

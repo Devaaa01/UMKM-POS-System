@@ -63,13 +63,15 @@ export const QueuePage: React.FC = () => {
   const deliveredCount = deliveredOrders.length;
   const paymentCount = paymentOrders.length;
 
-  const prevActiveCountRef = useRef(activeCount);
+  // Ring for any order that is new to the active queue, even if another one just left it
+  const seenActiveRef = useRef<Set<string> | null>(null);
   useEffect(() => {
-    if (activeCount > prevActiveCountRef.current) {
+    const seen = seenActiveRef.current;
+    if (seen && activeOrders.some((o) => !seen.has(o.id))) {
       playKitchenChime();
     }
-    prevActiveCountRef.current = activeCount;
-  }, [activeCount]);
+    seenActiveRef.current = new Set(activeOrders.map((o) => o.id));
+  }, [activeOrders]);
 
   const handleDeliver = (order: QueueOrder) => {
     deliverQueueOrder(order.id);

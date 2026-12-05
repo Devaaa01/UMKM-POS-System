@@ -434,7 +434,10 @@ export const api = {
 
   // Open bill: the order goes to the kitchen queue first and is paid later
   placeOrder: async (
-    orderData: Pick<OrderCreatePayload, 'orderType' | 'customerNote' | 'total' | 'items'>
+    orderData: Pick<OrderCreatePayload, 'orderType' | 'customerNote' | 'total' | 'items'> & {
+      clientId?: string;
+      createdAt?: string;
+    }
   ): Promise<QueueOrder> => {
     const res = await request<{ order: Record<string, unknown> }>('/orders', {
       method: 'POST',
@@ -443,6 +446,8 @@ export const api = {
         customer_note: orderData.customerNote ?? '',
         total: orderData.total,
         pay_later: true,
+        client_id: orderData.clientId,
+        created_at: orderData.createdAt,
         items: toOrderItemsPayload(orderData.items),
       }),
     });
@@ -451,7 +456,7 @@ export const api = {
 
   payOrder: async (
     id: string,
-    payment: { paymentMethod: PaymentMethod; cashReceived?: number }
+    payment: { paymentMethod: PaymentMethod; cashReceived?: number; clientTxId?: string; paidAt?: string }
   ): Promise<{ order: QueueOrder; transaction: Transaction }> => {
     const res = await request<{ order: Record<string, unknown>; transaction: Record<string, unknown> }>(
       `/orders/${encodeURIComponent(id)}/pay`,
@@ -460,6 +465,8 @@ export const api = {
         body: JSON.stringify({
           payment_method: payment.paymentMethod,
           cash_received: payment.cashReceived,
+          client_tx_id: payment.clientTxId,
+          paid_at: payment.paidAt,
         }),
       }
     );
