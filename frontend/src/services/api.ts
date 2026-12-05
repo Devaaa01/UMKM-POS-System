@@ -35,6 +35,25 @@ export interface ReportsSummary {
   avg_order: number;
 }
 
+export type AiPeriod = 'today' | '7days' | 'month';
+
+export interface AiAnswer {
+  summary: string;
+  highlights: string[];
+  recommendations: string[];
+  spoken_summary: string;
+  in_scope: boolean;
+  source: 'gemini' | 'cache' | 'rule_based';
+  model: string | null;
+  generated_at: string;
+}
+
+export interface MenuSuggestionResponse {
+  items: { product_id: number; name: string; price: number; category: string | null }[];
+  strategy: 'co_occurrence' | 'popularity' | null;
+  generated_at: string;
+}
+
 export interface OrderCreatePayload {
   orderType?: string;
   order_type?: string;
@@ -519,6 +538,20 @@ export const api = {
       body: JSON.stringify({ void_reason: reason || 'Voided by cashier', reason: reason || 'Voided by cashier' }),
     });
   },
+
+  // AI assistant (the backend adds the sales data and calls the AI service)
+  aiInsight: (period: AiPeriod) =>
+    request<AiAnswer>('/ai/insight', { method: 'POST', body: JSON.stringify({ period }) }),
+
+  aiChat: (question: string, period: AiPeriod) =>
+    request<AiAnswer>('/ai/chat', { method: 'POST', body: JSON.stringify({ question, period }) }),
+
+  aiRecommendations: (productIds: number[], signal?: AbortSignal) =>
+    request<MenuSuggestionResponse>('/ai/recommendations', {
+      method: 'POST',
+      body: JSON.stringify({ product_ids: productIds, limit: 3 }),
+      signal,
+    }),
 
   // 8. Reports Summary
   getReportsSummary: async (period: string = 'today'): Promise<ReportsSummary> => {

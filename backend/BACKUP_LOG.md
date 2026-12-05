@@ -53,6 +53,17 @@ Backup dilakukan karena tenggat proyek. Hasil kerja pemilik tetap di branch mere
 - Tes: `frontend/test-reports.ts`. Di `frontend/test-e2e.ts`, dua pemeriksaan halaman Rekap sekarang menyiapkan transaksi contohnya sendiri.
 - Tidak ada perubahan backend, database, atau kontrak API.
 
+## Backup 6 Desember 2026: tampilan Asisten AI
+
+Dibuat mengikuti arahan UI dari Theon (`UI_ASISTEN_AI.md`).
+
+- Dashboard (hanya owner): panel Asisten AI dengan ringkasan dan tanya jawab untuk hari ini, 7 hari, atau bulan ini. AI hanya dipanggil saat diminta.
+- Kasir (owner dan kasir): saran menu di keranjang. Tidak memakai Gemini. Jika gagal, disembunyikan dan baru dicoba lagi setelah 60 detik.
+- Perubahan akses API: `POST /api/ai/recommendations` sekarang juga boleh untuk role `kasir`. Insight dan chat tetap hanya owner.
+- Frontend hanya memanggil backend PHP; tidak ada API key di frontend.
+- Beda dari arahan UI: tidak ada tombol "Masuk ulang" untuk 401 karena aplikasi sudah otomatis keluar saat sesi berakhir.
+- Tes: `frontend/test-ai.ts` dan satu pemeriksaan baru di `backend/tests/ai_test.php`.
+
 ## Belum ditangani
 
 - Nomor antrean pesanan offline dihitung di perangkat dan bisa berubah setelah terkirim jika perangkat lain juga membuat pesanan.
@@ -60,6 +71,7 @@ Backup dilakukan karena tenggat proyek. Hasil kerja pemilik tetap di branch mere
 - Yang dimuat ulang berkala hanya papan antrean. Dashboard dan Rekap memuat ulang saat dibuka; stok di perangkat lain perlu muat ulang halaman.
 - `backend/database/seed.sql` mengisi database baru dengan transaksi contoh bertanggal hari ini. Dashboard menampilkannya sebagai penjualan.
 - Kartu jam ramai di Rekap memakai zona waktu perangkat; dashboard selalu WIB.
+- Server bawaan PHP (`php -S`, dipakai di laptop) melayani satu request sekaligus: selama AI menjawab, request lain menunggu.
 - Membuka atau memuat ulang aplikasi tetap butuh server frontend (belum PWA).
 - Request yang menggantung (sinyal sangat lemah) belum punya batas waktu.
 - Pesanan lama berawalan `LOCAL-` dari versi sebelumnya tidak dikirim.

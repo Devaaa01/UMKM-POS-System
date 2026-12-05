@@ -8,6 +8,7 @@ export interface CartDrawerProps {
   onClose: () => void;
   onProcessOrder: () => void;
   isProcessing?: boolean;
+  suggestions?: React.ReactNode;
 }
 
 export const CartDrawer: React.FC<CartDrawerProps> = ({
@@ -16,6 +17,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
   onClose,
   onProcessOrder,
   isProcessing = false,
+  suggestions,
 }) => {
   const {
     cart,
@@ -152,6 +154,8 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                 })
               )}
             </div>
+
+            {suggestions}
 
             <div className="p-4 bg-subtle border-t border-border space-y-2">
               <div>

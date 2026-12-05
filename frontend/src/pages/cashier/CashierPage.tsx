@@ -2,10 +2,13 @@ import React, { useState } from 'react';
 import { MenuGrid } from './MenuGrid';
 import { CartSidebar } from './CartSidebar';
 import { CartDrawer } from './CartDrawer';
+import { MenuSuggestions, useMenuSuggestions } from './MenuSuggestions';
 import { usePos } from '../../context/PosContext';
 
 export const CashierPage: React.FC = () => {
   const { placeOrder } = usePos();
+  // Fetched once here and shown in both the sidebar and the drawer
+  const suggestionData = useMenuSuggestions();
   const [isCartDrawerOpen, setIsCartDrawerOpen] = useState<boolean>(false);
   const [isProcessing, setIsProcessing] = useState<boolean>(false);
 
@@ -30,7 +33,11 @@ export const CashierPage: React.FC = () => {
 
       {/* Persistent Desktop Cart Sidebar (>= lg) */}
       <div className="hidden lg:flex">
-        <CartSidebar onProcessOrder={handleProcessOrder} isProcessing={isProcessing} />
+        <CartSidebar
+          onProcessOrder={handleProcessOrder}
+          isProcessing={isProcessing}
+          suggestions={<MenuSuggestions data={suggestionData} />}
+        />
       </div>
 
       {/* Mobile Floating Cart & BottomSheet Drawer (< lg) */}
@@ -40,6 +47,7 @@ export const CashierPage: React.FC = () => {
         onClose={() => setIsCartDrawerOpen(false)}
         onProcessOrder={handleProcessOrder}
         isProcessing={isProcessing}
+        suggestions={<MenuSuggestions data={suggestionData} />}
       />
     </div>
   );

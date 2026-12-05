@@ -3,6 +3,7 @@ import { ShoppingBag } from 'lucide-react';
 import { usePos } from '../../context/PosContext';
 import { timeframeRange } from './dashboardMetrics';
 import { PeakHoursChart } from './PeakHoursChart';
+import { AiAssistantPanel } from './ai/AiAssistantPanel';
 import { SalesOverviewChart, Timeframe } from './SalesOverviewChart';
 import { KpiCards } from './KpiCards';
 import { TopSellingTable } from './TopSellingTable';
@@ -53,6 +54,8 @@ export const DashboardPage: React.FC = () => {
         />
         <KpiCards timeframe={timeframe} />
       </div>
+
+      <AiAssistantPanel />
 
       <PeakHoursChart transactions={transactions} range={timeframeRange(timeframe)} />
 

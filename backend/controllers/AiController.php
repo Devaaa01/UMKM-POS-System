@@ -14,11 +14,11 @@ declare(strict_types=1);
  */
 class AiController
 {
-    /** Who may use each endpoint. Contract v1 (draft): owner only. */
+    /** Who may use each endpoint. Cashiers only get menu suggestions, never sales figures. */
     private const ROLES = [
         'insight' => ['owner'],
         'chat' => ['owner'],
-        'recommendations' => ['owner'],
+        'recommendations' => ['owner', 'kasir'],
     ];
 
     private const PERIODS = ['today', '7days', 'month'];

@@ -288,6 +288,9 @@ try {
     $menu = api('GET', "{$base}/api/products", null, 'token-kasir');
     check('[Auth] A non-owner cannot export or restore a backup but can read the menu', $export['status'] === 403 && $restore['status'] === 403 && $menu['status'] === 200, "status {$export['status']}/{$restore['status']}/{$menu['status']}");
     check('[Auth] Rejected requests never reach the AI service', count(mockRequests()) === $requests);
+    $cashierRecs = api('POST', "{$base}/api/ai/recommendations", ['product_ids' => [4]], 'token-kasir');
+    $cashierChat = api('POST', "{$base}/api/ai/chat", ['question' => 'Halo'], 'token-kasir');
+    check('[Auth] A cashier gets menu suggestions but not the chat', $cashierRecs['status'] === 200 && $cashierChat['status'] === 403, "status {$cashierRecs['status']}/{$cashierChat['status']}");
     $me = api('GET', "{$base}/api/auth/me", null, 'token-kedaluwarsa');
     check('[Auth] /api/auth/me also rejects an expired token', $me['status'] === 401, "status {$me['status']}");
 

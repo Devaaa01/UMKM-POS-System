@@ -5,9 +5,10 @@ import { OrderTypeSelector } from './OrderTypeSelector';
 export interface CartSidebarProps {
   onProcessOrder: () => void;
   isProcessing?: boolean;
+  suggestions?: React.ReactNode;
 }
 
-export const CartSidebar: React.FC<CartSidebarProps> = ({ onProcessOrder, isProcessing = false }) => {
+export const CartSidebar: React.FC<CartSidebarProps> = ({ onProcessOrder, isProcessing = false, suggestions }) => {
   const {
     cart,
     customerNote,
@@ -108,6 +109,8 @@ export const CartSidebar: React.FC<CartSidebarProps> = ({ onProcessOrder, isProc
           })
         )}
       </div>
+
+      {suggestions}
 
       <div className="p-3 border-t border-border bg-subtle space-y-2">
         <div>
