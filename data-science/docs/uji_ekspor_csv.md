@@ -2,7 +2,7 @@
 
 Penguji: Awalin Nisa'Ul Mufidah
 Tanggal uji: 5 Des 2026
-Kode: branch feat/raw-sales-dataset, commit (isi dari git log -1 --oneline)
+Kode: branch feat/raw-sales-dataset, commit 9954fa6
 Sumber data: data demo bawaan aplikasi (sintetis), disimpan di browser
 
 ## Hasil per periode
