@@ -1,0 +1,14 @@
+{
+  "error": "upstream_timeout",
+  "message": "Asisten AI sedang lambat merespons. Berikut ringkasan otomatis sementara.",
+  "fallback": {
+    "summary": "Hari ini omset Rp1.250.000 dari 31 pesanan.",
+    "highlights": ["Menu paling banyak terjual: Es Teh Manis (20)."],
+    "recommendations": [],
+    "spoken_summary": "Omset hari ini Rp1.250.000 dari 31 pesanan.",
+    "in_scope": true,
+    "source": "rule_based",
+    "model": null,
+    "generated_at": "2026-12-03T20:15:00+07:00"
+  }
+}
