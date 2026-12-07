@@ -1,6 +1,8 @@
 import {
+  CartItem,
   Category,
   Ingredient,
+  PaymentMethod,
   Product,
   QueueOrder,
   RecipeItem,
@@ -11,6 +13,7 @@ export interface HealthResponse {
   status: string;
   timestamp: string;
   driver: string;
+  database_fallback?: boolean;
 }
 
 export interface User {
@@ -31,6 +34,25 @@ export interface ReportsSummary {
   order_count: number;
   portions_sold: number;
   avg_order: number;
+}
+
+export type AiPeriod = 'today' | '7days' | 'month';
+
+export interface AiAnswer {
+  summary: string;
+  highlights: string[];
+  recommendations: string[];
+  spoken_summary: string;
+  in_scope: boolean;
+  source: 'gemini' | 'cache' | 'rule_based';
+  model: string | null;
+  generated_at: string;
+}
+
+export interface MenuSuggestionResponse {
+  items: { product_id: number; name: string; price: number; category: string | null }[];
+  strategy: 'co_occurrence' | 'popularity' | null;
+  generated_at: string;
 }
 
 export interface OrderCreatePayload {
@@ -79,6 +101,13 @@ export const setAuthToken = (token: string | null): void => {
   authToken = token;
 };
 
+let onUnauthorized: (() => void) | null = null;
+
+// Called when the server no longer accepts the session
+export const setUnauthorizedHandler = (handler: (() => void) | null): void => {
+  onUnauthorized = handler;
+};
+
 export const getApiBaseUrl = (): string => {
   if (customBaseUrl) return customBaseUrl;
   const envUrl = (import.meta as unknown as { env?: { VITE_API_BASE_URL?: string } }).env?.VITE_API_BASE_URL;
@@ -117,6 +146,7 @@ async function request<T>(endpoint: string, options: RequestInit = {}): Promise<
     const data = isJson ? await res.json() : await res.text();
 
     if (!res.ok) {
+      if (res.status === 401 && cleanEndpoint !== '/auth/login') onUnauthorized?.();
       const errorMsg =
         (typeof data === 'object' && data !== null && ('error' in data || 'message' in data))
           ? (data as { error?: string; message?: string }).message || (data as { error?: string }).error || 'Request failed'
@@ -154,6 +184,61 @@ const mapProduct = (item: Record<string, unknown>): Product => ({
   isAvailable: Boolean(item.is_available ?? item.isAvailable ?? 1),
   tag: String(item.tag || ''),
 });
+
+const mapLineItems = (items: unknown): CartItem[] =>
+  Array.isArray(items)
+    ? items.map((i: Record<string, unknown>) => ({
+        product: {
+          id: Number(i.product_id ?? i.productId ?? 0),
+          name: String(i.product_name ?? i.name ?? ''),
+          price: Number(i.product_price ?? i.price ?? 0),
+          category: '',
+          description: '',
+          isAvailable: true,
+          tag: '',
+        },
+        quantity: Number(i.quantity || 1),
+        note: i.note ? String(i.note) : undefined,
+      }))
+    : [];
+
+const mapOrder = (o: Record<string, unknown>): QueueOrder => ({
+  id: String(o.id),
+  orderNumber: Number(o.order_number ?? o.orderNumber ?? 0),
+  orderType: (o.order_type || o.orderType || 'dine_in') as QueueOrder['orderType'],
+  total: Number(o.total || 0),
+  paymentMethod: (o.payment_method || o.paymentMethod || 'cash') as QueueOrder['paymentMethod'],
+  status: (o.status || 'active') as QueueOrder['status'],
+  createdAt: String(o.created_at || o.createdAt || new Date().toISOString()),
+  customerNote: o.customer_note ? String(o.customer_note) : undefined,
+  paymentStatus: o.payment_status === 'unpaid' || o.payment_status === 'paid' ? o.payment_status : undefined,
+  items: mapLineItems(o.items),
+});
+
+const mapTransaction = (t: Record<string, unknown>): Transaction => ({
+  id: String(t.id),
+  orderNumber: Number(t.order_number ?? t.orderNumber ?? 0),
+  orderType: (t.order_type || t.orderType || 'dine_in') as Transaction['orderType'],
+  total: Number(t.total || 0),
+  paymentMethod: (t.payment_method || t.paymentMethod || 'cash') as Transaction['paymentMethod'],
+  cashReceived: t.cash_received !== undefined && t.cash_received !== null ? Number(t.cash_received) : undefined,
+  change: Number(t.change_amount ?? t.change ?? 0),
+  timestamp: String(t.created_at || t.timestamp || new Date().toISOString()),
+  customerNote: t.customer_note ? String(t.customer_note) : undefined,
+  isVoided: Boolean(t.is_voided ?? t.isVoided),
+  voidReason: t.void_reason ? String(t.void_reason) : undefined,
+  voidedAt: t.voided_at ? String(t.voided_at) : undefined,
+  items: mapLineItems(t.items),
+});
+
+const toOrderItemsPayload = (items: OrderCreatePayload['items']) =>
+  (items || []).map((item) => ({
+    product_id: item.product_id ?? item.productId ?? item.product?.id,
+    product_name: item.product_name ?? item.productName ?? item.product?.name,
+    product_price: item.product_price ?? item.productPrice ?? item.product?.price,
+    quantity: item.quantity,
+    note: item.note ?? '',
+  }));
 
 export const api = {
   setAuthToken,
@@ -349,33 +434,7 @@ export const api = {
   // 6. Orders
   getOrders: async (status: string = 'active'): Promise<QueueOrder[]> => {
     const list = await request<Array<Record<string, unknown>>>(`/orders?status=${encodeURIComponent(status)}`);
-    return Array.isArray(list)
-      ? list.map((o) => ({
-          id: String(o.id),
-          orderNumber: Number(o.order_number ?? o.orderNumber ?? 0),
-          orderType: (o.order_type || o.orderType || 'dine_in') as QueueOrder['orderType'],
-          total: Number(o.total || 0),
-          paymentMethod: (o.payment_method || o.paymentMethod || 'cash') as QueueOrder['paymentMethod'],
-          status: (o.status || 'active') as QueueOrder['status'],
-          createdAt: String(o.created_at || o.createdAt || new Date().toISOString()),
-          customerNote: o.customer_note ? String(o.customer_note) : undefined,
-          items: Array.isArray(o.items)
-            ? o.items.map((i: Record<string, unknown>) => ({
-                product: {
-                  id: Number(i.product_id ?? i.productId ?? 0),
-                  name: String(i.product_name ?? i.name ?? ''),
-                  price: Number(i.product_price ?? i.price ?? 0),
-                  category: '',
-                  description: '',
-                  isAvailable: true,
-                  tag: '',
-                },
-                quantity: Number(i.quantity || 1),
-                note: i.note ? String(i.note) : undefined,
-              }))
-            : [],
-        }))
-      : [];
+    return Array.isArray(list) ? list.map(mapOrder) : [];
   },
 
   createOrder: async (orderData: OrderCreatePayload): Promise<{ order: QueueOrder; transaction: Transaction }> => {
@@ -385,13 +444,7 @@ export const api = {
       cash_received: orderData.cash_received ?? orderData.cashReceived,
       customer_note: orderData.customer_note ?? orderData.customerNote ?? '',
       total: orderData.total,
-      items: (orderData.items || []).map((item) => ({
-        product_id: item.product_id ?? item.productId ?? item.product?.id,
-        product_name: item.product_name ?? item.productName ?? item.product?.name,
-        product_price: item.product_price ?? item.productPrice ?? item.product?.price,
-        quantity: item.quantity,
-        note: item.note ?? '',
-      })),
+      items: toOrderItemsPayload(orderData.items),
     };
     return request<{ order: QueueOrder; transaction: Transaction }>('/orders', {
       method: 'POST',
@@ -399,10 +452,73 @@ export const api = {
     });
   },
 
+  // Open bill: the order goes to the kitchen queue first and is paid later
+  placeOrder: async (
+    orderData: Pick<OrderCreatePayload, 'orderType' | 'customerNote' | 'total' | 'items'> & {
+      clientId?: string;
+      createdAt?: string;
+    }
+  ): Promise<QueueOrder> => {
+    const res = await request<{ order: Record<string, unknown> }>('/orders', {
+      method: 'POST',
+      body: JSON.stringify({
+        order_type: orderData.orderType || 'dine_in',
+        customer_note: orderData.customerNote ?? '',
+        total: orderData.total,
+        pay_later: true,
+        client_id: orderData.clientId,
+        created_at: orderData.createdAt,
+        items: toOrderItemsPayload(orderData.items),
+      }),
+    });
+    return mapOrder(res.order);
+  },
+
+  payOrder: async (
+    id: string,
+    payment: { paymentMethod: PaymentMethod; cashReceived?: number; clientTxId?: string; paidAt?: string }
+  ): Promise<{ order: QueueOrder; transaction: Transaction }> => {
+    const res = await request<{ order: Record<string, unknown>; transaction: Record<string, unknown> }>(
+      `/orders/${encodeURIComponent(id)}/pay`,
+      {
+        method: 'POST',
+        body: JSON.stringify({
+          payment_method: payment.paymentMethod,
+          cash_received: payment.cashReceived,
+          client_tx_id: payment.clientTxId,
+          paid_at: payment.paidAt,
+        }),
+      }
+    );
+    return { order: mapOrder(res.order), transaction: mapTransaction(res.transaction) };
+  },
+
+  cancelOrder: async (id: string): Promise<QueueOrder> => {
+    const res = await request<Record<string, unknown>>(`/orders/${encodeURIComponent(id)}/cancel`, {
+      method: 'POST',
+    });
+    return mapOrder(res);
+  },
+
   completeOrder: async (id: string): Promise<QueueOrder> => {
     return request<QueueOrder>(`/orders/${encodeURIComponent(id)}/complete`, {
       method: 'POST',
     });
+  },
+
+  deliverOrder: async (id: string): Promise<QueueOrder> => {
+    const res = await request<Record<string, unknown>>(`/orders/${encodeURIComponent(id)}/deliver`, {
+      method: 'POST',
+    });
+    return mapOrder(res);
+  },
+
+  // "Lanjut Pembayaran": a delivered, unpaid order moves to the Pembayaran tab
+  billOrder: async (id: string): Promise<QueueOrder> => {
+    const res = await request<Record<string, unknown>>(`/orders/${encodeURIComponent(id)}/bill`, {
+      method: 'POST',
+    });
+    return mapOrder(res);
   },
 
   reopenOrder: async (id: string): Promise<QueueOrder> => {
@@ -414,37 +530,7 @@ export const api = {
   // 7. Transactions
   getTransactions: async (period: string = 'today'): Promise<Transaction[]> => {
     const list = await request<Array<Record<string, unknown>>>(`/transactions?period=${encodeURIComponent(period)}`);
-    return Array.isArray(list)
-      ? list.map((t) => ({
-          id: String(t.id),
-          orderNumber: Number(t.order_number ?? t.orderNumber ?? 0),
-          orderType: (t.order_type || t.orderType || 'dine_in') as Transaction['orderType'],
-          total: Number(t.total || 0),
-          paymentMethod: (t.payment_method || t.paymentMethod || 'cash') as Transaction['paymentMethod'],
-          cashReceived: t.cash_received !== undefined && t.cash_received !== null ? Number(t.cash_received) : undefined,
-          change: Number(t.change_amount ?? t.change ?? 0),
-          timestamp: String(t.created_at || t.timestamp || new Date().toISOString()),
-          customerNote: t.customer_note ? String(t.customer_note) : undefined,
-          isVoided: Boolean(t.is_voided ?? t.isVoided),
-          voidReason: t.void_reason ? String(t.void_reason) : undefined,
-          voidedAt: t.voided_at ? String(t.voided_at) : undefined,
-          items: Array.isArray(t.items)
-            ? t.items.map((i: Record<string, unknown>) => ({
-                product: {
-                  id: Number(i.product_id ?? i.productId ?? 0),
-                  name: String(i.product_name ?? i.name ?? ''),
-                  price: Number(i.product_price ?? i.price ?? 0),
-                  category: '',
-                  description: '',
-                  isAvailable: true,
-                  tag: '',
-                },
-                quantity: Number(i.quantity || 1),
-                note: i.note ? String(i.note) : undefined,
-              }))
-            : [],
-        }))
-      : [];
+    return Array.isArray(list) ? list.map(mapTransaction) : [];
   },
 
   voidTransaction: async (id: string, reason?: string): Promise<Transaction> => {
@@ -453,6 +539,20 @@ export const api = {
       body: JSON.stringify({ void_reason: reason || 'Voided by cashier', reason: reason || 'Voided by cashier' }),
     });
   },
+
+  // AI assistant (the backend adds the sales data and calls the AI service)
+  aiInsight: (period: AiPeriod) =>
+    request<AiAnswer>('/ai/insight', { method: 'POST', body: JSON.stringify({ period }) }),
+
+  aiChat: (question: string, period: AiPeriod) =>
+    request<AiAnswer>('/ai/chat', { method: 'POST', body: JSON.stringify({ question, period }) }),
+
+  aiRecommendations: (productIds: number[], signal?: AbortSignal) =>
+    request<MenuSuggestionResponse>('/ai/recommendations', {
+      method: 'POST',
+      body: JSON.stringify({ product_ids: productIds, limit: 3 }),
+      signal,
+    }),
 
   // 8. Reports Summary
   getReportsSummary: async (period: string = 'today'): Promise<ReportsSummary> => {

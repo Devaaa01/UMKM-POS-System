@@ -1,6 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { usePos } from '../../context/PosContext';
 import { Product, Transaction } from '../../types';
+import { timeframeRange, wibParts } from './dashboardMetrics';
 
 export type TopSellingPeriod = 'today' | 'week' | 'month';
 
@@ -12,57 +13,13 @@ export interface TopSellingItem {
   cat: string;
 }
 
-const topSellingData: Record<TopSellingPeriod, TopSellingItem[]> = {
-  today: [
-    { name: 'Ayam Paket Lengkap', sub: 'Nasi + Ayam + Tahu + Tempe', sold: 20, rev: 400000, cat: 'Paket' },
-    { name: 'Nila Paket Lengkap', sub: 'Nasi + Nila + Tahu + Tempe', sold: 6, rev: 138000, cat: 'Paket' },
-    { name: 'Lele Paket Lengkap', sub: 'Nasi + Lele + Tahu + Tempe', sold: 5, rev: 85000, cat: 'Paket' },
-    { name: 'Ayam', sub: 'Ayam Goreng Cabe Ijo (Ala Carte)', sold: 6, rev: 90000, cat: 'Ayam' },
-    { name: 'Es Teh Manis', sub: 'Es teh manis dingin segar', sold: 4, rev: 20000, cat: 'Minuman' },
-  ],
-  week: [
-    { name: 'Ayam Paket Lengkap', sub: 'Nasi + Ayam + Tahu + Tempe', sold: 135, rev: 2700000, cat: 'Paket' },
-    { name: 'Nila Paket Lengkap', sub: 'Nasi + Nila + Tahu + Tempe', sold: 42, rev: 966000, cat: 'Paket' },
-    { name: 'Lele Paket Lengkap', sub: 'Nasi + Lele + Tahu + Tempe', sold: 36, rev: 612000, cat: 'Paket' },
-    { name: 'Ayam', sub: 'Ayam Goreng Cabe Ijo (Ala Carte)', sold: 40, rev: 600000, cat: 'Ayam' },
-    { name: 'Es Teh Manis', sub: 'Es teh manis dingin segar', sold: 28, rev: 140000, cat: 'Minuman' },
-  ],
-  month: [
-    { name: 'Ayam Paket Lengkap', sub: 'Nasi + Ayam + Tahu + Tempe', sold: 580, rev: 11600000, cat: 'Paket' },
-    { name: 'Nila Paket Lengkap', sub: 'Nasi + Nila + Tahu + Tempe', sold: 180, rev: 4140000, cat: 'Paket' },
-    { name: 'Lele Paket Lengkap', sub: 'Nasi + Lele + Tahu + Tempe', sold: 150, rev: 2550000, cat: 'Paket' },
-    { name: 'Ayam', sub: 'Ayam Goreng Cabe Ijo (Ala Carte)', sold: 165, rev: 2475000, cat: 'Ayam' },
-    { name: 'Es Teh Manis', sub: 'Es teh manis dingin segar', sold: 120, rev: 600000, cat: 'Minuman' },
-  ],
-};
-
-const parseTxDate = (timestamp: string): Date => {
-  return new Date(
-    timestamp.includes('/')
-      ? timestamp.replace(/(\d{2})\/(\d{2})\/(\d{4})/, '$3-$2-$1')
-      : timestamp.includes(' ') && !timestamp.includes('T')
-      ? timestamp.replace(' ', 'T')
-      : timestamp
-  );
-};
-
 const isTxInPeriod = (t: Transaction, period: TopSellingPeriod): boolean => {
-  const d = parseTxDate(t.timestamp);
-  if (isNaN(d.getTime())) return true;
-  const now = new Date();
-  if (period === 'today') {
-    const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-    return d >= startOfToday;
-  }
-  if (period === 'week') {
-    const sevenDaysAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
-    return d >= sevenDaysAgo;
-  }
-  if (period === 'month') {
-    const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
-    return d >= startOfMonth;
-  }
-  return true;
+  const day = wibParts(t.timestamp)?.date;
+  if (!day) return false;
+  const today = timeframeRange('24h').end;
+  if (period === 'today') return day === today;
+  if (period === 'week') return day >= timeframeRange('7d').start && day <= today;
+  return day.slice(0, 7) === today.slice(0, 7);
 };
 
 interface TopSellingTableProps {
@@ -75,14 +32,10 @@ export const TopSellingTable: React.FC<TopSellingTableProps> = ({
   const { transactions, products } = usePos();
   const [period, setPeriod] = useState<TopSellingPeriod>('today');
 
-  const liveItems = useMemo(() => {
+  const items = useMemo(() => {
     const validTxs = (transactions || []).filter(
       (t) => !t.isVoided && isTxInPeriod(t, period)
     );
-
-    if (validTxs.length === 0) {
-      return [];
-    }
 
     const productMap = new Map<number, Product>();
     (products || []).forEach((p) => productMap.set(p.id, p));
@@ -96,7 +49,8 @@ export const TopSellingTable: React.FC<TopSellingTableProps> = ({
         const refProd = productMap.get(prodId) || item.product;
         const key = refProd.name || `prod-${prodId}`;
         const qty = item.quantity || 0;
-        const itemRev = (refProd.price || item.product.price || 0) * qty;
+        // Price at the time of sale; today's menu price only when the sale has none
+        const itemRev = (item.product.price || refProd.price || 0) * qty;
 
         const existing = aggMap.get(key);
         if (existing) {
@@ -123,8 +77,6 @@ export const TopSellingTable: React.FC<TopSellingTableProps> = ({
 
     return sorted.slice(0, 5);
   }, [transactions, products, period]);
-
-  const items = liveItems.length > 0 ? liveItems : (topSellingData[period] || topSellingData.today);
 
   return (
     <div className={className}>
@@ -163,6 +115,13 @@ export const TopSellingTable: React.FC<TopSellingTableProps> = ({
             </tr>
           </thead>
           <tbody className="divide-y divide-border/60">
+            {items.length === 0 && (
+              <tr>
+                <td colSpan={4} className="py-6 text-center text-ink-secondary">
+                  Belum ada penjualan pada periode ini
+                </td>
+              </tr>
+            )}
             {items.map((item, idx) => (
               <tr key={item.name} className="hover:bg-subtle/60 transition-colors">
                 <td className="py-2.5 px-2">

@@ -1,15 +1,16 @@
 import React from 'react';
 import { usePos } from '../../context/PosContext';
+import { OrderTypeSelector } from './OrderTypeSelector';
 
 export interface CartSidebarProps {
-  onOpenCheckout: () => void;
+  onProcessOrder: () => void;
+  isProcessing?: boolean;
+  suggestions?: React.ReactNode;
 }
 
-export const CartSidebar: React.FC<CartSidebarProps> = ({ onOpenCheckout }) => {
+export const CartSidebar: React.FC<CartSidebarProps> = ({ onProcessOrder, isProcessing = false, suggestions }) => {
   const {
     cart,
-    orderType,
-    setOrderType,
     customerNote,
     setCustomerNote,
     updateCartQty,
@@ -42,35 +43,7 @@ export const CartSidebar: React.FC<CartSidebarProps> = ({ onOpenCheckout }) => {
       </div>
 
       {/* Order Type Selector */}
-      <div className="p-2.5 border-b border-border bg-surface">
-        <div className="grid grid-cols-2 gap-1.5 text-xs font-semibold">
-          <button
-            type="button"
-            id="order-type-dinein"
-            onClick={() => setOrderType('dine_in')}
-            className={`btn-touch py-1.5 rounded-md border text-center transition cursor-pointer ${
-              orderType === 'dine_in'
-                ? 'border-accent bg-accent-soft text-accent-text'
-                : 'border-border bg-surface text-ink-secondary hover:text-ink'
-            }`}
-          >
-            Makan Sini
-          </button>
-
-          <button
-            type="button"
-            id="order-type-takeaway"
-            onClick={() => setOrderType('takeaway')}
-            className={`btn-touch py-1.5 rounded-md border text-center transition cursor-pointer ${
-              orderType === 'takeaway'
-                ? 'border-accent bg-accent-soft text-accent-text'
-                : 'border-border bg-surface text-ink-secondary hover:text-ink'
-            }`}
-          >
-            Bungkus
-          </button>
-        </div>
-      </div>
+      <OrderTypeSelector />
 
       {/* Scrollable Cart Items List */}
       <div
@@ -137,6 +110,8 @@ export const CartSidebar: React.FC<CartSidebarProps> = ({ onOpenCheckout }) => {
         )}
       </div>
 
+      {suggestions}
+
       <div className="p-3 border-t border-border bg-subtle space-y-2">
         <div>
           <input
@@ -156,11 +131,11 @@ export const CartSidebar: React.FC<CartSidebarProps> = ({ onOpenCheckout }) => {
         </div>
         <button
           type="button"
-          disabled={cart.length === 0}
-          onClick={onOpenCheckout}
+          disabled={cart.length === 0 || isProcessing}
+          onClick={onProcessOrder}
           className="btn-touch w-full py-2.5 px-3 rounded-lg bg-accent text-white hover:bg-accent-hover text-xs font-semibold text-center cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
         >
-          Proses Pesanan
+          {isProcessing ? 'Memproses...' : 'Proses Pesanan'}
         </button>
       </div>
     </aside>

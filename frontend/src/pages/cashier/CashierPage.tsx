@@ -2,14 +2,27 @@ import React, { useState } from 'react';
 import { MenuGrid } from './MenuGrid';
 import { CartSidebar } from './CartSidebar';
 import { CartDrawer } from './CartDrawer';
-import { CheckoutModal } from './CheckoutModal';
-import { InvoiceModal } from '../../components/invoice/InvoiceModal';
-import { Transaction } from '../../types';
+import { MenuSuggestions, useMenuSuggestions } from './MenuSuggestions';
+import { usePos } from '../../context/PosContext';
 
 export const CashierPage: React.FC = () => {
-  const [isCheckoutModalOpen, setIsCheckoutModalOpen] = useState<boolean>(false);
+  const { placeOrder } = usePos();
+  // Fetched once here and shown in both the sidebar and the drawer
+  const suggestionData = useMenuSuggestions();
   const [isCartDrawerOpen, setIsCartDrawerOpen] = useState<boolean>(false);
-  const [completedTx, setCompletedTx] = useState<Transaction | null>(null);
+  const [isProcessing, setIsProcessing] = useState<boolean>(false);
+
+  // "Proses Pesanan" sends the order to the kitchen queue first (unpaid).
+  // Payment happens later from the Antrean page.
+  const handleProcessOrder = async () => {
+    if (isProcessing) return;
+    setIsProcessing(true);
+    const order = await placeOrder();
+    setIsProcessing(false);
+    if (order) {
+      setIsCartDrawerOpen(false);
+    }
+  };
 
   return (
     <div className="flex flex-col lg:flex-row items-start gap-4 pb-24 md:pb-6">
@@ -20,7 +33,11 @@ export const CashierPage: React.FC = () => {
 
       {/* Persistent Desktop Cart Sidebar (>= lg) */}
       <div className="hidden lg:flex">
-        <CartSidebar onOpenCheckout={() => setIsCheckoutModalOpen(true)} />
+        <CartSidebar
+          onProcessOrder={handleProcessOrder}
+          isProcessing={isProcessing}
+          suggestions={<MenuSuggestions data={suggestionData} />}
+        />
       </div>
 
       {/* Mobile Floating Cart & BottomSheet Drawer (< lg) */}
@@ -28,25 +45,9 @@ export const CashierPage: React.FC = () => {
         isOpen={isCartDrawerOpen}
         onOpen={() => setIsCartDrawerOpen(true)}
         onClose={() => setIsCartDrawerOpen(false)}
-        onOpenCheckout={() => setIsCheckoutModalOpen(true)}
-      />
-
-      {/* Payment & Checkout Modal */}
-      <CheckoutModal
-        isOpen={isCheckoutModalOpen}
-        onClose={() => setIsCheckoutModalOpen(false)}
-        onSuccess={(tx) => {
-          setIsCheckoutModalOpen(false);
-          setIsCartDrawerOpen(false);
-          setCompletedTx(tx);
-        }}
-      />
-
-      {/* Post-order Invoice & WhatsApp Sharing Modal */}
-      <InvoiceModal
-        isOpen={completedTx !== null}
-        onClose={() => setCompletedTx(null)}
-        transaction={completedTx}
+        onProcessOrder={handleProcessOrder}
+        isProcessing={isProcessing}
+        suggestions={<MenuSuggestions data={suggestionData} />}
       />
     </div>
   );

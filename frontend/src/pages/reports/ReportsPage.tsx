@@ -1,16 +1,17 @@
 import React, { useState, useMemo } from 'react';
 import { Download } from 'lucide-react';
 import { usePos } from '../../context/PosContext';
-import { exportTransactionsToCSV } from '../../utils/csvExporter';
+import { exportTransactionsToCSV, reportFileName } from '../../utils/csvExporter';
 import { Transaction } from '../../types';
 import { ReportsTable } from './ReportsTable';
+import { ChannelRecap } from './ChannelRecap';
 import { ConfirmModal } from '../../components/ui/ConfirmModal';
 import { InvoiceModal } from '../../components/invoice/InvoiceModal';
 
 export type ReportPeriod = 'today' | '7days' | 'month';
 
 export const ReportsPage: React.FC = () => {
-  const { transactions, voidTransaction } = usePos();
+  const { transactions, voidTransaction, showToast } = usePos();
   const [period, setPeriod] = useState<ReportPeriod>('today');
   const [voidingTx, setVoidingTx] = useState<Transaction | null>(null);
   const [selectedInvoiceTx, setSelectedInvoiceTx] = useState<Transaction | null>(null);
@@ -37,7 +38,8 @@ export const ReportsPage: React.FC = () => {
 
     const now = new Date();
     const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-    const sevenDaysAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+    // Today and the 6 days before it, the same range as the server
+    const sevenDaysAgo = new Date(startOfToday.getTime() - 6 * 24 * 60 * 60 * 1000);
     const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
 
     return transactions.filter((t) => {
@@ -78,6 +80,8 @@ export const ReportsPage: React.FC = () => {
     return validTransactions.filter((t) => t.orderType === 'takeaway').length;
   }, [validTransactions]);
 
+  const onlineCount = totalCount - dineInCount - takeawayCount;
+
   const peakHourInfo = useMemo(() => {
     if (validTransactions.length === 0) {
       return { timeSlot: '-', orderCount: 0 };
@@ -115,9 +119,11 @@ export const ReportsPage: React.FC = () => {
   }, [validTransactions]);
 
   const handleExportCSV = () => {
-    const dataToExport =
-      filteredTransactions.length > 0 ? filteredTransactions : transactions;
-    exportTransactionsToCSV(dataToExport);
+    if (filteredTransactions.length === 0) {
+      showToast('Tidak ada transaksi pada periode ini');
+      return;
+    }
+    exportTransactionsToCSV(filteredTransactions, reportFileName(period));
   };
 
   const handleVoid = (t: Transaction) => {
@@ -221,7 +227,7 @@ export const ReportsPage: React.FC = () => {
             </span>
           </div>
           <span className="text-[10px] text-ink-tertiary block mt-1">
-            {dineInCount} Makan Sini • {takeawayCount} Bungkus
+            {dineInCount} Makan Sini • {takeawayCount} Bungkus • {onlineCount} Online
           </span>
         </div>
 
@@ -249,6 +255,8 @@ export const ReportsPage: React.FC = () => {
           </span>
         </div>
       </div>
+
+      <ChannelRecap transactions={validTransactions} />
 
       {/* Data Table / Card Container */}
       <div className="bg-surface border border-border rounded-xl overflow-hidden">

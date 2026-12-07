@@ -163,7 +163,7 @@ async function runE2E() {
     );
     assert(html.includes('Antrean Pesanan Dapur'), 'Queue', 'Renders kitchen queue header');
     assert(html.includes('Antrean Aktif'), 'Queue', 'Renders active queue counter badge');
-    assert(html.includes('Selesaikan Pesanan ✓'), 'Queue', 'Renders single action [Selesaikan Pesanan ✓] button');
+    assert(html.includes('Sudah Diantarkan ✓'), 'Queue', 'Renders single action [Sudah Diantarkan ✓] button');
     assert(html.includes('#1') || html.includes('#<!-- -->1') || html.includes('#'), 'Queue', 'Renders active order cards');
   } catch (err: any) {
     assert(false, 'Queue', 'Queue rendering failed', err.message);
@@ -202,6 +202,8 @@ async function runE2E() {
 
   // 5. REPORTS VIEW & CSV EXPORT
   try {
+    // The app no longer starts with sample sales, so the table tests provide their own
+    storage['pos_transactions'] = JSON.stringify(initialTransactions);
     const html = ReactDOMServer.renderToString(
       React.createElement(TestHarness, null, React.createElement(ReportsPage, null))
     );
@@ -277,6 +279,7 @@ async function runE2E() {
   }
 
   try {
+    storage['pos_transactions'] = JSON.stringify(initialTransactions);
     const htmlReports = ReactDOMServer.renderToString(
       React.createElement(TestHarness, null, React.createElement(ReportsPage, null))
     );
@@ -300,7 +303,7 @@ async function runE2E() {
     const htmlQueue = ReactDOMServer.renderToString(
       React.createElement(TestHarness, null, React.createElement(QueuePage, null))
     );
-    assert(htmlQueue.includes('Antrean Aktif') && htmlQueue.includes('Selesai Disajikan'), 'GAP-03 Queue', 'Queue page renders active vs completed view tabs');
+    assert(htmlQueue.includes('Antrean Aktif') && htmlQueue.includes('Sudah Diantarkan') && htmlQueue.includes('Pembayaran'), 'GAP-03 Queue', 'Queue page renders Antrean Aktif / Sudah Diantarkan / Pembayaran tabs');
 
     let chimeRan = false;
     try {
@@ -552,6 +555,105 @@ async function runE2E() {
     assert(reportsTableHtml.includes('Nota'), 'Reports Invoice', 'ReportsTable renders Nota button for transactions');
   } catch (err: any) {
     assert(false, 'Auth', 'Authentication test failed', err.message);
+  }
+
+  // 10. OPEN BILL: ORDER -> QUEUE (UNPAID) -> PAY FROM QUEUE
+  try {
+    const { QueueCard } = await import('./src/pages/queue/QueueCard');
+    const unpaidOrder = {
+      ...initialQueueOrders[0],
+      id: 'Q-open-bill',
+      orderNumber: 7,
+      total: 36000,
+      status: 'active' as const,
+      paymentStatus: 'unpaid' as const,
+    };
+
+    const unpaidCardHtml = ReactDOMServer.renderToString(
+      React.createElement(QueueCard, { order: unpaidOrder, queuePosition: 1, onDeliver: () => {}, onCancel: () => {} })
+    );
+    assert(unpaidCardHtml.includes('Belum Bayar'), 'Open Bill', 'Unpaid queue card shows Belum Bayar badge');
+    assert(!unpaidCardHtml.includes('Bayar Rp'), 'Open Bill', 'Antrean Aktif card has no Bayar button (payment comes after delivery)');
+    assert(unpaidCardHtml.includes('Batalkan'), 'Open Bill', 'Unpaid active queue card offers Batalkan');
+    assert(unpaidCardHtml.includes('#007'), 'Open Bill', 'Queue card shows the receipt order number (#007)');
+    assert(unpaidCardHtml.includes('Sudah Diantarkan ✓'), 'Open Bill', 'Unpaid order can be delivered before payment');
+
+    const deliveredUnpaid = { ...unpaidOrder, status: 'delivered' as const };
+    const paymentCardHtml = ReactDOMServer.renderToString(
+      React.createElement(QueueCard, { order: deliveredUnpaid, view: 'payment', onPay: () => {} })
+    );
+    assert(paymentCardHtml.includes('Bayar Rp') && !paymentCardHtml.includes('Batalkan'), 'Open Bill', 'Pembayaran tab card shows the black Bayar button only');
+
+    const deliveredTabHtml = ReactDOMServer.renderToString(
+      React.createElement(QueueCard, { order: deliveredUnpaid, view: 'delivered', onContinueToPayment: () => {} })
+    );
+    assert(!deliveredTabHtml.includes('Bayar Rp') && deliveredTabHtml.includes('Belum Bayar'), 'Open Bill', 'Sudah Diantarkan tab shows payment status without a Bayar button');
+    assert(deliveredTabHtml.includes('Lanjut Pembayaran'), 'Open Bill', 'Unpaid delivered order offers Lanjut Pembayaran');
+    assert(!deliveredTabHtml.includes('Batal Diantarkan'), 'Open Bill', 'Delivered orders can no longer be undone (no Batal Diantarkan)');
+
+    const paidCardHtml = ReactDOMServer.renderToString(
+      React.createElement(QueueCard, { order: { ...unpaidOrder, paymentStatus: 'paid' as const }, queuePosition: 1 })
+    );
+    assert(paidCardHtml.includes('Lunas') && !paidCardHtml.includes('Bayar Rp'), 'Open Bill', 'Paid queue card shows Lunas and no Bayar button');
+
+    const payModalHtml = ReactDOMServer.renderToString(
+      React.createElement(TestHarness, null,
+        React.createElement(CheckoutModal, { isOpen: true, onClose: () => {}, order: unpaidOrder })
+      )
+    );
+    assert(payModalHtml.includes('Konfirmasi Pembayaran') && payModalHtml.includes('#007'), 'Open Bill', 'Payment modal shows the order being paid');
+    assert(payModalHtml.includes('36.000'), 'Open Bill', 'Payment modal bills the queue order total');
+
+    const cashierHtml = ReactDOMServer.renderToString(
+      React.createElement(TestHarness, null, React.createElement(CashierPage, null))
+    );
+    assert(!cashierHtml.includes('Konfirmasi Pembayaran'), 'Open Bill', 'Cashier page no longer opens payment directly');
+  } catch (err: any) {
+    assert(false, 'Open Bill', 'Open bill rendering failed', err.message);
+  }
+
+  // 11. QUEUE TABS: ANTREAN AKTIF -> SUDAH DIANTARKAN -> PEMBAYARAN
+  try {
+    const { QueueCard } = await import('./src/pages/queue/QueueCard');
+    const deliveredOrder = {
+      ...initialQueueOrders[0],
+      id: 'Q-delivered',
+      orderNumber: 9,
+      status: 'delivered' as const,
+      paymentStatus: 'paid' as const,
+    };
+
+    const queueHtml = ReactDOMServer.renderToString(
+      React.createElement(TestHarness, null, React.createElement(QueuePage, null))
+    );
+    assert(
+      queueHtml.includes('Antrean Aktif') && queueHtml.includes('Sudah Diantarkan') && queueHtml.includes('Pembayaran'),
+      'Queue Tabs',
+      'Queue page shows the tabs Antrean Aktif, Sudah Diantarkan, Pembayaran'
+    );
+    assert(!queueHtml.includes('Selesai Disajikan'), 'Queue Tabs', 'The old Selesai Disajikan tab is gone');
+
+    const deliveredHtml = ReactDOMServer.renderToString(
+      React.createElement(QueueCard, { order: deliveredOrder })
+    );
+    assert(
+      !deliveredHtml.includes('Batal Diantarkan') && !deliveredHtml.includes('Lanjut Pembayaran') && !deliveredHtml.includes('Bayar Rp'),
+      'Queue Tabs',
+      'Paid delivered order card has no buttons'
+    );
+    assert(!deliveredHtml.includes('Sudah Diantarkan ✓'), 'Queue Tabs', 'Delivered order card does not offer delivery again');
+
+    const legacyHtml = ReactDOMServer.renderToString(
+      React.createElement(QueueCard, { order: { ...deliveredOrder, status: 'completed' as const, paymentStatus: 'unpaid' as const } })
+    );
+    assert(legacyHtml.includes('Lanjut Pembayaran'), 'Queue Tabs', 'Older finished orders (completed) are treated as delivered');
+
+    const billingHtml = ReactDOMServer.renderToString(
+      React.createElement(QueueCard, { order: { ...deliveredOrder, status: 'billing' as const, paymentStatus: 'unpaid' as const } })
+    );
+    assert(billingHtml.includes('Bayar Rp') && !billingHtml.includes('Lanjut Pembayaran'), 'Queue Tabs', 'Order sent to Pembayaran shows the black Bayar button');
+  } catch (err: any) {
+    assert(false, 'Queue Tabs', 'Queue tab rendering failed', err.message);
   }
 
   console.log('\n--- VERIFICATION SUMMARY ---');

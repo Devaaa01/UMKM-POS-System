@@ -1,6 +1,9 @@
 import React, { useState } from 'react';
 import { ShoppingBag } from 'lucide-react';
 import { usePos } from '../../context/PosContext';
+import { timeframeRange } from './dashboardMetrics';
+import { PeakHoursChart } from './PeakHoursChart';
+import { AiAssistantPanel } from './ai/AiAssistantPanel';
 import { SalesOverviewChart, Timeframe } from './SalesOverviewChart';
 import { KpiCards } from './KpiCards';
 import { TopSellingTable } from './TopSellingTable';
@@ -8,7 +11,7 @@ import { StockWidget } from './StockWidget';
 import { DistributionDonuts } from './DistributionDonuts';
 
 export const DashboardPage: React.FC = () => {
-  const { setActiveTab } = usePos();
+  const { setActiveTab, transactions } = usePos();
   const [timeframe, setTimeframe] = useState<Timeframe>('30d');
 
   // Format current date in Indonesian
@@ -52,11 +55,15 @@ export const DashboardPage: React.FC = () => {
         <KpiCards timeframe={timeframe} />
       </div>
 
+      <AiAssistantPanel />
+
+      <PeakHoursChart transactions={transactions} range={timeframeRange(timeframe)} />
+
       {/* Bottom Section: Top Selling Table on left, Distribution & Stock on right */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
         <TopSellingTable />
         <div className="lg:col-span-5 space-y-4">
-          <DistributionDonuts />
+          <DistributionDonuts timeframe={timeframe} />
           <StockWidget />
         </div>
       </div>

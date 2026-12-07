@@ -1,44 +1,39 @@
 import React, { useMemo } from 'react';
 import { usePos } from '../../context/PosContext';
+import { timeframeRange, wibParts } from './dashboardMetrics';
+import type { Timeframe } from './SalesOverviewChart';
 
 interface DistributionDonutsProps {
-  dineInPercent?: number;
-  takeawayPercent?: number;
-  dineInCount?: number;
-  takeawayCount?: number;
+  timeframe?: Timeframe;
 }
 
-export const DistributionDonuts: React.FC<DistributionDonutsProps> = ({
-  dineInPercent: propDineInPercent,
-  takeawayPercent: propTakeawayPercent,
-  dineInCount: propDineInCount,
-  takeawayCount: propTakeawayCount,
-}) => {
+const periodLabels: Record<Timeframe, string> = {
+  '24h': 'Hari Ini',
+  '7d': '7 Hari',
+  '30d': '30 Hari',
+  '12m': '12 Bulan',
+};
+
+export const DistributionDonuts: React.FC<DistributionDonutsProps> = ({ timeframe = '30d' }) => {
   const { transactions } = usePos();
 
   const validTransactions = useMemo(() => {
-    return (transactions || []).filter((t) => !t.isVoided);
-  }, [transactions]);
+    const { start, end } = timeframeRange(timeframe);
+    return (transactions || []).filter((t) => {
+      const day = wibParts(t.timestamp)?.date;
+      return !t.isVoided && day !== undefined && day >= start && day <= end;
+    });
+  }, [transactions, timeframe]);
 
-  const hasRealTransactions = validTransactions.length > 0;
-
-  const realDineInCount = useMemo(() => {
+  const dineInCount = useMemo(() => {
     return validTransactions.filter((t) => t.orderType === 'dine_in').length;
   }, [validTransactions]);
 
-  const realTakeawayCount = useMemo(() => {
-    return validTransactions.filter((t) => t.orderType === 'takeaway').length;
-  }, [validTransactions]);
-
-  const totalOrders = realDineInCount + realTakeawayCount;
-
-  const realDineInPercent = totalOrders > 0 ? Math.round((realDineInCount / totalOrders) * 100) : 0;
-  const realTakeawayPercent = totalOrders > 0 ? 100 - realDineInPercent : 0;
-
-  const dineInCount = propDineInCount ?? (hasRealTransactions ? realDineInCount : 31);
-  const takeawayCount = propTakeawayCount ?? (hasRealTransactions ? realTakeawayCount : 17);
-  const dineInPercent = propDineInPercent ?? (hasRealTransactions ? realDineInPercent : 65);
-  const takeawayPercent = propTakeawayPercent ?? (hasRealTransactions ? realTakeawayPercent : 35);
+  // Takeaway, WhatsApp and the delivery apps all leave the shop
+  const takeawayCount = validTransactions.length - dineInCount;
+  const dineInPercent = validTransactions.length
+    ? Math.round((dineInCount / validTransactions.length) * 100)
+    : 0;
 
   return (
     <div className="bg-surface border border-border rounded-2xl p-5 shadow-2xs space-y-3">
@@ -48,7 +43,7 @@ export const DistributionDonuts: React.FC<DistributionDonutsProps> = ({
           Komposisi Tipe Pesanan
         </h4>
         <span className="text-[10px] font-mono text-ink-secondary bg-subtle px-1.5 py-0.5 rounded">
-          Hari Ini
+          {periodLabels[timeframe]}
         </span>
       </div>
 
@@ -57,7 +52,7 @@ export const DistributionDonuts: React.FC<DistributionDonutsProps> = ({
         {/* SVG Donut */}
         <div className="relative w-24 h-24 flex-shrink-0">
           <svg className="w-full h-full -rotate-90" viewBox="0 0 36 36">
-            {/* Takeaway / Bungkus slice (background or amber track) */}
+            {/* Takeaway and online slice (background or amber track) */}
             <path
               className="text-amber-100"
               strokeWidth="4.5"
@@ -97,7 +92,7 @@ export const DistributionDonuts: React.FC<DistributionDonutsProps> = ({
           <div className="flex items-center justify-between text-ink-secondary">
             <div className="flex items-center gap-1.5">
               <span className="w-2.5 h-2.5 rounded-full bg-amber-400 flex-shrink-0" />
-              <span>Bungkus</span>
+              <span>Bungkus & Online</span>
             </div>
             <span className="font-mono font-medium">
               {takeawayCount} pesanan

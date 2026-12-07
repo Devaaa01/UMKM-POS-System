@@ -216,3 +216,11 @@ INSERT INTO transactions (id, order_number, order_type, total, payment_method, c
 ('TX-TODAY-20', 20, 'dine_in', 40000, 'qris', 40000, 0, 0, NULL, DATE_ADD(CURDATE(), INTERVAL 19 HOUR) + INTERVAL 15 MINUTE),
 ('TX-TODAY-21', 21, 'takeaway', 36000, 'cash', 40000, 4000, 0, NULL, DATE_ADD(CURDATE(), INTERVAL 19 HOUR) + INTERVAL 45 MINUTE),
 ('TX-TODAY-22', 22, 'dine_in', 22000, 'qris', 22000, 0, 0, NULL, DATE_ADD(CURDATE(), INTERVAL 20 HOUR) + INTERVAL 15 MINUTE);
+
+-- 7. Open bill (bayar belakangan): link seeded transactions to their orders,
+--    and mark the two seeded active orders (no transaction yet) as unpaid.
+UPDATE transactions SET order_id = REPLACE(id, 'TX-', 'ORD-') WHERE order_id IS NULL AND id LIKE 'TX-TODAY-%';
+UPDATE orders SET payment_status = 'unpaid' WHERE id IN ('Q-001', 'Q-002');
+
+-- 8. The seeded finished orders were already handed to the customers.
+UPDATE orders SET status = 'delivered' WHERE status = 'completed' AND id LIKE 'ORD-TODAY-%';

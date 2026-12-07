@@ -1,6 +1,10 @@
-export type OrderType = 'dine_in' | 'takeaway';
-export type PaymentMethod = 'cash' | 'qris';
-export type QueueStatus = 'active' | 'completed';
+export type OrderType = 'dine_in' | 'takeaway' | 'whatsapp' | 'grabfood' | 'shopeefood' | 'gofood';
+/** 'platform' = money collected by a delivery app. */
+export type PaymentMethod = 'cash' | 'qris' | 'platform';
+// active = cooking, delivered = with the customer, billing = sent to the cashier (Pembayaran).
+// 'completed' is the former "Selesai Disajikan" stage, still found in older data.
+export type QueueStatus = 'active' | 'completed' | 'delivered' | 'billing';
+export type PaymentStatus = 'unpaid' | 'paid';
 export type ActiveTab = 'dashboard' | 'cashier' | 'queue' | 'manage' | 'reports';
 export type ManageSubTab = 'stock' | 'menu';
 
@@ -47,6 +51,10 @@ export interface QueueOrder {
   status: QueueStatus;
   createdAt: string;
   customerNote?: string;
+  /** 'unpaid' = already in the kitchen queue, paid later. Missing on older data (treated as paid). */
+  paymentStatus?: PaymentStatus;
+  /** Created while the backend was unreachable; exists only in this browser. */
+  localOnly?: boolean;
 }
 
 export interface Transaction {

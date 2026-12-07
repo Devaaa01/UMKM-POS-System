@@ -1,6 +1,7 @@
 import React from 'react';
 import { Inbox, Trash2, Receipt } from 'lucide-react';
 import { Transaction } from '../../types';
+import { orderTypeLabel, paymentLabel } from '../../utils/channels';
 
 interface ReportsTableProps {
   transactions: Transaction[];
@@ -47,13 +48,11 @@ export const ReportsTable: React.FC<ReportsTableProps> = ({
           </thead>
           <tbody className="divide-y divide-border" id="desktop-tx-tbody">
             {transactions.map((tx) => {
-              const isDineIn = tx.orderType === 'dine_in';
-              const paymentLabel = tx.paymentMethod === 'cash' ? 'Tunai' : 'QRIS';
 
               return (
                 <tr key={tx.id} className="hover:bg-subtle transition-colors">
                   <td className="py-2.5 px-4 font-semibold text-ink">
-                    {isDineIn ? 'Makan Sini' : 'Bungkus'}
+                    {orderTypeLabel(tx.orderType)}
                   </td>
                   <td className="py-2.5 px-4 text-ink-secondary font-mono">
                     {formatTxDate(tx.timestamp)}
@@ -69,7 +68,7 @@ export const ReportsTable: React.FC<ReportsTableProps> = ({
                           : 'bg-accent-soft text-accent-text'
                       }`}
                     >
-                      {paymentLabel}
+                      {paymentLabel(tx.paymentMethod)}
                     </span>
                   </td>
                   <td className="py-2.5 px-4 font-mono font-bold text-right">
@@ -119,15 +118,12 @@ export const ReportsTable: React.FC<ReportsTableProps> = ({
 
       <div className="md:hidden divide-y divide-border" id="transactions-list">
         {transactions.map((tx) => {
-          const isDineIn = tx.orderType === 'dine_in';
-          const paymentLabel = tx.paymentMethod === 'cash' ? 'Tunai' : 'QRIS';
-
           return (
             <div key={tx.id} className="p-3 text-xs flex justify-between items-center">
               <div>
                 <div className="font-bold text-ink flex items-center gap-2">
                   <span className="text-[10px] text-accent-text bg-accent-soft px-1.5 py-0.5 rounded">
-                    {isDineIn ? 'Makan Sini' : 'Bungkus'}
+                    {orderTypeLabel(tx.orderType)}
                   </span>
                   <span className="text-[11px] text-ink-secondary font-mono">
                     {formatTxDate(tx.timestamp)}
@@ -139,7 +135,7 @@ export const ReportsTable: React.FC<ReportsTableProps> = ({
                         : 'bg-accent-soft text-accent-text'
                     }`}
                   >
-                    {paymentLabel}
+                    {paymentLabel(tx.paymentMethod)}
                   </span>
                   {tx.isVoided && (
                     <span className="text-[9px] bg-red-100 text-red-700 px-1.5 py-0.5 rounded font-medium">

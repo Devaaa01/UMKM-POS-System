@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect, useMemo, useCallback } from 'react';
+import React, { createContext, useContext, useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import {
   ActiveTab,
   CartItem,
@@ -6,6 +6,7 @@ import {
   Ingredient,
   ManageSubTab,
   OrderType,
+  PaymentMethod,
   Product,
   QueueOrder,
   RecipeItem,
@@ -16,10 +17,44 @@ import {
   initialIngredients,
   initialProducts,
   initialQueueOrders,
-  initialTransactions,
   productIngredientMap as initialProductIngredientMap,
 } from '../data/seedData';
 import { api } from '../services/api';
+import {
+  discardRejected,
+  flushOutbox,
+  getOutbox,
+  isPending,
+  newClientId,
+  onOutboxChange,
+  OutboxOp,
+  sendOrQueue,
+  sendStamp,
+} from '../services/outbox';
+import { paymentCode } from '../utils/channels';
+import { formatOrderNumber } from '../utils/orderNumber';
+import { useAuth } from './AuthContext';
+
+// How often the queue board is reloaded, so orders from other devices appear (ms)
+const POLL_INTERVAL_MS = 5000;
+
+// Server data wins, except for orders with actions still waiting to be sent
+const mergeBoard = (server: QueueOrder[], local: QueueOrder[]): QueueOrder[] => [
+  ...server.filter((o) => !isPending(o.id)),
+  // 'LOCAL-' orders were saved by an older version and were never sent
+  ...local.filter((q) => isPending(q.id) || q.id.startsWith('LOCAL-')),
+];
+
+const errorMessage = (err: unknown): string => {
+  const msg = err instanceof Error ? err.message : String(err);
+  // Translate the backend's most common rejections for the cashier
+  const stock = msg.match(/^Insufficient stock for '(.+)': need (\d+), available (\d+)/);
+  if (stock) return `stok ${stock[1]} tinggal ${stock[3]} (butuh ${stock[2]})`;
+  if (/is already paid/.test(msg)) return 'pesanan sudah dibayar';
+  if (/(has been|is already) cancelled/.test(msg)) return 'pesanan sudah dibatalkan';
+  if (/^Order .+ not found/.test(msg)) return 'pesanan tidak ditemukan di server';
+  return msg;
+};
 
 interface ToastState {
   message: string;
@@ -28,6 +63,10 @@ interface ToastState {
 
 export interface PosContextType {
   isOnline: boolean;
+  /** Order actions not yet on the server, and why the server refused one (if it did). */
+  unsentCount: number;
+  syncError: string | null;
+  discardUnsent: () => void;
   ingredients: Ingredient[];
   setIngredients: React.Dispatch<React.SetStateAction<Ingredient[]>>;
   adjustStock: (id: number, delta: number) => void;
@@ -71,6 +110,19 @@ export interface PosContextType {
   addQueueOrder: (order: QueueOrder) => void;
   completeQueueOrder: (orderId: string) => void;
   reopenQueueOrder: (id: string) => void;
+  /** Marks a served order as delivered to the customer. */
+  deliverQueueOrder: (orderId: string) => void;
+  /** "Lanjut Pembayaran": sends a delivered, unpaid order to the Pembayaran tab. */
+  sendQueueOrderToPayment: (orderId: string) => void;
+  /** Sends the current cart to the kitchen queue as an unpaid order. */
+  placeOrder: () => Promise<QueueOrder | null>;
+  /** Pays an unpaid queue order and records its transaction. */
+  payQueueOrder: (
+    orderId: string,
+    payment: { paymentMethod: PaymentMethod; cashReceived: number }
+  ) => Promise<Transaction | null>;
+  /** Cancels an unpaid queue order and returns its ingredients to stock. */
+  cancelQueueOrder: (orderId: string) => Promise<boolean>;
 
   transactions: Transaction[];
   setTransactions: React.Dispatch<React.SetStateAction<Transaction[]>>;
@@ -144,7 +196,7 @@ export const PosProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       setStoredValue('pos_products', initialProducts);
       setStoredValue('pos_product_ingredient_map', initialProductIngredientMap);
       setStoredValue('pos_queue_orders', initialQueueOrders);
-      setStoredValue('pos_transactions', initialTransactions);
+      setStoredValue('pos_transactions', []);
       return initialProducts;
     }
     return getStoredValue<Product[]>('pos_products', initialProducts);
@@ -181,9 +233,9 @@ export const PosProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [transactions, setTransactions] = useState<Transaction[]>(() => {
     const version = getStoredValue<string>('pos_menu_banner_version', '');
     if (version !== OFFICIAL_BANNER_MENU_VERSION) {
-      return initialTransactions;
+      return [];
     }
-    return getStoredValue<Transaction[]>('pos_transactions', initialTransactions);
+    return getStoredValue<Transaction[]>('pos_transactions', []);
   });
 
   useEffect(() => {
@@ -211,21 +263,41 @@ export const PosProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   }, [transactions]);
 
   const [isOnline, setIsOnline] = useState<boolean>(true);
+  const { token } = useAuth();
+
+  const [outbox, setOutbox] = useState(getOutbox);
+  useEffect(() => onOutboxChange(setOutbox), []);
+  const refused = outbox.find((e) => e.error)?.error;
+  const resyncRef = useRef<(() => void) | null>(null);
+  const discardUnsent = useCallback(() => {
+    discardRejected();
+    // Reload so the screen shows what the server really has
+    resyncRef.current?.();
+  }, []);
 
   useEffect(() => {
+    // The API needs a login, so load server data only once there is one (and again after re-login)
+    if (!token) return;
     let isMounted = true;
+    let needsFullSync = true;
+    let isPolling = false;
     const syncWithServer = async () => {
       try {
+        await flushOutbox();
+        const stamp = sendStamp();
         const [apiIngs, apiProds, apiCats, apiOrders, apiTxs] = await Promise.all([
           api.getIngredients(),
           api.getProducts(),
           api.getCategories(),
-          api.getOrders('active'),
+          api.getOrders('board'),
           api.getTransactions('all'),
         ]);
 
         if (!isMounted) return;
         setIsOnline(true);
+        // An action was sent while loading: this answer may be older, so load again later
+        if (stamp === null || stamp !== sendStamp()) return;
+        needsFullSync = false;
 
         if (Array.isArray(apiIngs) && apiIngs.length > 0) {
           setIngredients(apiIngs);
@@ -249,30 +321,75 @@ export const PosProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           );
           setCategories(cleanedCats.length >= 6 ? cleanedCats : initialCategories);
         }
-        if (Array.isArray(apiOrders) && apiOrders.length > 0) {
-          setQueueOrders(apiOrders);
+        if (Array.isArray(apiOrders)) {
+          // Server is the source of truth for the queue board: orders still cooking,
+          // open bills, and today's served/delivered orders. Unsent ones stay local.
+          setQueueOrders((prev) => mergeBoard(apiOrders, prev));
         }
-        if (Array.isArray(apiTxs) && apiTxs.length > 0) {
-          setTransactions(apiTxs);
+        // An empty list is a real answer too: show it instead of older cached sales
+        if (Array.isArray(apiTxs)) {
+          setTransactions((prev) => [
+            ...prev.filter((t) => isPending(t.id)),
+            ...apiTxs.filter((t) => !isPending(t.id)),
+          ]);
         }
       } catch (err) {
         if (!isMounted) return;
         setIsOnline(false);
+        needsFullSync = true;
         console.warn('Backend API unreachable, using cached localStorage state:', err);
       }
     };
 
-    syncWithServer();
+    const poll = async () => {
+      if (isPolling) return;
+      isPolling = true;
+      try {
+        if ((await flushOutbox()) > 0) needsFullSync = true;
+        if (needsFullSync) {
+          await syncWithServer();
+          return;
+        }
+        const stamp = sendStamp();
+        const apiOrders = await api.getOrders('board');
+        if (!isMounted) return;
+        setIsOnline(true);
+        if (stamp !== null && stamp === sendStamp()) {
+          setQueueOrders((prev) => mergeBoard(apiOrders, prev));
+        }
+      } catch {
+        if (!isMounted) return;
+        setIsOnline(false);
+        needsFullSync = true;
+      } finally {
+        isPolling = false;
+      }
+    };
+
+    resyncRef.current = () => {
+      needsFullSync = true;
+      void poll();
+    };
+    void poll();
+    const timer = setInterval(poll, POLL_INTERVAL_MS);
+    window.addEventListener('online', poll);
     return () => {
       isMounted = false;
+      resyncRef.current = null;
+      clearInterval(timer);
+      window.removeEventListener('online', poll);
     };
-  }, []);
+  }, [token]);
 
   const [cart, setCart] = useState<CartItem[]>([]);
   const [orderType, setOrderType] = useState<OrderType>('dine_in');
   const [customerNote, setCustomerNote] = useState<string>('');
   const [activeTab, setActiveTab] = useState<ActiveTab>('dashboard');
   const [manageSubTab, setManageSubTab] = useState<ManageSubTab>('stock');
+  // Sales made on other devices arrive when the dashboard or report is opened
+  useEffect(() => {
+    if (activeTab === 'dashboard' || activeTab === 'reports') resyncRef.current?.();
+  }, [activeTab]);
   const [toast, setToast] = useState<ToastState>({ message: '', visible: false });
 
   const [isAddIngredientModalOpen, setIsAddIngredientModalOpen] = useState<boolean>(false);
@@ -728,17 +845,278 @@ export const PosProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setQueueOrders((prev) => [...prev, order]);
   }, []);
 
+  // Total ingredient usage of a list of items, based on the product recipes
+  const getIngredientDemand = useCallback(
+    (items: CartItem[]): Record<number, number> => {
+      const demand: Record<number, number> = {};
+      for (const item of items) {
+        let recipe =
+          productIngredientMap[item.product.id] ||
+          initialProductIngredientMap[item.product.id] ||
+          [];
+        if (recipe.length === 0 && item.product.category) {
+          const pCat = item.product.category.toLowerCase();
+          const matchingIng = ingredients.find(
+            (i) => i.category && i.category.toLowerCase() === pCat
+          );
+          if (matchingIng) {
+            recipe = [{ ingredientId: matchingIng.id, amount: 1 }];
+          }
+        }
+        for (const req of recipe) {
+          demand[req.ingredientId] = (demand[req.ingredientId] || 0) + req.amount * item.quantity;
+        }
+      }
+      return demand;
+    },
+    [productIngredientMap, ingredients]
+  );
+
+  // Updates stock in this browser only. The backend changes its own stock when it
+  // processes the order, so this must not call the adjust-stock API (no double deduction).
+  const applyLocalStockChange = useCallback((demand: Record<number, number>, direction: 1 | -1) => {
+    setIngredients((prev) =>
+      prev.map((ing) =>
+        demand[ing.id] ? { ...ing, stock: Math.max(0, ing.stock + direction * demand[ing.id]) } : ing
+      )
+    );
+  }, []);
+
+  const refreshIngredientsFromServer = useCallback(() => {
+    api
+      .getIngredients()
+      .then((list) => {
+        if (list.length > 0) setIngredients(list);
+      })
+      .catch(() => {
+        // Keep the local stock if the refresh fails
+      });
+  }, []);
+
+  // Queue actions the screen does not wait for: kept when offline, reported when refused
+  const sendInBackground = useCallback(
+    (orderId: string, op: Extract<OutboxOp, 'completeOrder' | 'deliverOrder' | 'billOrder' | 'reopenOrder'>) => {
+      if (orderId.startsWith('LOCAL-')) return;
+      sendOrQueue(orderId, op, [orderId]).catch((err) => {
+        showToast(`Gagal memperbarui pesanan: ${errorMessage(err)}`);
+      });
+    },
+    [showToast]
+  );
+
+  const placeOrder = useCallback(async (): Promise<QueueOrder | null> => {
+    if (cart.length === 0) return null;
+
+    const items = cart.map((item) => ({ ...item }));
+    const demand = getIngredientDemand(items);
+    for (const [ingIdStr, needed] of Object.entries(demand)) {
+      const ing = ingredients.find((i) => i.id === Number(ingIdStr));
+      if (!ing || ing.stock < needed) {
+        showToast('Stok bahan baku tidak mencukupi untuk memproses pesanan!');
+        return null;
+      }
+    }
+
+    const note = customerNote.trim() || undefined;
+    const createdAt = new Date().toISOString();
+    const clientId = newClientId('Q-C');
+    let saved: QueueOrder | null;
+
+    try {
+      saved = await sendOrQueue(clientId, 'placeOrder', [
+        {
+          orderType,
+          customerNote: note,
+          total: cartSubtotal,
+          items: items.map((i) => ({
+            productId: i.product.id,
+            productName: i.product.name,
+            productPrice: i.product.price,
+            quantity: i.quantity,
+            note: i.note,
+          })),
+          clientId,
+          createdAt,
+        },
+      ]);
+    } catch (err) {
+      showToast(`Gagal memproses pesanan: ${errorMessage(err)}`);
+      return null;
+    }
+    setIsOnline(saved !== null);
+
+    let order: QueueOrder;
+    if (saved) {
+      // Use the server's number and total so the screen matches the report
+      order = { ...saved, items, createdAt, customerNote: note, paymentStatus: 'unpaid' };
+    } else {
+      const todayStr = createdAt.slice(0, 10);
+      const usedNumbers = [
+        ...queueOrders.filter((q) => q.createdAt.startsWith(todayStr)).map((q) => q.orderNumber),
+        ...transactions.filter((t) => t.timestamp.startsWith(todayStr)).map((t) => t.orderNumber),
+      ];
+      order = {
+        id: clientId,
+        orderNumber: Math.max(0, ...usedNumbers) + 1,
+        orderType,
+        items,
+        total: cartSubtotal,
+        paymentMethod: 'cash',
+        status: 'active',
+        createdAt,
+        customerNote: note,
+        paymentStatus: 'unpaid',
+        localOnly: true,
+      };
+    }
+
+    applyLocalStockChange(demand, -1);
+    if (!order.localOnly) refreshIngredientsFromServer();
+    setQueueOrders((prev) => [...prev, order]);
+    clearCart();
+    // The next order must not inherit a delivery-app channel by accident
+    setOrderType('dine_in');
+    showToast(`Pesanan ${formatOrderNumber(order.orderNumber)} masuk antrean (belum bayar)`);
+    return order;
+  }, [
+    cart,
+    cartSubtotal,
+    customerNote,
+    orderType,
+    ingredients,
+    queueOrders,
+    transactions,
+    getIngredientDemand,
+    applyLocalStockChange,
+    refreshIngredientsFromServer,
+    clearCart,
+    showToast,
+  ]);
+
+  const payQueueOrder = useCallback(
+    async (
+      orderId: string,
+      payment: { paymentMethod: PaymentMethod; cashReceived: number }
+    ): Promise<Transaction | null> => {
+      const order = queueOrders.find((q) => q.id === orderId);
+      if (!order || order.paymentStatus !== 'unpaid') return null;
+
+      const isCash = payment.paymentMethod === 'cash';
+      const cashReceived = isCash ? payment.cashReceived : order.total;
+      if (isCash && cashReceived < order.total) {
+        showToast('Nominal uang tunai yang diterima kurang!');
+        return null;
+      }
+      const change = isCash ? cashReceived - order.total : 0;
+
+      const paidAt = new Date().toISOString();
+      let txId: string = newClientId('TX-C');
+      if (!orderId.startsWith('LOCAL-')) {
+        try {
+          const res = await sendOrQueue(
+            orderId,
+            'payOrder',
+            [orderId, { paymentMethod: payment.paymentMethod, cashReceived, clientTxId: txId, paidAt }],
+            txId
+          );
+          if (res) txId = res.transaction.id;
+          setIsOnline(res !== null);
+        } catch (err) {
+          showToast(`Gagal memproses pembayaran: ${errorMessage(err)}`);
+          return null;
+        }
+      }
+
+      const tx: Transaction = {
+        id: txId,
+        orderNumber: order.orderNumber,
+        orderType: order.orderType,
+        items: order.items,
+        total: order.total,
+        paymentMethod: payment.paymentMethod,
+        cashReceived,
+        change,
+        timestamp: paidAt,
+        customerNote: order.customerNote,
+      };
+      setTransactions((prev) => [tx, ...prev]);
+      setQueueOrders((prev) =>
+        prev.map((q) =>
+          q.id === orderId
+            ? {
+                ...q,
+                paymentStatus: 'paid',
+                paymentMethod: payment.paymentMethod,
+                // Paid at the cashier: the order is done and goes back to Sudah Diantarkan
+                status: q.status === 'billing' ? 'delivered' : q.status,
+              }
+            : q
+        )
+      );
+
+      showToast(
+        `Pesanan ${formatOrderNumber(order.orderNumber)} LUNAS (${paymentCode(payment.paymentMethod)}). Kembalian: Rp ${change.toLocaleString('id-ID')}`
+      );
+      return tx;
+    },
+    [queueOrders, showToast]
+  );
+
+  const cancelQueueOrder = useCallback(
+    async (orderId: string): Promise<boolean> => {
+      const order = queueOrders.find((q) => q.id === orderId);
+      if (!order || order.paymentStatus !== 'unpaid') return false;
+
+      let syncedWithServer = false;
+      if (!orderId.startsWith('LOCAL-')) {
+        try {
+          syncedWithServer = (await sendOrQueue(orderId, 'cancelOrder', [orderId])) !== null;
+          setIsOnline(syncedWithServer);
+        } catch (err) {
+          showToast(`Gagal membatalkan pesanan: ${errorMessage(err)}`);
+          return false;
+        }
+      }
+
+      applyLocalStockChange(getIngredientDemand(order.items), 1);
+      if (syncedWithServer) refreshIngredientsFromServer();
+      setQueueOrders((prev) => prev.filter((q) => q.id !== orderId));
+      showToast(`Pesanan ${formatOrderNumber(order.orderNumber)} dibatalkan, stok dikembalikan`);
+      return true;
+    },
+    [queueOrders, getIngredientDemand, applyLocalStockChange, refreshIngredientsFromServer, showToast]
+  );
+
   const completeQueueOrder = useCallback(
     (orderId: string) => {
       setQueueOrders((prev) =>
         prev.map((q) => (q.id === orderId ? { ...q, status: 'completed' } : q))
       );
-      api.completeOrder(orderId).catch((err) => {
-        setIsOnline(false);
-        console.warn('Background sync failed (completeOrder):', err);
-      });
+      sendInBackground(orderId, 'completeOrder');
     },
-    []
+    [sendInBackground]
+  );
+
+  const deliverQueueOrder = useCallback(
+    (orderId: string) => {
+      setQueueOrders((prev) =>
+        prev.map((q) => (q.id === orderId ? { ...q, status: 'delivered' } : q))
+      );
+      sendInBackground(orderId, 'deliverOrder');
+    },
+    [sendInBackground]
+  );
+
+  const sendQueueOrderToPayment = useCallback(
+    (orderId: string) => {
+      const order = queueOrders.find((q) => q.id === orderId);
+      if (!order || order.paymentStatus !== 'unpaid') return;
+      setQueueOrders((prev) =>
+        prev.map((q) => (q.id === orderId ? { ...q, status: 'billing' } : q))
+      );
+      sendInBackground(orderId, 'billOrder');
+    },
+    [queueOrders, sendInBackground]
   );
 
   const reopenQueueOrder = useCallback(
@@ -748,13 +1126,10 @@ export const PosProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       setQueueOrders((prev) =>
         prev.map((q) => (q.id === id ? { ...q, status: 'active' } : q))
       );
-      api.reopenOrder(id).catch((err) => {
-        setIsOnline(false);
-        console.warn('Background sync failed (reopenOrder):', err);
-      });
-      showToast(`Pesanan #${order.orderNumber} dikembalikan ke antrean aktif.`);
+      sendInBackground(id, 'reopenOrder');
+      showToast(`Pesanan ${formatOrderNumber(order.orderNumber)} kembali ke Antrean Aktif`);
     },
-    [queueOrders, showToast]
+    [queueOrders, showToast, sendInBackground]
   );
 
   const addTransaction = useCallback(
@@ -786,12 +1161,16 @@ export const PosProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       const target = transactions.find((t) => t.id === txId);
       if (!target || target.isVoided) return;
 
+      // Restore stock locally only: the backend restores its own stock when it
+      // processes the void, so calling the adjust-stock API here would add it twice.
+      const restored: Record<number, number> = {};
       for (const item of target.items) {
         const recipe = productIngredientMap[item.product.id] || [];
         for (const req of recipe) {
-          adjustStock(req.ingredientId, req.amount * item.quantity);
+          restored[req.ingredientId] = (restored[req.ingredientId] || 0) + req.amount * item.quantity;
         }
       }
+      applyLocalStockChange(restored, 1);
 
       setQueueOrders((prev) =>
         prev.map((q) => (q.orderNumber === target.orderNumber ? { ...q, status: 'completed' } : q))
@@ -810,14 +1189,19 @@ export const PosProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         )
       );
 
-      api.voidTransaction(txId, reason).catch((err) => {
-        setIsOnline(false);
-        console.warn('Background sync failed (voidTransaction):', err);
-      });
+      // A void of a payment that is still waiting has to be sent after that payment
+      const orderKey = getOutbox().find((e) => e.txId === txId)?.orderId ?? txId;
+      sendOrQueue(orderKey, 'voidTransaction', [txId, reason], txId)
+        .then((res) => {
+          if (res) refreshIngredientsFromServer();
+        })
+        .catch((err) => {
+          showToast(`Gagal membatalkan transaksi di server: ${errorMessage(err)}`);
+        });
 
       showToast(`Transaksi #${target.orderNumber} berhasil dibatalkan dan stok dikembalikan.`);
     },
-    [transactions, productIngredientMap, adjustStock, showToast]
+    [transactions, productIngredientMap, applyLocalStockChange, refreshIngredientsFromServer, showToast]
   );
 
   const restoreDatabaseState = useCallback(
@@ -841,6 +1225,9 @@ export const PosProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const value: PosContextType = {
     isOnline,
+    unsentCount: outbox.length,
+    syncError: refused ? errorMessage(refused) : null,
+    discardUnsent,
     ingredients,
     setIngredients,
     adjustStock,
@@ -884,6 +1271,11 @@ export const PosProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     addQueueOrder,
     completeQueueOrder,
     reopenQueueOrder,
+    deliverQueueOrder,
+    sendQueueOrderToPayment,
+    placeOrder,
+    payQueueOrder,
+    cancelQueueOrder,
 
     transactions,
     setTransactions,

@@ -14,6 +14,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'OPTIONS') {
 
 header("Content-Type: application/json; charset=UTF-8");
 
+require_once dirname(__DIR__) . '/config/Config.php';
 require_once dirname(__DIR__) . '/config/Database.php';
 require_once dirname(__DIR__) . '/controllers/AuthController.php';
 require_once dirname(__DIR__) . '/controllers/CategoryController.php';
@@ -22,6 +23,10 @@ require_once dirname(__DIR__) . '/controllers/ProductController.php';
 require_once dirname(__DIR__) . '/controllers/OrderController.php';
 require_once dirname(__DIR__) . '/controllers/TransactionController.php';
 require_once dirname(__DIR__) . '/controllers/BackupController.php';
+require_once dirname(__DIR__) . '/controllers/AiController.php';
+
+// Dates and times follow the warung's local time (WIB)
+date_default_timezone_set(Config::TIMEZONE);
 
 function jsonResponse(mixed $data, int $status = 200): void
 {
@@ -84,7 +89,7 @@ try {
 
     // Health
     if ($method === 'GET' && ($path === '/api/health' || $path === '/health')) {
-        jsonResponse(['status' => 'ok', 'timestamp' => date('c'), 'driver' => $pdo->getAttribute(PDO::ATTR_DRIVER_NAME)]);
+        jsonResponse(['status' => 'ok', 'timestamp' => date('c'), 'driver' => $pdo->getAttribute(PDO::ATTR_DRIVER_NAME), 'database_fallback' => Database::isFallback()]);
     }
 
     // Auth
@@ -93,6 +98,13 @@ try {
     }
     if ($method === 'GET' && $path === '/api/auth/me') {
         jsonResponse(AuthController::me($pdo, getBearerToken() ?? ''), 200);
+    }
+
+    // Every route below needs a login; backup and restore are for the owner only.
+    // The /api/ai/* routes check the login themselves (AiController).
+    if (!str_starts_with($path, '/api/ai/')) {
+        $roles = str_starts_with($path, '/api/backup') ? ['owner'] : [];
+        AuthController::requireUser($pdo, getBearerToken(), $roles);
     }
 
     // Categories
@@ -161,6 +173,18 @@ try {
     if ($method === 'POST' && preg_match('#^/api/orders/([^/]+)/reopen$#', $path, $m)) {
         jsonResponse(OrderController::reopenOrder($pdo, $m[1]), 200);
     }
+    if ($method === 'POST' && preg_match('#^/api/orders/([^/]+)/deliver$#', $path, $m)) {
+        jsonResponse(OrderController::deliverOrder($pdo, $m[1]), 200);
+    }
+    if ($method === 'POST' && preg_match('#^/api/orders/([^/]+)/bill$#', $path, $m)) {
+        jsonResponse(OrderController::billOrder($pdo, $m[1]), 200);
+    }
+    if ($method === 'POST' && preg_match('#^/api/orders/([^/]+)/pay$#', $path, $m)) {
+        jsonResponse(OrderController::payOrder($pdo, $m[1], getRequestBody()), 200);
+    }
+    if ($method === 'POST' && preg_match('#^/api/orders/([^/]+)/cancel$#', $path, $m)) {
+        jsonResponse(OrderController::cancelOrder($pdo, $m[1]), 200);
+    }
 
     // Transactions & Reports
     if ($method === 'GET' && $path === '/api/transactions') {
@@ -173,6 +197,20 @@ try {
     if ($method === 'GET' && $path === '/api/reports/summary') {
         $period = (string) ($_GET['period'] ?? 'today');
         jsonResponse(TransactionController::getSummary($pdo, $period), 200);
+    }
+
+    // AI assistant: login check + sales summary, then forwarded to the AI service
+    if ($method === 'POST' && $path === '/api/ai/insight') {
+        [$body, $status] = AiController::insight($pdo, getBearerToken(), getRequestBody());
+        jsonResponse($body, $status);
+    }
+    if ($method === 'POST' && $path === '/api/ai/chat') {
+        [$body, $status] = AiController::chat($pdo, getBearerToken(), getRequestBody());
+        jsonResponse($body, $status);
+    }
+    if ($method === 'POST' && $path === '/api/ai/recommendations') {
+        [$body, $status] = AiController::recommendations($pdo, getBearerToken(), getRequestBody());
+        jsonResponse($body, $status);
     }
 
     // Backup & Restore

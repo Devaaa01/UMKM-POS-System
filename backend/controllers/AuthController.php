@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 class AuthController
 {
+    private const TOKEN_LIFETIME_DAYS = 30;
+
     private static array $sessions = [];
 
     private static function ensureTokenTable(PDO $pdo): void
@@ -38,15 +40,15 @@ class AuthController
         $token = bin2hex(random_bytes(32));
         $userId = (int) $user['id'];
 
-        // Persist token in database
-        $insert = $pdo->prepare("INSERT INTO user_tokens (token, user_id, expires_at) VALUES (?, ?, datetime('now', '+30 days'))");
-        try {
-            $insert->execute([$token, $userId]);
-        } catch (PDOException $e) {
-            // MySQL fallback for datetime syntax
-            $insertMysql = $pdo->prepare("INSERT INTO user_tokens (token, user_id, expires_at) VALUES (?, ?, DATE_ADD(NOW(), INTERVAL 30 DAY))");
-            $insertMysql->execute([$token, $userId]);
-        }
+        // Times are computed in PHP so the same SQL works on MySQL and SQLite
+        $now = time();
+        $insert = $pdo->prepare("INSERT INTO user_tokens (token, user_id, created_at, expires_at) VALUES (?, ?, ?, ?)");
+        $insert->execute([
+            $token,
+            $userId,
+            date('Y-m-d H:i:s', $now),
+            date('Y-m-d H:i:s', $now + self::TOKEN_LIFETIME_DAYS * 86400),
+        ]);
 
         $userData = [
             'id' => $userId,
@@ -65,33 +67,69 @@ class AuthController
 
     public static function me(PDO $pdo, string $token): array
     {
-        self::ensureTokenTable($pdo);
-
-        $cleanToken = trim($token);
-        if (str_starts_with(strtolower($cleanToken), 'bearer ')) {
-            $cleanToken = trim(substr($cleanToken, 7));
-        }
-
+        $cleanToken = self::cleanToken($token);
         if ($cleanToken === '') {
             throw new RuntimeException('Unauthorized: Token required', 401);
         }
 
-        if (isset(self::$sessions[$cleanToken])) {
-            return self::$sessions[$cleanToken];
+        $user = self::findUserByToken($pdo, $cleanToken);
+        if ($user === null) {
+            throw new RuntimeException('Unauthorized: Invalid or expired token', 401);
         }
 
+        return $user;
+    }
+
+    /**
+     * Returns the logged-in user of a request, or stops it with 401 (no valid
+     * token) or 403 (role not allowed). An empty $roles allows every role.
+     */
+    public static function requireUser(PDO $pdo, ?string $token, array $roles = []): array
+    {
+        $user = self::findUserByToken($pdo, self::cleanToken((string) $token));
+        if ($user === null) {
+            throw new RuntimeException('Sesi login tidak valid atau sudah berakhir. Silakan login ulang.', 401);
+        }
+
+        if ($roles !== [] && !in_array(strtolower($user['role']), $roles, true)) {
+            throw new RuntimeException('Fitur ini hanya untuk pemilik warung.', 403);
+        }
+
+        return $user;
+    }
+
+    private static function cleanToken(string $token): string
+    {
+        $cleanToken = trim($token);
+        if (str_starts_with(strtolower($cleanToken), 'bearer ')) {
+            $cleanToken = trim(substr($cleanToken, 7));
+        }
+        return $cleanToken;
+    }
+
+    private static function findUserByToken(PDO $pdo, string $token): ?array
+    {
+        if ($token === '') {
+            return null;
+        }
+        if (isset(self::$sessions[$token])) {
+            return self::$sessions[$token];
+        }
+
+        self::ensureTokenTable($pdo);
         $stmt = $pdo->prepare("
             SELECT u.id, u.name, u.username, u.role
             FROM user_tokens t
             JOIN users u ON u.id = t.user_id
             WHERE t.token = ?
+              AND (t.expires_at IS NULL OR t.expires_at > ?)
             LIMIT 1
         ");
-        $stmt->execute([$cleanToken]);
+        $stmt->execute([$token, date('Y-m-d H:i:s')]);
         $user = $stmt->fetch();
 
         if (!$user) {
-            throw new RuntimeException('Unauthorized: Invalid or expired token', 401);
+            return null;
         }
 
         $userData = [
@@ -101,7 +139,7 @@ class AuthController
             'role' => (string) ($user['role'] ?? 'owner'),
         ];
 
-        self::$sessions[$cleanToken] = $userData;
+        self::$sessions[$token] = $userData;
 
         return $userData;
     }

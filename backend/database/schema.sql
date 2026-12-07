@@ -57,6 +57,7 @@ CREATE TABLE IF NOT EXISTS orders (
     order_type VARCHAR(20) DEFAULT 'dine_in',
     total INT NOT NULL,
     payment_method VARCHAR(20) DEFAULT 'cash',
+    payment_status VARCHAR(20) DEFAULT 'paid',
     status VARCHAR(20) DEFAULT 'active',
     customer_note TEXT,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
@@ -76,6 +77,7 @@ CREATE TABLE IF NOT EXISTS order_items (
 
 CREATE TABLE IF NOT EXISTS transactions (
     id VARCHAR(50) PRIMARY KEY,
+    order_id VARCHAR(50) NULL,
     order_number INT,
     order_type VARCHAR(50),
     total INT NOT NULL,

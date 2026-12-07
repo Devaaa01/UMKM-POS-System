@@ -50,15 +50,25 @@ class TransactionController
             ORDER BY oi.id ASC
         ");
 
+        $byOrderIdStmt = $pdo->prepare("SELECT * FROM order_items WHERE order_id = ? ORDER BY id ASC");
+
         foreach ($transactions as $t) {
             $orderNum = (int) $t['order_number'];
             $created = (string) $t['created_at'];
+            $linkedOrderId = (string) ($t['order_id'] ?? '');
 
-            $itemStmt->execute([$orderNum, $created]);
-            $items = $itemStmt->fetchAll();
-            if (empty($items)) {
-                $fallbackStmt->execute([$orderNum]);
-                $items = $fallbackStmt->fetchAll();
+            if ($linkedOrderId !== '') {
+                // Newer transactions store their order id directly
+                $byOrderIdStmt->execute([$linkedOrderId]);
+                $items = $byOrderIdStmt->fetchAll();
+            } else {
+                // Legacy rows: match by order number on the same day
+                $itemStmt->execute([$orderNum, $created]);
+                $items = $itemStmt->fetchAll();
+                if (empty($items)) {
+                    $fallbackStmt->execute([$orderNum]);
+                    $items = $fallbackStmt->fetchAll();
+                }
             }
 
             $formattedItems = array_map(static fn(array $i) => [
@@ -72,6 +82,7 @@ class TransactionController
 
             $result[] = [
                 'id' => (string) $t['id'],
+                'order_id' => $linkedOrderId !== '' ? $linkedOrderId : null,
                 'order_number' => $orderNum,
                 'order_type' => (string) ($t['order_type'] ?? 'dine_in'),
                 'total' => (int) $t['total'],
@@ -107,26 +118,33 @@ class TransactionController
 
             $orderNum = (int) $tx['order_number'];
             $created = (string) $tx['created_at'];
+            $linkedOrderId = (string) ($tx['order_id'] ?? '');
 
             // Find items for this transaction
-            $itemStmt = $pdo->prepare("
-                SELECT oi.product_id, oi.quantity
-                FROM order_items oi
-                JOIN orders o ON oi.order_id = o.id
-                WHERE o.order_number = ? AND DATE(o.created_at) = DATE(?)
-            ");
-            $itemStmt->execute([$orderNum, $created]);
-            $items = $itemStmt->fetchAll();
-
-            if (empty($items)) {
-                $itemFallback = $pdo->prepare("
+            if ($linkedOrderId !== '') {
+                $itemStmt = $pdo->prepare("SELECT product_id, quantity FROM order_items WHERE order_id = ?");
+                $itemStmt->execute([$linkedOrderId]);
+                $items = $itemStmt->fetchAll();
+            } else {
+                $itemStmt = $pdo->prepare("
                     SELECT oi.product_id, oi.quantity
                     FROM order_items oi
                     JOIN orders o ON oi.order_id = o.id
-                    WHERE o.order_number = ?
+                    WHERE o.order_number = ? AND DATE(o.created_at) = DATE(?)
                 ");
-                $itemFallback->execute([$orderNum]);
-                $items = $itemFallback->fetchAll();
+                $itemStmt->execute([$orderNum, $created]);
+                $items = $itemStmt->fetchAll();
+
+                if (empty($items)) {
+                    $itemFallback = $pdo->prepare("
+                        SELECT oi.product_id, oi.quantity
+                        FROM order_items oi
+                        JOIN orders o ON oi.order_id = o.id
+                        WHERE o.order_number = ?
+                    ");
+                    $itemFallback->execute([$orderNum]);
+                    $items = $itemFallback->fetchAll();
+                }
             }
 
             // Restore ingredient stock based on recipes
@@ -150,18 +168,23 @@ class TransactionController
             $voidReason = trim((string) ($data['void_reason'] ?? $data['reason'] ?? 'Voided by cashier'));
             $voidStmt = $pdo->prepare("
                 UPDATE transactions
-                SET is_voided = 1, void_reason = ?, voided_at = CURRENT_TIMESTAMP
+                SET is_voided = 1, void_reason = ?, voided_at = ?
                 WHERE id = ?
             ");
-            $voidStmt->execute([$voidReason, $id]);
+            $voidStmt->execute([$voidReason, date('Y-m-d H:i:s'), $id]);
 
             // Update matching orders to cancelled
-            $cancelStmt = $pdo->prepare("
-                UPDATE orders
-                SET status = 'cancelled'
-                WHERE order_number = ? AND DATE(created_at) = DATE(?)
-            ");
-            $cancelStmt->execute([$orderNum, $created]);
+            if ($linkedOrderId !== '') {
+                $cancelStmt = $pdo->prepare("UPDATE orders SET status = 'cancelled' WHERE id = ?");
+                $cancelStmt->execute([$linkedOrderId]);
+            } else {
+                $cancelStmt = $pdo->prepare("
+                    UPDATE orders
+                    SET status = 'cancelled'
+                    WHERE order_number = ? AND DATE(created_at) = DATE(?)
+                ");
+                $cancelStmt->execute([$orderNum, $created]);
+            }
 
             $pdo->commit();
 
@@ -178,61 +201,71 @@ class TransactionController
 
     public static function getSummary(PDO $pdo, string $period = 'today'): array
     {
-        $startDate = self::getDateFilter($period);
+        return ['period' => $period] + self::getKpi($pdo, self::getDateFilter($period), null);
+    }
 
-        if ($startDate !== null) {
-            $stmt = $pdo->prepare("
-                SELECT
-                    COALESCE(SUM(total), 0) AS total_omset,
-                    COUNT(*) AS order_count
-                FROM transactions
-                WHERE (is_voided = 0 OR is_voided IS NULL)
-                  AND DATE(created_at) >= ?
-            ");
-            $stmt->execute([$startDate]);
-        } else {
-            $stmt = $pdo->query("
-                SELECT
-                    COALESCE(SUM(total), 0) AS total_omset,
-                    COUNT(*) AS order_count
-                FROM transactions
-                WHERE (is_voided = 0 OR is_voided IS NULL)
-            ");
-        }
+    /**
+     * Sales figures between two dates (Y-m-d, inclusive; null = no limit).
+     * Voided transactions are left out of every figure except void_count.
+     * Shared by /api/reports/summary and the AI summary so both show the same numbers.
+     */
+    public static function getKpi(PDO $pdo, ?string $from, ?string $to): array
+    {
+        [$where, $params] = self::dateWhere('created_at', $from, $to);
+        $stmt = $pdo->prepare("
+            SELECT
+                COALESCE(SUM(total), 0) AS total_omset,
+                COUNT(*) AS order_count
+            FROM transactions
+            WHERE (is_voided = 0 OR is_voided IS NULL){$where}
+        ");
+        $stmt->execute($params);
         $row = $stmt->fetch();
 
         $totalOmset = (int) ($row['total_omset'] ?? 0);
         $orderCount = (int) ($row['order_count'] ?? 0);
         $avgOrder = $orderCount > 0 ? (int) round($totalOmset / $orderCount) : 0;
 
-        if ($startDate !== null) {
-            $pStmt = $pdo->prepare("
-                SELECT COALESCE(SUM(oi.quantity), 0) AS portions_sold
-                FROM order_items oi
-                JOIN orders o ON oi.order_id = o.id
-                JOIN transactions t ON t.order_number = o.order_number AND DATE(t.created_at) = DATE(o.created_at)
-                WHERE (t.is_voided = 0 OR t.is_voided IS NULL)
-                  AND DATE(t.created_at) >= ?
-            ");
-            $pStmt->execute([$startDate]);
-        } else {
-            $pStmt = $pdo->query("
-                SELECT COALESCE(SUM(oi.quantity), 0) AS portions_sold
-                FROM order_items oi
-                JOIN orders o ON oi.order_id = o.id
-                JOIN transactions t ON t.order_number = o.order_number AND DATE(t.created_at) = DATE(o.created_at)
-                WHERE (t.is_voided = 0 OR t.is_voided IS NULL)
-            ");
-        }
-        $pRow = $pStmt->fetch();
-        $portionsSold = (int) ($pRow['portions_sold'] ?? 0);
+        [$tWhere, $tParams] = self::dateWhere('t.created_at', $from, $to);
+        $pStmt = $pdo->prepare("
+            SELECT COALESCE(SUM(oi.quantity), 0) AS portions_sold
+            FROM order_items oi
+            JOIN orders o ON oi.order_id = o.id
+            JOIN transactions t ON (
+                t.order_id = o.id
+                OR (t.order_id IS NULL AND t.order_number = o.order_number AND DATE(t.created_at) = DATE(o.created_at))
+            )
+            WHERE (t.is_voided = 0 OR t.is_voided IS NULL){$tWhere}
+        ");
+        $pStmt->execute($tParams);
+        $portionsSold = (int) ($pStmt->fetch()['portions_sold'] ?? 0);
+
+        $vStmt = $pdo->prepare("SELECT COUNT(*) AS void_count FROM transactions WHERE is_voided = 1{$where}");
+        $vStmt->execute($params);
+        $voidCount = (int) ($vStmt->fetch()['void_count'] ?? 0);
 
         return [
-            'period' => $period,
             'total_omset' => $totalOmset,
             'order_count' => $orderCount,
             'portions_sold' => $portionsSold,
             'avg_order' => $avgOrder,
+            'void_count' => $voidCount,
         ];
+    }
+
+    /** SQL condition (starting with AND) and parameters limiting a timestamp column to whole days. */
+    private static function dateWhere(string $column, ?string $from, ?string $to): array
+    {
+        $sql = '';
+        $params = [];
+        if ($from !== null) {
+            $sql .= " AND DATE({$column}) >= ?";
+            $params[] = $from;
+        }
+        if ($to !== null) {
+            $sql .= " AND DATE({$column}) <= ?";
+            $params[] = $to;
+        }
+        return [$sql, $params];
     }
 }

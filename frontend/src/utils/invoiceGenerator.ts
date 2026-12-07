@@ -1,4 +1,5 @@
 import { Transaction } from '../types';
+import { orderTypeLabel, paymentCode, paymentLabel, receiptTypeLabel } from './channels';
 
 export const formatTxDate = (timestamp: string): string => {
   const d = new Date(
@@ -21,9 +22,8 @@ export const formatTxDate = (timestamp: string): string => {
  * Format plain text receipt optimized for WhatsApp messages
  */
 export const formatWhatsAppReceipt = (tx: Transaction): string => {
-  const isDineIn = tx.orderType === 'dine_in';
-  const typeLabel = isDineIn ? 'Makan di Tempat' : 'Bungkus (Takeaway)';
-  const payLabel = tx.paymentMethod === 'cash' ? 'TUNAI' : 'QRIS';
+  const typeLabel = receiptTypeLabel(tx.orderType);
+  const payLabel = paymentLabel(tx.paymentMethod).toUpperCase();
   const formattedDate = formatTxDate(tx.timestamp);
   const orderNum = tx.orderNumber ? `#${String(tx.orderNumber).padStart(3, '0')}` : tx.id;
 
@@ -151,7 +151,7 @@ export const downloadReceiptAsImage = (tx: Transaction): void => {
   // Order Metadata
   const orderNum = tx.orderNumber ? `#${String(tx.orderNumber).padStart(3, '0')}` : tx.id;
   const formattedDate = formatTxDate(tx.timestamp);
-  const typeLabel = tx.orderType === 'dine_in' ? 'Makan di Tempat' : 'Bungkus';
+  const typeLabel = tx.orderType === 'dine_in' ? 'Makan di Tempat' : orderTypeLabel(tx.orderType);
 
   ctx.textAlign = 'left';
   ctx.font = '11px "JetBrains Mono", monospace';
@@ -164,7 +164,7 @@ export const downloadReceiptAsImage = (tx: Transaction): void => {
   ctx.textAlign = 'left';
   ctx.fillText(`Tipe     : ${typeLabel}`, padding, y);
   ctx.textAlign = 'right';
-  ctx.fillText(`Metode : ${tx.paymentMethod.toUpperCase()}`, width - padding, y);
+  ctx.fillText(`Metode : ${paymentCode(tx.paymentMethod)}`, width - padding, y);
 
   y += 16;
   drawDashedLine(y);
@@ -277,8 +277,7 @@ export const printReceipt = (tx: Transaction): void => {
     return;
   }
 
-  const isDineIn = tx.orderType === 'dine_in';
-  const typeLabel = isDineIn ? 'Makan di Tempat' : 'Bungkus';
+  const typeLabel = tx.orderType === 'dine_in' ? 'Makan di Tempat' : orderTypeLabel(tx.orderType);
   const formattedDate = formatTxDate(tx.timestamp);
   const orderNum = tx.orderNumber ? `#${String(tx.orderNumber).padStart(3, '0')}` : tx.id;
 
@@ -338,7 +337,7 @@ export const printReceipt = (tx: Transaction): void => {
         </div>
         <div class="row">
           <span>${formattedDate}</span>
-          <span>${tx.paymentMethod.toUpperCase()}</span>
+          <span>${paymentCode(tx.paymentMethod)}</span>
         </div>
         <div class="dashed"></div>
         ${itemsHtml}

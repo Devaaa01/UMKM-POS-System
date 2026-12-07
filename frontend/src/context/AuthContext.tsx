@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
-import { api, ApiError } from '../services/api';
+import { api, ApiError, setUnauthorizedHandler } from '../services/api';
 
 export interface AuthUser {
   id: number;
@@ -32,7 +32,12 @@ const parseStoredUser = (): AuthUser | null => {
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<AuthUser | null>(parseStoredUser);
-  const [token, setToken] = useState<string | null>(() => localStorage.getItem('pos_auth_token'));
+  const [token, setToken] = useState<string | null>(() => {
+    // Set here, not in an effect: child effects run first and already call the API
+    const stored = localStorage.getItem('pos_auth_token');
+    api.setAuthToken(stored);
+    return stored;
+  });
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [authError, setAuthError] = useState<string | null>(null);
 
@@ -66,6 +71,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     localStorage.removeItem('pos_auth_user');
     api.setAuthToken(null);
   }, []);
+
+  useEffect(() => {
+    setUnauthorizedHandler(logout);
+    return () => setUnauthorizedHandler(null);
+  }, [logout]);
 
   const login = useCallback(async (username: string, password: string): Promise<boolean> => {
     clearAuthError();
