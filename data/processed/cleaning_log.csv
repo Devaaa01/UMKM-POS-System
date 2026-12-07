@@ -1,0 +1,40 @@
+﻿step,table,column,issue,rows,action
+1,orders,(semua),baris duplikat persis,69,"dibuang, baris pertama dipertahankan"
+1,order_items,(semua),baris duplikat persis,193,"dibuang, baris pertama dipertahankan"
+1,transactions,(semua),baris duplikat persis,58,"dibuang, baris pertama dipertahankan"
+3,orders,order_type,varian penulisan (spasi/huruf/bahasa),116,dipetakan ke nilai baku
+3,orders,order_type,kosong / N/A / NULL / -,28,diisi dari tabel pasangan
+3,orders,payment_method,varian penulisan (spasi/huruf/bahasa),91,dipetakan ke nilai baku
+3,orders,payment_method,kosong / N/A / NULL / -,43,diisi dari tabel pasangan
+3,transactions,order_type,varian penulisan (spasi/huruf/bahasa),102,dipetakan ke nilai baku
+3,transactions,order_type,kosong / N/A / NULL / -,36,diisi dari tabel pasangan
+3,transactions,payment_method,varian penulisan (spasi/huruf/bahasa),89,dipetakan ke nilai baku
+3,transactions,payment_method,kosong / N/A / NULL / -,34,diisi dari tabel pasangan
+3,orders,status,"varian penulisan (Selesai, huruf besar, spasi)",66,dipetakan ke completed/cancelled
+3,transactions,is_voided,nilai 'Tidak',19,diubah ke 0
+4,orders,created_at,format tanggal tidak baku,102,diubah ke YYYY-MM-DD HH:MM:SS (hari/bulan/tahun)
+4,orders,created_at,kosong / N/A / NULL / -,35,diisi dari tabel pasangan
+4,transactions,created_at,format tanggal tidak baku,89,diubah ke YYYY-MM-DD HH:MM:SS (hari/bulan/tahun)
+4,transactions,created_at,kosong / N/A / NULL / -,28,diisi dari tabel pasangan
+4,orders,completed_at,format tanggal tidak baku,70,diubah ke YYYY-MM-DD HH:MM:SS
+5,order_items,product_id,id kosong / N/A / NULL / -,98,diisi hasil voting
+5,order_items,product_id,id tidak cocok dengan nama+harga,76,diganti hasil voting
+5,order_items,product_name,"nama kosong, salah ketik, spasi/huruf tidak seragam",791,diganti nama katalog
+5,order_items,product_price,harga kosong atau nominal beda dari katalog,278,diganti harga katalog
+5,order_items,product_price,format Rp / titik ribuan / spasi (nominal benar),266,diubah ke angka bulat
+6,order_items,quantity,"format teks ('1 porsi', spasi)",188,diambil angkanya
+6,order_items,quantity,negatif (tanda minus nyasar),206,"dihitung balik dari total, hasil sama dengan nilai absolut"
+6,order_items,quantity,angka 101/102 (angka 1 nyasar di depan),108,"dihitung balik dari total, hasil sama dengan n"
+6,order_items,quantity,"0, kosong, -, N/A, NULL",282,dihitung balik dari total pesanan
+7,orders,total,format Rp / titik ribuan / spasi,106,diubah ke angka bulat
+7,orders,total,kosong / N/A / NULL / -,26,diisi dari hitungan detail
+7,orders,total,nominal beda dari jumlah detail,77,dikoreksi ke hitungan detail
+7,transactions,total,format Rp / titik ribuan / spasi,99,diubah ke angka bulat
+7,transactions,total,kosong / N/A / NULL / -,26,diisi dari hitungan detail
+7,transactions,total,nominal beda dari jumlah detail,68,dikoreksi ke hitungan detail
+8,transactions,cash_received,QRIS: diterima kosong atau beda dari total,10,diisi sama dengan total
+8,transactions,change_amount,QRIS: kembalian bukan 0 / kosong,22,diisi 0
+8,transactions,cash_received,tunai: diterima kosong atau kurang dari total,20,dihitung total + kembalian
+8,transactions,change_amount,tunai: kembalian kosong,28,dihitung diterima - total
+8,transactions,change_amount,tunai: kembalian bentrok dengan diterima - total,34,"dihitung ulang, uang diterima dipercaya"
+8,transactions,change_amount,dari yang bentrok: ambigu (dua kemungkinan sama-sama uang bulat),10,ditandai AMBIGU di cleaning_changes.csv untuk dikonfirmasi

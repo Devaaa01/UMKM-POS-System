@@ -1,0 +1,51 @@
+﻿table,column,target_mysql_type,required_in_clean_dataset,key_relation,description,validation_rule
+orders,id,VARCHAR(50),Ya,PK,Identitas unik pesanan,Q-SYN-YYYYMMDD-NNN
+orders,order_number,INT,Ya,Kunci logis bersama tanggal,Nomor urut pesanan per hari,Integer positif; reset harian; unik per tanggal
+orders,order_type,VARCHAR(20),Ya,,Jenis layanan,dine_in | takeaway; sama pada kedua tabel
+orders,total,INT,Ya,,Total pesanan/transaksi dalam rupiah,Integer positif; sama dengan jumlah harga × kuantitas detail
+orders,payment_method,VARCHAR(20),Ya,,Cara pembayaran,cash | qris; sama pada kedua tabel
+orders,status,VARCHAR(20),Ya,,Status akhir pesanan historis,completed | cancelled; cancelled jika transaksi void
+orders,customer_note,TEXT,Tidak,,Catatan pesanan pelanggan,Boleh kosong; tanpa identitas pelanggan
+orders,created_at,TIMESTAMP,Ya,Kunci logis bersama order_number,Waktu pencatatan WIB,YYYY-MM-DD HH:MM:SS; tanggal sama pada pasangan order/transaksi
+orders,completed_at,DATETIME,Kondisional,,Waktu selesai pesanan WIB,Wajib jika completed; kosong jika cancelled sebelum selesai; tidak sebelum created_at
+transactions,id,VARCHAR(50),Ya,PK,Identitas unik transaksi,TX-SYN-YYYYMMDD-NNN
+transactions,order_number,INT,Ya,Kunci logis bersama tanggal,Nomor urut pesanan per hari,Integer positif; reset harian; unik per tanggal
+transactions,order_type,VARCHAR(50),Ya,,Jenis layanan,dine_in | takeaway; sama pada kedua tabel
+transactions,total,INT,Ya,,Total pesanan/transaksi dalam rupiah,Integer positif; sama dengan jumlah harga × kuantitas detail
+transactions,payment_method,VARCHAR(30),Ya,,Cara pembayaran,cash | qris; sama pada kedua tabel
+transactions,cash_received,INT,Ya untuk data ini,,Nominal diterima (rupiah),Tunai >= total; QRIS = total menurut controller
+transactions,change_amount,INT,Ya,,Kembalian (rupiah),Tunai cash_received - total; QRIS 0
+transactions,is_voided,TINYINT(1),Ya,,Penanda pembatalan,0 = sah; 1 = dibatalkan
+transactions,void_reason,VARCHAR(255),Kondisional,,Alasan pembatalan,Wajib jika is_voided=1; kosong jika 0
+transactions,voided_at,DATETIME,Kondisional,,Waktu pembatalan WIB,YYYY-MM-DD HH:MM:SS jika void; kosong jika tidak
+transactions,customer_note,TEXT,Tidak,,Catatan pesanan pelanggan,Boleh kosong; tanpa identitas pelanggan
+transactions,created_at,TIMESTAMP,Ya,Kunci logis bersama order_number,Waktu pencatatan WIB,YYYY-MM-DD HH:MM:SS; tanggal sama pada pasangan order/transaksi
+order_items,id,INT,Ya,PK,ID unik baris detail,Integer positif; tidak duplikat
+order_items,order_id,VARCHAR(50),Ya,FK → orders.id,Identitas order induk,Harus ada pada orders
+order_items,product_id,INT,Ya,FK logis → products.id,Identitas produk,1–24; sesuai nama dan harga katalog
+order_items,product_name,VARCHAR(150),Ya,,Nama menu saat transaksi,Sama dengan katalog dalam simulasi
+order_items,product_price,INT,Ya,,Harga satuan dalam rupiah,Integer positif; sama dengan harga katalog dalam simulasi
+order_items,quantity,INT,Ya,,Jumlah unit produk yang dipesan,Integer positif; validasi terhadap total pesanan
+order_items,note,VARCHAR(255),Tidak,,Catatan khusus item,Boleh kosong
+categories,id,VARCHAR(50),Ya,PK,ID kategori,Nilai katalog; semua adalah filter
+categories,name,VARCHAR(100),Ya,,Nama kategori,Sesuai seed
+products,id,INT,Ya,PK,ID produk,1–24
+products,name,VARCHAR(150),Ya,,Nama menu resmi,Sesuai seed
+products,category,VARCHAR(50),Ya,Relasi logis → categories.id,Kategori produk,ayam | nila | lele | tambahan | minuman
+products,price,INT,Ya,,Harga jual satuan rupiah,Sesuai seed; tetap dalam simulasi
+products,description,TEXT,Tidak,,Deskripsi menu,Sesuai seed
+products,image,LONGTEXT,Tidak,,Referensi gambar,Kosong di seed
+products,is_available,TINYINT(1),Ya,,Status tersedia pada master,0 | 1
+products,tag,VARCHAR(30),Tidak,,Label produk,Sesuai seed
+ingredients,id,INT,Ya,PK,ID bahan,1–14
+ingredients,name,VARCHAR(100),Ya,,Nama bahan,Sesuai seed
+ingredients,category,VARCHAR(50),Tidak,,Kelompok bahan,Sesuai seed; bukan FK kategori produk
+ingredients,stock,INT,Ya,,Stok contoh saat seed,Bukan stok historis atau stok aktual
+ingredients,initial_stock,INT,Ya,,Stok awal contoh,Sesuai seed
+ingredients,unit,VARCHAR(30),Tidak,,Satuan stok,Sesuai seed
+ingredients,tag,VARCHAR(30),Tidak,,Label bahan,Sesuai seed
+ingredients,min_stock,INT,Ya,,Batas stok minimum,Sesuai seed
+product_recipes,id,INT,Ya,PK,ID baris resep,1–41
+product_recipes,product_id,INT,Ya,FK → products.id,Produk pemakai bahan,Sesuai katalog
+product_recipes,ingredient_id,INT,Ya,FK → ingredients.id,Bahan yang digunakan,Sesuai master bahan
+product_recipes,amount,INT,Ya,,Jumlah bahan per satu produk,Integer positif; sesuai BOM seed

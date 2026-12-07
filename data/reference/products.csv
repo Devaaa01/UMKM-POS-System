@@ -1,0 +1,25 @@
+﻿id,name,category,price,description,image,is_available,tag
+1,Ayam Paket Special,ayam,30000,Nasi + Ayam + Tahu + Tempe + Ati Ampela + Kepala/Usus + Air Minum Vit 550ml,,1,SPECIAL
+2,Ayam Paket Lengkap,ayam,20000,Nasi + Ayam + Tahu + Tempe,,1,LENGKAP
+3,Ayam + Nasi,ayam,18000,Ayam Goreng Cabe Ijo + Nasi Putih,,1,AYAM
+4,Ayam,ayam,15000,Ayam Goreng Cabe Ijo (Ala Carte),,1,AYAM
+5,Nila Paket Special,nila,35000,Nasi + Nila + Tahu + Tempe + Ati Ampela + Kepala/Usus + Air Minum Vit 550ml,,1,SPECIAL
+6,Nila Paket Lengkap,nila,23000,Nasi + Nila + Tahu + Tempe,,1,LENGKAP
+7,Nila + Nasi,nila,21000,Ikan Nila Goreng Cabe Ijo + Nasi Putih,,1,NILA
+8,Nila,nila,17000,Ikan Nila Goreng Cabe Ijo (Ala Carte),,1,NILA
+9,Lele Paket Special,lele,27000,Nasi + Lele + Tahu + Tempe + Ati Ampela + Kepala/Usus + Air Minum Vit 550ml,,1,SPECIAL
+10,Lele Paket Lengkap,lele,17000,Nasi + Lele + Tahu + Tempe,,1,LENGKAP
+11,Lele + Nasi,lele,15000,Lele Goreng Crispy Cabe Ijo + Nasi Putih,,1,LELE
+12,Lele,lele,11000,Lele Goreng Crispy Cabe Ijo (Ala Carte),,1,LELE
+13,Sate Kulit,tambahan,4000,Sate kulit ayam goreng renyah gurih,,1,SATE
+14,Sate Ati Ampela,tambahan,3000,Sate ati ampela ungkep bumbu kuning,,1,SATE
+15,Sate Usus,tambahan,3000,Sate usus ayam goreng gurih,,1,SATE
+16,Kepala Ayam,tambahan,3000,Kepala ayam goreng rempah empuk,,1,EKSTRA
+17,Tahu,tambahan,1000,Tahu goreng renyah gurih,,1,EKSTRA
+18,Tempe,tambahan,1000,Tempe goreng renyah gurih,,1,EKSTRA
+19,Nasi Putih,tambahan,4000,Nasi putih pulen hangat,,1,NASI
+20,Teh Manis Hangat,minuman,4000,Teh melati hangat wangi manis,,1,TEH
+21,Es Teh Manis,minuman,5000,Es teh manis dingin segar,,1,ES TEH
+22,Vit Botol 550ml,minuman,4000,Air mineral Vit botol 550ml,,1,AIR
+23,Le Mineral 600ml,minuman,5000,Air mineral Le Mineral botol 600ml,,1,AIR
+24,Teh Pucuk,minuman,5000,Teh Pucuk Harum botol dingin,,1,TEH
