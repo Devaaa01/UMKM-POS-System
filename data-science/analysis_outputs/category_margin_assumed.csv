@@ -1,0 +1,6 @@
+﻿category,quantity,revenue,assumed_hpp_pct_low,assumed_hpp_pct_base,assumed_hpp_pct_high,assumed_margin_base,assumed_margin_min,assumed_margin_max,margin_share_pct,margin_rank_base,margin_rank_best,margin_rank_worst
+ayam,4725,92862000,35,45,55,51074100,41787900,60360300,42.7,1,1,1
+lele,2764,45096000,35,45,55,24802800,20293200,29312400,20.7,2,2,3
+nila,1870,43118000,40,50,60,21559000,17247200,25870800,18.0,3,2,4
+minuman,5307,25048000,25,35,45,16281200,13776400,18786000,13.6,4,3,4
+tambahan,4156,9768000,30,40,50,5860800,4884000,6837600,4.9,5,5,5

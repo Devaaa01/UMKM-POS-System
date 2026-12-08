@@ -623,330 +623,330 @@ transactions,TX-SYN-20261102-011,is_voided,Tidak,0,'Tidak' menjadi 0
 transactions,TX-SYN-20261104-029,is_voided,Tidak,0,'Tidak' menjadi 0
 transactions,TX-SYN-20261114-014,is_voided,Tidak,0,'Tidak' menjadi 0
 transactions,TX-SYN-20261117-021,is_voided,Tidak,0,'Tidak' menjadi 0
-orders,Q-SYN-20260601-005,created_at,2026/06/01 12:15:01,2026-06-01 12:15:01,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-orders,Q-SYN-20260601-015,created_at,-,2026-06-01 15:56:46,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-orders,Q-SYN-20260603-004,created_at,03-06-2026 11:06:53,2026-06-03 11:06:53,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-orders,Q-SYN-20260603-007,created_at,03/06/2026 11:58:01,2026-06-03 11:58:01,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-orders,Q-SYN-20260603-022,created_at,2026/06/03 18:15:16,2026-06-03 18:15:16,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-orders,Q-SYN-20260605-001,created_at,2026/06/05 10:42:17,2026-06-05 10:42:17,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-orders,Q-SYN-20260605-015,created_at,2026/06/05 13:49:07,2026-06-05 13:49:07,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-orders,Q-SYN-20260606-012,created_at,06/06/2026 12:44:13,2026-06-06 12:44:13,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-orders,Q-SYN-20260606-021,created_at,2026/06/06 13:55:26,2026-06-06 13:55:26,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-orders,Q-SYN-20260609-004,created_at,-,2026-06-09 11:29:53,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-orders,Q-SYN-20260612-024,created_at,12-06-2026 18:04:33,2026-06-12 18:04:33,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-orders,Q-SYN-20260612-037,created_at,-,2026-06-12 19:42:07,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-orders,Q-SYN-20260613-009,created_at,13-06-2026 12:50:43,2026-06-13 12:50:43,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-orders,Q-SYN-20260613-028,created_at,13-06-2026 18:07:18,2026-06-13 18:07:18,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-orders,Q-SYN-20260614-002,created_at,14-06-2026 11:41:43,2026-06-14 11:41:43,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-orders,Q-SYN-20260615-005,created_at,15/06/2026 11:05:55,2026-06-15 11:05:55,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-orders,Q-SYN-20260615-008,created_at,15-06-2026 12:02:47,2026-06-15 12:02:47,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-orders,Q-SYN-20260618-021,created_at,18/06/2026 15:38:06,2026-06-18 15:38:06,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-orders,Q-SYN-20260619-014,created_at,2026/06/19 12:46:33,2026-06-19 12:46:33,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-orders,Q-SYN-20260620-015,created_at,-,2026-06-20 16:13:17,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-orders,Q-SYN-20260620-024,created_at,20/06/2026 18:36:14,2026-06-20 18:36:14,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-orders,Q-SYN-20260622-001,created_at,22-06-2026 10:19:01,2026-06-22 10:19:01,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-orders,Q-SYN-20260623-019,created_at,23/06/2026 17:42:13,2026-06-23 17:42:13,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-orders,Q-SYN-20260624-024,created_at,2026/06/24 18:50:52,2026-06-24 18:50:52,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-orders,Q-SYN-20260626-001,created_at,26/06/2026 10:17:47,2026-06-26 10:17:47,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-orders,Q-SYN-20260627-025,created_at,,2026-06-27 18:41:43,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-orders,Q-SYN-20260628-028,created_at,2026/06/28 18:07:28,2026-06-28 18:07:28,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-orders,Q-SYN-20260630-019,created_at,30/06/2026 17:29:34,2026-06-30 17:29:34,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-orders,Q-SYN-20260630-022,created_at,-,2026-06-30 18:41:50,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-orders,Q-SYN-20260701-020,created_at,N/A,2026-07-01 13:56:27,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-orders,Q-SYN-20260701-027,created_at,-,2026-07-01 17:28:48,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-orders,Q-SYN-20260702-015,created_at,N/A,2026-07-02 16:50:31,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-orders,Q-SYN-20260703-019,created_at,03-07-2026 18:10:35,2026-07-03 18:10:35,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-orders,Q-SYN-20260704-007,created_at,2026/07/04 12:58:56,2026-07-04 12:58:56,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-orders,Q-SYN-20260704-017,created_at,04-07-2026 15:08:25,2026-07-04 15:08:25,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-orders,Q-SYN-20260706-009,created_at,2026/07/06 13:05:46,2026-07-06 13:05:46,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-orders,Q-SYN-20260709-007,created_at,2026/07/09 12:17:21,2026-07-09 12:17:21,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-orders,Q-SYN-20260709-023,created_at,09/07/2026 15:59:28,2026-07-09 15:59:28,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-orders,Q-SYN-20260710-023,created_at,10-07-2026 18:36:53,2026-07-10 18:36:53,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-orders,Q-SYN-20260711-030,created_at,2026/07/11 19:00:23,2026-07-11 19:00:23,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-orders,Q-SYN-20260712-021,created_at,12/07/2026 18:23:58,2026-07-12 18:23:58,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-orders,Q-SYN-20260716-021,created_at,16/07/2026 16:39:02,2026-07-16 16:39:02,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-orders,Q-SYN-20260719-007,created_at,19/07/2026 12:17:07,2026-07-19 12:17:07,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-orders,Q-SYN-20260719-025,created_at,NULL,2026-07-19 19:04:09,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-orders,Q-SYN-20260720-008,created_at,20/07/2026 12:01:50,2026-07-20 12:01:50,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-orders,Q-SYN-20260720-019,created_at,20-07-2026 13:58:20,2026-07-20 13:58:20,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-orders,Q-SYN-20260720-028,created_at,2026/07/20 17:22:30,2026-07-20 17:22:30,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-orders,Q-SYN-20260722-011,created_at,22/07/2026 13:29:13,2026-07-22 13:29:13,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-orders,Q-SYN-20260725-012,created_at,25/07/2026 12:37:11,2026-07-25 12:37:11,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-orders,Q-SYN-20260725-028,created_at,-,2026-07-25 18:04:50,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-orders,Q-SYN-20260726-008,created_at,26/07/2026 12:36:09,2026-07-26 12:36:09,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-orders,Q-SYN-20260727-012,created_at,27/07/2026 15:08:04,2026-07-27 15:08:04,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-orders,Q-SYN-20260728-002,created_at,28/07/2026 11:05:09,2026-07-28 11:05:09,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-orders,Q-SYN-20260730-001,created_at,30/07/2026 10:09:17,2026-07-30 10:09:17,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-orders,Q-SYN-20260801-004,created_at,N/A,2026-08-01 11:48:56,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-orders,Q-SYN-20260802-032,created_at,02-08-2026 19:43:26,2026-08-02 19:43:26,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-orders,Q-SYN-20260803-009,created_at,2026/08/03 12:20:12,2026-08-03 12:20:12,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-orders,Q-SYN-20260803-019,created_at,03/08/2026 13:54:36,2026-08-03 13:54:36,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-orders,Q-SYN-20260803-029,created_at,03-08-2026 19:05:01,2026-08-03 19:05:01,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-orders,Q-SYN-20260810-014,created_at,10/08/2026 13:25:00,2026-08-10 13:25:00,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-orders,Q-SYN-20260811-031,created_at,,2026-08-11 20:06:50,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-orders,Q-SYN-20260812-028,created_at,12-08-2026 18:23:16,2026-08-12 18:23:16,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-orders,Q-SYN-20260813-025,created_at,2026/08/13 18:33:14,2026-08-13 18:33:14,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-orders,Q-SYN-20260813-030,created_at,13-08-2026 19:18:21,2026-08-13 19:18:21,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-orders,Q-SYN-20260815-021,created_at,15-08-2026 13:25:07,2026-08-15 13:25:07,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-orders,Q-SYN-20260815-033,created_at,15-08-2026 17:22:31,2026-08-15 17:22:31,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-orders,Q-SYN-20260815-035,created_at,15-08-2026 18:23:59,2026-08-15 18:23:59,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-orders,Q-SYN-20260816-016,created_at,16/08/2026 17:13:21,2026-08-16 17:13:21,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-orders,Q-SYN-20260819-010,created_at,N/A,2026-08-19 12:30:42,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-orders,Q-SYN-20260819-019,created_at,19/08/2026 18:21:00,2026-08-19 18:21:00,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-orders,Q-SYN-20260820-036,created_at,20/08/2026 19:55:16,2026-08-20 19:55:16,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-orders,Q-SYN-20260821-023,created_at,21/08/2026 17:31:52,2026-08-21 17:31:52,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-orders,Q-SYN-20260822-022,created_at,22/08/2026 14:59:02,2026-08-22 14:59:02,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-orders,Q-SYN-20260823-014,created_at,,2026-08-23 13:25:02,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-orders,Q-SYN-20260824-009,created_at,2026/08/24 12:42:39,2026-08-24 12:42:39,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-orders,Q-SYN-20260825-010,created_at,25-08-2026 12:12:09,2026-08-25 12:12:09,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-orders,Q-SYN-20260826-004,created_at,NULL,2026-08-26 11:11:34,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-orders,Q-SYN-20260828-023,created_at,N/A,2026-08-28 14:45:40,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-orders,Q-SYN-20260831-016,created_at,,2026-08-31 15:20:33,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-orders,Q-SYN-20260902-014,created_at,2026/09/02 17:20:57,2026-09-02 17:20:57,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-orders,Q-SYN-20260907-002,created_at,07-09-2026 11:00:05,2026-09-07 11:00:05,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-orders,Q-SYN-20260907-013,created_at,,2026-09-07 13:35:16,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-orders,Q-SYN-20260909-027,created_at,-,2026-09-09 18:04:11,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-orders,Q-SYN-20260911-037,created_at,2026/09/11 18:41:04,2026-09-11 18:41:04,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-orders,Q-SYN-20260915-019,created_at,,2026-09-15 19:00:02,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-orders,Q-SYN-20260917-004,created_at,,2026-09-17 12:16:09,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-orders,Q-SYN-20260918-018,created_at,18/09/2026 15:11:43,2026-09-18 15:11:43,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-orders,Q-SYN-20260918-033,created_at,18-09-2026 19:12:09,2026-09-18 19:12:09,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-orders,Q-SYN-20260919-014,created_at,,2026-09-19 12:27:31,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-orders,Q-SYN-20260921-016,created_at,2026/09/21 17:43:06,2026-09-21 17:43:06,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-orders,Q-SYN-20260924-014,created_at,,2026-09-24 13:39:49,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-orders,Q-SYN-20260926-001,created_at,26-09-2026 10:17:49,2026-09-26 10:17:49,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-orders,Q-SYN-20260927-013,created_at,-,2026-09-27 17:13:55,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-orders,Q-SYN-20260928-005,created_at,28/09/2026 12:30:47,2026-09-28 12:30:47,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-orders,Q-SYN-20261006-021,created_at,06-10-2026 19:49:41,2026-10-06 19:49:41,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-orders,Q-SYN-20261009-014,created_at,09/10/2026 13:26:17,2026-10-09 13:26:17,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-orders,Q-SYN-20261010-004,created_at,-,2026-10-10 11:39:49,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-orders,Q-SYN-20261011-013,created_at,NULL,2026-10-11 13:54:35,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-orders,Q-SYN-20261012-028,created_at,-,2026-10-12 20:40:09,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-orders,Q-SYN-20261017-020,created_at,17-10-2026 15:31:43,2026-10-17 15:31:43,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-orders,Q-SYN-20261019-005,created_at,NULL,2026-10-19 12:56:20,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-orders,Q-SYN-20261021-007,created_at,2026/10/21 12:31:38,2026-10-21 12:31:38,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-orders,Q-SYN-20261022-004,created_at,2026/10/22 11:28:36,2026-10-22 11:28:36,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-orders,Q-SYN-20261023-016,created_at,,2026-10-23 13:15:28,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-orders,Q-SYN-20261027-005,created_at,,2026-10-27 12:35:58,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-orders,Q-SYN-20261027-019,created_at,27/10/2026 19:39:08,2026-10-27 19:39:08,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-orders,Q-SYN-20261028-024,created_at,28/10/2026 14:12:49,2026-10-28 14:12:49,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-orders,Q-SYN-20261029-014,created_at,29/10/2026 13:54:10,2026-10-29 13:54:10,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-orders,Q-SYN-20261030-019,created_at,30-10-2026 13:55:39,2026-10-30 13:55:39,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-orders,Q-SYN-20261031-005,created_at,2026/10/31 11:45:14,2026-10-31 11:45:14,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-orders,Q-SYN-20261101-002,created_at,01-11-2026 11:20:23,2026-11-01 11:20:23,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-orders,Q-SYN-20261102-032,created_at,2026/11/02 19:49:58,2026-11-02 19:49:58,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-orders,Q-SYN-20261103-014,created_at,2026/11/03 12:59:04,2026-11-03 12:59:04,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-orders,Q-SYN-20261103-031,created_at,03/11/2026 19:15:03,2026-11-03 19:15:03,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-orders,Q-SYN-20261105-032,created_at,2026/11/05 18:29:42,2026-11-05 18:29:42,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-orders,Q-SYN-20261108-022,created_at,08/11/2026 18:40:07,2026-11-08 18:40:07,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-orders,Q-SYN-20261111-021,created_at,11-11-2026 17:50:46,2026-11-11 17:50:46,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-orders,Q-SYN-20261113-024,created_at,2026/11/13 15:52:40,2026-11-13 15:52:40,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-orders,Q-SYN-20261113-037,created_at,2026/11/13 19:44:04,2026-11-13 19:44:04,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-orders,Q-SYN-20261113-039,created_at,N/A,2026-11-13 20:26:03,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-orders,Q-SYN-20261114-025,created_at,2026/11/14 18:25:24,2026-11-14 18:25:24,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-orders,Q-SYN-20261115-001,created_at,2026/11/15 10:35:31,2026-11-15 10:35:31,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-orders,Q-SYN-20261115-008,created_at,,2026-11-15 12:51:54,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-orders,Q-SYN-20261118-023,created_at,18/11/2026 16:01:55,2026-11-18 16:01:55,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-orders,Q-SYN-20261119-016,created_at,NULL,2026-11-19 16:25:16,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-orders,Q-SYN-20261119-021,created_at,19/11/2026 18:47:49,2026-11-19 18:47:49,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-orders,Q-SYN-20261120-020,created_at,2026/11/20 13:42:36,2026-11-20 13:42:36,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-orders,Q-SYN-20261121-008,created_at,21-11-2026 12:12:15,2026-11-21 12:12:15,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-orders,Q-SYN-20261121-030,created_at,NULL,2026-11-21 19:17:08,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-orders,Q-SYN-20261122-013,created_at,2026/11/22 15:08:53,2026-11-22 15:08:53,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-orders,Q-SYN-20261122-023,created_at,2026/11/22 18:19:11,2026-11-22 18:19:11,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-orders,Q-SYN-20261125-020,created_at,25-11-2026 19:22:01,2026-11-25 19:22:01,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-orders,Q-SYN-20261128-002,created_at,28/11/2026 10:26:34,2026-11-28 10:26:34,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-orders,Q-SYN-20261128-020,created_at,2026/11/28 18:20:32,2026-11-28 18:20:32,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-orders,Q-SYN-20261129-033,created_at,2026/11/29 19:37:59,2026-11-29 19:37:59,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-orders,Q-SYN-20261130-002,created_at,2026/11/30 11:51:43,2026-11-30 11:51:43,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-orders,Q-SYN-20261130-024,created_at,30-11-2026 19:46:28,2026-11-30 19:46:28,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-transactions,TX-SYN-20260601-001,created_at,2026/06/01 10:00:56,2026-06-01 10:00:56,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-transactions,TX-SYN-20260601-018,created_at,01/06/2026 17:22:21,2026-06-01 17:22:21,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-transactions,TX-SYN-20260605-002,created_at,05/06/2026 11:01:23,2026-06-05 11:01:23,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-transactions,TX-SYN-20260605-020,created_at,05/06/2026 16:49:45,2026-06-05 16:49:45,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-transactions,TX-SYN-20260606-036,created_at,2026/06/06 18:16:13,2026-06-06 18:16:13,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-transactions,TX-SYN-20260606-039,created_at,06/06/2026 18:56:13,2026-06-06 18:56:13,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-transactions,TX-SYN-20260609-013,created_at,2026/06/09 17:57:11,2026-06-09 17:57:11,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-transactions,TX-SYN-20260610-023,created_at,2026/06/10 17:27:36,2026-06-10 17:27:36,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-transactions,TX-SYN-20260612-001,created_at,12-06-2026 10:31:21,2026-06-12 10:31:21,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-transactions,TX-SYN-20260612-005,created_at,12/06/2026 12:21:45,2026-06-12 12:21:45,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-transactions,TX-SYN-20260621-018,created_at,2026/06/21 17:40:05,2026-06-21 17:40:05,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-transactions,TX-SYN-20260622-008,created_at,22/06/2026 12:33:30,2026-06-22 12:33:30,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-transactions,TX-SYN-20260622-035,created_at,22-06-2026 19:20:22,2026-06-22 19:20:22,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-transactions,TX-SYN-20260626-013,created_at,2026/06/26 12:46:55,2026-06-26 12:46:55,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-transactions,TX-SYN-20260630-005,created_at,2026/06/30 12:59:57,2026-06-30 12:59:57,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-transactions,TX-SYN-20260703-018,created_at,-,2026-07-03 17:57:38,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-transactions,TX-SYN-20260703-022,created_at,03-07-2026 18:27:57,2026-07-03 18:27:57,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-transactions,TX-SYN-20260707-029,created_at,,2026-07-07 19:34:13,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-transactions,TX-SYN-20260710-016,created_at,2026/07/10 14:58:37,2026-07-10 14:58:37,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-transactions,TX-SYN-20260711-001,created_at,2026/07/11 11:16:25,2026-07-11 11:16:25,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-transactions,TX-SYN-20260714-007,created_at,14-07-2026 12:20:28,2026-07-14 12:20:28,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-transactions,TX-SYN-20260714-017,created_at,14-07-2026 15:49:27,2026-07-14 15:49:27,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-transactions,TX-SYN-20260714-026,created_at,14/07/2026 17:43:44,2026-07-14 17:43:44,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-transactions,TX-SYN-20260715-008,created_at,15/07/2026 16:46:18,2026-07-15 16:46:18,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-transactions,TX-SYN-20260720-014,created_at,N/A,2026-07-20 12:34:23,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-transactions,TX-SYN-20260720-018,created_at,20-07-2026 13:58:10,2026-07-20 13:58:10,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-transactions,TX-SYN-20260722-013,created_at,N/A,2026-07-22 13:40:42,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-transactions,TX-SYN-20260722-031,created_at,2026/07/22 19:52:15,2026-07-22 19:52:15,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-transactions,TX-SYN-20260723-007,created_at,23-07-2026 11:55:47,2026-07-23 11:55:47,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-transactions,TX-SYN-20260723-008,created_at,23-07-2026 12:08:15,2026-07-23 12:08:15,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-transactions,TX-SYN-20260726-013,created_at,26-07-2026 12:52:03,2026-07-26 12:52:03,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-transactions,TX-SYN-20260731-022,created_at,31-07-2026 14:28:33,2026-07-31 14:28:33,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-transactions,TX-SYN-20260731-041,created_at,N/A,2026-07-31 18:42:08,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-transactions,TX-SYN-20260802-031,created_at,,2026-08-02 19:39:58,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-transactions,TX-SYN-20260803-015,created_at,03/08/2026 12:46:12,2026-08-03 12:46:12,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-transactions,TX-SYN-20260805-018,created_at,-,2026-08-05 18:13:32,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-transactions,TX-SYN-20260807-027,created_at,07-08-2026 19:22:48,2026-08-07 19:22:48,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-transactions,TX-SYN-20260808-015,created_at,NULL,2026-08-08 13:38:23,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-transactions,TX-SYN-20260808-027,created_at,08/08/2026 17:46:52,2026-08-08 17:46:52,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-transactions,TX-SYN-20260811-007,created_at,11/08/2026 12:35:24,2026-08-11 12:35:24,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-transactions,TX-SYN-20260812-010,created_at,12-08-2026 12:35:11,2026-08-12 12:35:11,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-transactions,TX-SYN-20260815-023,created_at,2026/08/15 14:09:02,2026-08-15 14:09:02,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-transactions,TX-SYN-20260818-012,created_at,,2026-08-18 13:04:19,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-transactions,TX-SYN-20260819-011,created_at,-,2026-08-19 12:37:43,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-transactions,TX-SYN-20260821-003,created_at,21/08/2026 11:23:57,2026-08-21 11:23:57,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-transactions,TX-SYN-20260821-012,created_at,,2026-08-21 12:32:01,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-transactions,TX-SYN-20260822-032,created_at,2026/08/22 18:36:31,2026-08-22 18:36:31,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-transactions,TX-SYN-20260822-034,created_at,22-08-2026 18:50:44,2026-08-22 18:50:44,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-transactions,TX-SYN-20260825-027,created_at,NULL,2026-08-25 19:08:37,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-transactions,TX-SYN-20260826-018,created_at,26/08/2026 12:54:26,2026-08-26 12:54:26,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-transactions,TX-SYN-20260827-002,created_at,27/08/2026 11:58:38,2026-08-27 11:58:38,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-transactions,TX-SYN-20260827-008,created_at,27-08-2026 12:47:05,2026-08-27 12:47:05,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-transactions,TX-SYN-20260827-021,created_at,2026/08/27 18:11:18,2026-08-27 18:11:18,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-transactions,TX-SYN-20260828-032,created_at,28/08/2026 18:25:52,2026-08-28 18:25:52,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-transactions,TX-SYN-20260830-026,created_at,30-08-2026 15:43:13,2026-08-30 15:43:13,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-transactions,TX-SYN-20260830-035,created_at,30/08/2026 18:01:13,2026-08-30 18:01:13,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-transactions,TX-SYN-20260901-009,created_at,01/09/2026 12:30:34,2026-09-01 12:30:34,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-transactions,TX-SYN-20260901-023,created_at,01-09-2026 18:41:58,2026-09-01 18:41:58,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-transactions,TX-SYN-20260903-008,created_at,,2026-09-03 13:23:53,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-transactions,TX-SYN-20260905-005,created_at,,2026-09-05 12:07:12,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-transactions,TX-SYN-20260905-021,created_at,2026/09/05 19:18:55,2026-09-05 19:18:55,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-transactions,TX-SYN-20260907-009,created_at,07-09-2026 12:48:35,2026-09-07 12:48:35,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-transactions,TX-SYN-20260908-011,created_at,08-09-2026 12:54:50,2026-09-08 12:54:50,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-transactions,TX-SYN-20260909-003,created_at,09/09/2026 11:23:25,2026-09-09 11:23:25,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-transactions,TX-SYN-20260916-005,created_at,16/09/2026 11:59:41,2026-09-16 11:59:41,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-transactions,TX-SYN-20260917-008,created_at,17/09/2026 12:46:34,2026-09-17 12:46:34,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-transactions,TX-SYN-20260918-014,created_at,18/09/2026 13:39:24,2026-09-18 13:39:24,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-transactions,TX-SYN-20260919-020,created_at,19/09/2026 13:44:39,2026-09-19 13:44:39,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-transactions,TX-SYN-20260922-008,created_at,22/09/2026 12:26:40,2026-09-22 12:26:40,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-transactions,TX-SYN-20260922-009,created_at,-,2026-09-22 12:30:22,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-transactions,TX-SYN-20260925-022,created_at,25/09/2026 17:07:11,2026-09-25 17:07:11,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-transactions,TX-SYN-20260927-029,created_at,-,2026-09-27 20:51:19,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-transactions,TX-SYN-20260929-003,created_at,N/A,2026-09-29 12:18:02,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-transactions,TX-SYN-20260929-019,created_at,,2026-09-29 17:40:35,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-transactions,TX-SYN-20260930-015,created_at,30/09/2026 12:57:54,2026-09-30 12:57:54,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-transactions,TX-SYN-20261001-011,created_at,-,2026-10-01 14:22:36,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-transactions,TX-SYN-20261001-020,created_at,01/10/2026 20:58:13,2026-10-01 20:58:13,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-transactions,TX-SYN-20261002-021,created_at,N/A,2026-10-02 17:10:33,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-transactions,TX-SYN-20261003-045,created_at,2026/10/03 19:01:40,2026-10-03 19:01:40,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-transactions,TX-SYN-20261004-006,created_at,04-10-2026 12:23:33,2026-10-04 12:23:33,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-transactions,TX-SYN-20261005-005,created_at,05/10/2026 12:46:23,2026-10-05 12:46:23,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-transactions,TX-SYN-20261006-020,created_at,N/A,2026-10-06 19:23:25,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-transactions,TX-SYN-20261008-029,created_at,08/10/2026 19:43:51,2026-10-08 19:43:51,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-transactions,TX-SYN-20261010-018,created_at,10/10/2026 14:12:53,2026-10-10 14:12:53,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-transactions,TX-SYN-20261012-005,created_at,12/10/2026 12:46:43,2026-10-12 12:46:43,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-transactions,TX-SYN-20261012-012,created_at,2026/10/12 16:16:40,2026-10-12 16:16:40,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-transactions,TX-SYN-20261013-005,created_at,-,2026-10-13 11:56:10,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-transactions,TX-SYN-20261013-012,created_at,2026/10/13 13:52:00,2026-10-13 13:52:00,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-transactions,TX-SYN-20261013-021,created_at,2026/10/13 18:10:01,2026-10-13 18:10:01,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-transactions,TX-SYN-20261015-024,created_at,2026/10/15 18:24:01,2026-10-15 18:24:01,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-transactions,TX-SYN-20261016-005,created_at,2026/10/16 12:11:44,2026-10-16 12:11:44,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-transactions,TX-SYN-20261019-009,created_at,19/10/2026 15:03:27,2026-10-19 15:03:27,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-transactions,TX-SYN-20261020-002,created_at,2026/10/20 11:05:23,2026-10-20 11:05:23,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-transactions,TX-SYN-20261020-017,created_at,-,2026-10-20 14:36:40,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-transactions,TX-SYN-20261021-028,created_at,2026/10/21 19:39:38,2026-10-21 19:39:38,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-transactions,TX-SYN-20261023-031,created_at,23/10/2026 17:49:29,2026-10-23 17:49:29,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-transactions,TX-SYN-20261101-026,created_at,2026/11/01 18:41:03,2026-11-01 18:41:03,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-transactions,TX-SYN-20261104-020,created_at,NULL,2026-11-04 14:04:38,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-transactions,TX-SYN-20261104-024,created_at,NULL,2026-11-04 17:00:52,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-transactions,TX-SYN-20261105-015,created_at,2026/11/05 12:18:42,2026-11-05 12:18:42,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-transactions,TX-SYN-20261105-035,created_at,-,2026-11-05 18:47:22,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-transactions,TX-SYN-20261105-036,created_at,05-11-2026 18:58:31,2026-11-05 18:58:31,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-transactions,TX-SYN-20261107-028,created_at,NULL,2026-11-07 18:31:57,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-transactions,TX-SYN-20261111-026,created_at,11/11/2026 18:54:33,2026-11-11 18:54:33,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-transactions,TX-SYN-20261114-009,created_at,14-11-2026 12:36:01,2026-11-14 12:36:01,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-transactions,TX-SYN-20261115-027,created_at,2026/11/15 19:59:48,2026-11-15 19:59:48,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-transactions,TX-SYN-20261117-027,created_at,17-11-2026 19:20:30,2026-11-17 19:20:30,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-transactions,TX-SYN-20261118-026,created_at,18-11-2026 18:10:45,2026-11-18 18:10:45,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-transactions,TX-SYN-20261118-028,created_at,18-11-2026 18:19:59,2026-11-18 18:19:59,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-transactions,TX-SYN-20261120-027,created_at,20-11-2026 17:48:13,2026-11-20 17:48:13,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-transactions,TX-SYN-20261120-033,created_at,2026/11/20 18:45:50,2026-11-20 18:45:50,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-transactions,TX-SYN-20261121-013,created_at,21/11/2026 13:35:53,2026-11-21 13:35:53,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-transactions,TX-SYN-20261123-005,created_at,2026/11/23 12:22:17,2026-11-23 12:22:17,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-transactions,TX-SYN-20261124-002,created_at,24/11/2026 10:19:13,2026-11-24 10:19:13,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-transactions,TX-SYN-20261124-026,created_at,-,2026-11-24 18:19:56,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-transactions,TX-SYN-20261125-016,created_at,2026/11/25 18:28:09,2026-11-25 18:28:09,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-transactions,TX-SYN-20261129-029,created_at,29-11-2026 18:40:23,2026-11-29 18:40:23,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
-orders,Q-SYN-20260601-004,completed_at,2026/06/01 12:27:03,2026-06-01 12:27:03,format baku
-orders,Q-SYN-20260606-043,completed_at,06-06-2026 20:05:37,2026-06-06 20:05:37,format baku
-orders,Q-SYN-20260610-011,completed_at,10-06-2026 13:28:33,2026-06-10 13:28:33,format baku
-orders,Q-SYN-20260611-010,completed_at,2026/06/11 12:55:09,2026-06-11 12:55:09,format baku
-orders,Q-SYN-20260612-036,completed_at,12-06-2026 19:56:14,2026-06-12 19:56:14,format baku
-orders,Q-SYN-20260613-033,completed_at,13-06-2026 18:45:42,2026-06-13 18:45:42,format baku
-orders,Q-SYN-20260614-007,completed_at,14-06-2026 12:59:21,2026-06-14 12:59:21,format baku
-orders,Q-SYN-20260614-022,completed_at,14/06/2026 18:28:27,2026-06-14 18:28:27,format baku
-orders,Q-SYN-20260615-014,completed_at,15/06/2026 12:46:32,2026-06-15 12:46:32,format baku
-orders,Q-SYN-20260617-002,completed_at,2026/06/17 10:38:16,2026-06-17 10:38:16,format baku
-orders,Q-SYN-20260619-030,completed_at,19/06/2026 18:35:48,2026-06-19 18:35:48,format baku
-orders,Q-SYN-20260620-026,completed_at,2026/06/20 19:25:37,2026-06-20 19:25:37,format baku
-orders,Q-SYN-20260623-022,completed_at,2026/06/23 18:20:49,2026-06-23 18:20:49,format baku
-orders,Q-SYN-20260627-002,completed_at,27/06/2026 10:28:04,2026-06-27 10:28:04,format baku
-orders,Q-SYN-20260629-012,completed_at,29/06/2026 13:04:17,2026-06-29 13:04:17,format baku
-orders,Q-SYN-20260629-026,completed_at,29/06/2026 18:48:08,2026-06-29 18:48:08,format baku
-orders,Q-SYN-20260704-033,completed_at,04/07/2026 19:22:22,2026-07-04 19:22:22,format baku
-orders,Q-SYN-20260705-010,completed_at,05-07-2026 12:49:55,2026-07-05 12:49:55,format baku
-orders,Q-SYN-20260711-003,completed_at,2026/07/11 12:02:04,2026-07-11 12:02:04,format baku
-orders,Q-SYN-20260720-033,completed_at,20/07/2026 19:08:53,2026-07-20 19:08:53,format baku
-orders,Q-SYN-20260721-019,completed_at,21/07/2026 16:48:31,2026-07-21 16:48:31,format baku
-orders,Q-SYN-20260722-002,completed_at,2026/07/22 11:41:22,2026-07-22 11:41:22,format baku
-orders,Q-SYN-20260723-017,completed_at,2026/07/23 15:20:02,2026-07-23 15:20:02,format baku
-orders,Q-SYN-20260727-010,completed_at,2026/07/27 14:06:21,2026-07-27 14:06:21,format baku
-orders,Q-SYN-20260730-002,completed_at,30/07/2026 12:19:07,2026-07-30 12:19:07,format baku
-orders,Q-SYN-20260731-044,completed_at,31-07-2026 19:03:57,2026-07-31 19:03:57,format baku
-orders,Q-SYN-20260804-019,completed_at,2026/08/04 14:06:12,2026-08-04 14:06:12,format baku
-orders,Q-SYN-20260806-005,completed_at,06/08/2026 12:49:04,2026-08-06 12:49:04,format baku
-orders,Q-SYN-20260806-013,completed_at,06/08/2026 14:40:25,2026-08-06 14:40:25,format baku
-orders,Q-SYN-20260806-031,completed_at,2026/08/06 19:58:49,2026-08-06 19:58:49,format baku
-orders,Q-SYN-20260806-032,completed_at,06-08-2026 20:31:46,2026-08-06 20:31:46,format baku
-orders,Q-SYN-20260811-001,completed_at,11/08/2026 10:57:39,2026-08-11 10:57:39,format baku
-orders,Q-SYN-20260812-020,completed_at,12/08/2026 14:19:06,2026-08-12 14:19:06,format baku
-orders,Q-SYN-20260814-013,completed_at,14/08/2026 15:26:53,2026-08-14 15:26:53,format baku
-orders,Q-SYN-20260815-008,completed_at,15-08-2026 12:21:31,2026-08-15 12:21:31,format baku
-orders,Q-SYN-20260815-011,completed_at,2026/08/15 12:26:36,2026-08-15 12:26:36,format baku
-orders,Q-SYN-20260815-040,completed_at,15/08/2026 19:45:35,2026-08-15 19:45:35,format baku
-orders,Q-SYN-20260819-029,completed_at,19-08-2026 20:36:42,2026-08-19 20:36:42,format baku
-orders,Q-SYN-20260824-022,completed_at,24-08-2026 20:11:30,2026-08-24 20:11:30,format baku
-orders,Q-SYN-20260827-027,completed_at,27-08-2026 20:14:54,2026-08-27 20:14:54,format baku
-orders,Q-SYN-20260828-005,completed_at,28-08-2026 11:48:45,2026-08-28 11:48:45,format baku
-orders,Q-SYN-20260830-006,completed_at,30-08-2026 12:21:59,2026-08-30 12:21:59,format baku
-orders,Q-SYN-20260830-037,completed_at,30/08/2026 18:29:55,2026-08-30 18:29:55,format baku
-orders,Q-SYN-20260904-013,completed_at,2026/09/04 13:55:02,2026-09-04 13:55:02,format baku
-orders,Q-SYN-20260908-009,completed_at,08/09/2026 12:51:41,2026-09-08 12:51:41,format baku
-orders,Q-SYN-20260909-019,completed_at,09-09-2026 14:26:14,2026-09-09 14:26:14,format baku
-orders,Q-SYN-20260910-001,completed_at,10-09-2026 10:11:15,2026-09-10 10:11:15,format baku
-orders,Q-SYN-20260910-021,completed_at,2026/09/10 18:22:33,2026-09-10 18:22:33,format baku
-orders,Q-SYN-20260913-034,completed_at,13-09-2026 19:10:16,2026-09-13 19:10:16,format baku
-orders,Q-SYN-20260918-030,completed_at,2026/09/18 19:02:19,2026-09-18 19:02:19,format baku
-orders,Q-SYN-20260921-010,completed_at,21/09/2026 13:28:41,2026-09-21 13:28:41,format baku
-orders,Q-SYN-20260930-018,completed_at,2026/09/30 13:16:04,2026-09-30 13:16:04,format baku
-orders,Q-SYN-20260930-032,completed_at,2026/09/30 19:17:14,2026-09-30 19:17:14,format baku
-orders,Q-SYN-20261003-030,completed_at,2026/10/03 16:14:06,2026-10-03 16:14:06,format baku
-orders,Q-SYN-20261005-011,completed_at,2026/10/05 14:26:10,2026-10-05 14:26:10,format baku
-orders,Q-SYN-20261009-002,completed_at,2026/10/09 11:43:11,2026-10-09 11:43:11,format baku
-orders,Q-SYN-20261010-010,completed_at,2026/10/10 12:57:31,2026-10-10 12:57:31,format baku
-orders,Q-SYN-20261011-030,completed_at,11-10-2026 18:13:53,2026-10-11 18:13:53,format baku
-orders,Q-SYN-20261011-037,completed_at,11-10-2026 19:58:36,2026-10-11 19:58:36,format baku
-orders,Q-SYN-20261016-010,completed_at,16/10/2026 12:42:13,2026-10-16 12:42:13,format baku
-orders,Q-SYN-20261017-019,completed_at,2026/10/17 15:07:30,2026-10-17 15:07:30,format baku
-orders,Q-SYN-20261021-009,completed_at,21/10/2026 13:27:35,2026-10-21 13:27:35,format baku
-orders,Q-SYN-20261027-001,completed_at,2026/10/27 11:18:30,2026-10-27 11:18:30,format baku
-orders,Q-SYN-20261030-002,completed_at,30-10-2026 11:18:58,2026-10-30 11:18:58,format baku
-orders,Q-SYN-20261031-011,completed_at,31/10/2026 13:04:37,2026-10-31 13:04:37,format baku
-orders,Q-SYN-20261103-024,completed_at,03-11-2026 17:01:00,2026-11-03 17:01:00,format baku
-orders,Q-SYN-20261110-017,completed_at,10/11/2026 18:23:39,2026-11-10 18:23:39,format baku
-orders,Q-SYN-20261112-016,completed_at,2026/11/12 13:53:29,2026-11-12 13:53:29,format baku
-orders,Q-SYN-20261116-024,completed_at,2026/11/16 19:43:29,2026-11-16 19:43:29,format baku
-orders,Q-SYN-20261122-025,completed_at,22/11/2026 18:57:39,2026-11-22 18:57:39,format baku
+orders,Q-SYN-20260601-005,created_at,2026/06/01 12:31:50,2026-06-01 12:31:50,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+orders,Q-SYN-20260601-015,created_at,-,2026-06-01 17:06:47,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+orders,Q-SYN-20260603-004,created_at,03-06-2026 12:02:59,2026-06-03 12:02:59,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+orders,Q-SYN-20260603-007,created_at,03/06/2026 13:58:07,2026-06-03 13:58:07,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+orders,Q-SYN-20260603-022,created_at,2026/06/03 19:05:33,2026-06-03 19:05:33,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+orders,Q-SYN-20260605-001,created_at,2026/06/05 10:21:11,2026-06-05 10:21:11,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+orders,Q-SYN-20260605-015,created_at,2026/06/05 17:07:56,2026-06-05 17:07:56,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+orders,Q-SYN-20260606-012,created_at,06/06/2026 13:00:41,2026-06-06 13:00:41,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+orders,Q-SYN-20260606-021,created_at,2026/06/06 15:21:55,2026-06-06 15:21:55,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+orders,Q-SYN-20260609-004,created_at,-,2026-06-09 12:56:02,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+orders,Q-SYN-20260612-024,created_at,12-06-2026 17:46:51,2026-06-12 17:46:51,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+orders,Q-SYN-20260612-037,created_at,-,2026-06-12 20:36:37,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+orders,Q-SYN-20260613-009,created_at,13-06-2026 13:38:28,2026-06-13 13:38:28,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+orders,Q-SYN-20260613-028,created_at,13-06-2026 18:27:13,2026-06-13 18:27:13,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+orders,Q-SYN-20260614-002,created_at,14-06-2026 11:54:29,2026-06-14 11:54:29,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+orders,Q-SYN-20260615-005,created_at,15/06/2026 13:59:17,2026-06-15 13:59:17,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+orders,Q-SYN-20260615-008,created_at,15-06-2026 16:08:11,2026-06-15 16:08:11,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+orders,Q-SYN-20260618-021,created_at,18/06/2026 18:04:42,2026-06-18 18:04:42,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+orders,Q-SYN-20260619-014,created_at,2026/06/19 17:11:06,2026-06-19 17:11:06,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+orders,Q-SYN-20260620-015,created_at,-,2026-06-20 17:35:07,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+orders,Q-SYN-20260620-024,created_at,20/06/2026 18:40:28,2026-06-20 18:40:28,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+orders,Q-SYN-20260622-001,created_at,22-06-2026 10:21:12,2026-06-22 10:21:12,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+orders,Q-SYN-20260623-019,created_at,23/06/2026 18:02:17,2026-06-23 18:02:17,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+orders,Q-SYN-20260624-024,created_at,2026/06/24 19:44:03,2026-06-24 19:44:03,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+orders,Q-SYN-20260626-001,created_at,26/06/2026 10:26:45,2026-06-26 10:26:45,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+orders,Q-SYN-20260627-025,created_at,,2026-06-27 19:10:02,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+orders,Q-SYN-20260628-028,created_at,2026/06/28 18:42:58,2026-06-28 18:42:58,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+orders,Q-SYN-20260630-019,created_at,30/06/2026 18:39:18,2026-06-30 18:39:18,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+orders,Q-SYN-20260630-022,created_at,-,2026-06-30 18:49:55,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+orders,Q-SYN-20260701-020,created_at,N/A,2026-07-01 17:41:26,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+orders,Q-SYN-20260701-027,created_at,-,2026-07-01 18:31:54,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+orders,Q-SYN-20260702-015,created_at,N/A,2026-07-02 17:56:52,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+orders,Q-SYN-20260703-019,created_at,03-07-2026 17:48:57,2026-07-03 17:48:57,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+orders,Q-SYN-20260704-007,created_at,2026/07/04 12:32:34,2026-07-04 12:32:34,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+orders,Q-SYN-20260704-017,created_at,04-07-2026 14:59:58,2026-07-04 14:59:58,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+orders,Q-SYN-20260706-009,created_at,2026/07/06 15:01:34,2026-07-06 15:01:34,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+orders,Q-SYN-20260709-007,created_at,2026/07/09 13:13:49,2026-07-09 13:13:49,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+orders,Q-SYN-20260709-023,created_at,09/07/2026 18:05:03,2026-07-09 18:05:03,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+orders,Q-SYN-20260710-023,created_at,10-07-2026 19:37:14,2026-07-10 19:37:14,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+orders,Q-SYN-20260711-030,created_at,2026/07/11 18:54:06,2026-07-11 18:54:06,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+orders,Q-SYN-20260712-021,created_at,12/07/2026 18:21:51,2026-07-12 18:21:51,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+orders,Q-SYN-20260716-021,created_at,16/07/2026 17:44:08,2026-07-16 17:44:08,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+orders,Q-SYN-20260719-007,created_at,19/07/2026 13:27:56,2026-07-19 13:27:56,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+orders,Q-SYN-20260719-025,created_at,NULL,2026-07-19 20:12:22,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+orders,Q-SYN-20260720-008,created_at,20/07/2026 13:39:47,2026-07-20 13:39:47,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+orders,Q-SYN-20260720-019,created_at,20-07-2026 17:32:25,2026-07-20 17:32:25,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+orders,Q-SYN-20260720-028,created_at,2026/07/20 18:42:12,2026-07-20 18:42:12,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+orders,Q-SYN-20260722-011,created_at,22/07/2026 14:47:59,2026-07-22 14:47:59,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+orders,Q-SYN-20260725-012,created_at,25/07/2026 14:46:07,2026-07-25 14:46:07,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+orders,Q-SYN-20260725-028,created_at,-,2026-07-25 18:49:59,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+orders,Q-SYN-20260726-008,created_at,26/07/2026 13:28:10,2026-07-26 13:28:10,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+orders,Q-SYN-20260727-012,created_at,27/07/2026 17:23:18,2026-07-27 17:23:18,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+orders,Q-SYN-20260728-002,created_at,28/07/2026 11:01:31,2026-07-28 11:01:31,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+orders,Q-SYN-20260730-001,created_at,30/07/2026 10:14:22,2026-07-30 10:14:22,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+orders,Q-SYN-20260801-004,created_at,N/A,2026-08-01 12:54:55,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+orders,Q-SYN-20260802-032,created_at,02-08-2026 20:23:44,2026-08-02 20:23:44,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+orders,Q-SYN-20260803-009,created_at,2026/08/03 13:38:37,2026-08-03 13:38:37,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+orders,Q-SYN-20260803-019,created_at,03/08/2026 17:14:22,2026-08-03 17:14:22,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+orders,Q-SYN-20260803-029,created_at,03-08-2026 18:52:43,2026-08-03 18:52:43,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+orders,Q-SYN-20260810-014,created_at,10/08/2026 16:56:32,2026-08-10 16:56:32,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+orders,Q-SYN-20260811-031,created_at,,2026-08-11 19:57:06,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+orders,Q-SYN-20260812-028,created_at,12-08-2026 18:35:05,2026-08-12 18:35:05,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+orders,Q-SYN-20260813-025,created_at,2026/08/13 17:14:10,2026-08-13 17:14:10,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+orders,Q-SYN-20260813-030,created_at,13-08-2026 18:14:07,2026-08-13 18:14:07,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+orders,Q-SYN-20260815-021,created_at,15-08-2026 16:46:46,2026-08-15 16:46:46,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+orders,Q-SYN-20260815-033,created_at,15-08-2026 18:11:47,2026-08-15 18:11:47,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+orders,Q-SYN-20260815-035,created_at,15-08-2026 18:27:41,2026-08-15 18:27:41,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+orders,Q-SYN-20260816-016,created_at,16/08/2026 18:29:03,2026-08-16 18:29:03,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+orders,Q-SYN-20260819-010,created_at,N/A,2026-08-19 14:21:21,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+orders,Q-SYN-20260819-019,created_at,19/08/2026 17:05:56,2026-08-19 17:05:56,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+orders,Q-SYN-20260820-036,created_at,20/08/2026 20:11:36,2026-08-20 20:11:36,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+orders,Q-SYN-20260821-023,created_at,21/08/2026 17:08:58,2026-08-21 17:08:58,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+orders,Q-SYN-20260822-022,created_at,22/08/2026 17:34:56,2026-08-22 17:34:56,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+orders,Q-SYN-20260823-014,created_at,,2026-08-23 14:45:01,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+orders,Q-SYN-20260824-009,created_at,2026/08/24 16:33:10,2026-08-24 16:33:10,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+orders,Q-SYN-20260825-010,created_at,25-08-2026 15:10:15,2026-08-25 15:10:15,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+orders,Q-SYN-20260826-004,created_at,NULL,2026-08-26 11:34:21,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+orders,Q-SYN-20260828-023,created_at,N/A,2026-08-28 17:24:34,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+orders,Q-SYN-20260831-016,created_at,,2026-08-31 17:21:28,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+orders,Q-SYN-20260902-014,created_at,2026/09/02 17:05:41,2026-09-02 17:05:41,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+orders,Q-SYN-20260907-002,created_at,07-09-2026 10:21:49,2026-09-07 10:21:49,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+orders,Q-SYN-20260907-013,created_at,,2026-09-07 17:20:40,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+orders,Q-SYN-20260909-027,created_at,-,2026-09-09 19:12:15,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+orders,Q-SYN-20260911-037,created_at,2026/09/11 19:06:37,2026-09-11 19:06:37,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+orders,Q-SYN-20260915-019,created_at,,2026-09-15 19:32:33,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+orders,Q-SYN-20260917-004,created_at,,2026-09-17 14:12:23,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+orders,Q-SYN-20260918-018,created_at,18/09/2026 17:22:42,2026-09-18 17:22:42,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+orders,Q-SYN-20260918-033,created_at,18-09-2026 19:43:09,2026-09-18 19:43:09,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+orders,Q-SYN-20260919-014,created_at,,2026-09-19 17:09:04,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+orders,Q-SYN-20260921-016,created_at,2026/09/21 17:33:11,2026-09-21 17:33:11,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+orders,Q-SYN-20260924-014,created_at,,2026-09-24 18:24:15,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+orders,Q-SYN-20260926-001,created_at,26-09-2026 10:08:51,2026-09-26 10:08:51,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+orders,Q-SYN-20260927-013,created_at,-,2026-09-27 16:43:48,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+orders,Q-SYN-20260928-005,created_at,28/09/2026 11:53:54,2026-09-28 11:53:54,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+orders,Q-SYN-20261006-021,created_at,06-10-2026 20:29:24,2026-10-06 20:29:24,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+orders,Q-SYN-20261009-014,created_at,09/10/2026 17:25:44,2026-10-09 17:25:44,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+orders,Q-SYN-20261010-004,created_at,-,2026-10-10 13:10:49,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+orders,Q-SYN-20261011-013,created_at,NULL,2026-10-11 14:22:21,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+orders,Q-SYN-20261012-028,created_at,-,2026-10-12 20:59:49,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+orders,Q-SYN-20261017-020,created_at,17-10-2026 18:24:12,2026-10-17 18:24:12,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+orders,Q-SYN-20261019-005,created_at,NULL,2026-10-19 12:50:24,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+orders,Q-SYN-20261021-007,created_at,2026/10/21 14:41:17,2026-10-21 14:41:17,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+orders,Q-SYN-20261022-004,created_at,2026/10/22 11:54:09,2026-10-22 11:54:09,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+orders,Q-SYN-20261023-016,created_at,,2026-10-23 16:26:31,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+orders,Q-SYN-20261027-005,created_at,,2026-10-27 12:55:40,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+orders,Q-SYN-20261027-019,created_at,27/10/2026 20:45:56,2026-10-27 20:45:56,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+orders,Q-SYN-20261028-024,created_at,28/10/2026 17:33:53,2026-10-28 17:33:53,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+orders,Q-SYN-20261029-014,created_at,29/10/2026 17:58:43,2026-10-29 17:58:43,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+orders,Q-SYN-20261030-019,created_at,30-10-2026 17:08:32,2026-10-30 17:08:32,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+orders,Q-SYN-20261031-005,created_at,2026/10/31 11:46:35,2026-10-31 11:46:35,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+orders,Q-SYN-20261101-002,created_at,01-11-2026 10:22:48,2026-11-01 10:22:48,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+orders,Q-SYN-20261102-032,created_at,2026/11/02 19:46:10,2026-11-02 19:46:10,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+orders,Q-SYN-20261103-014,created_at,2026/11/03 17:36:04,2026-11-03 17:36:04,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+orders,Q-SYN-20261103-031,created_at,03/11/2026 19:55:32,2026-11-03 19:55:32,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+orders,Q-SYN-20261105-032,created_at,2026/11/05 18:35:51,2026-11-05 18:35:51,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+orders,Q-SYN-20261108-022,created_at,08/11/2026 19:20:48,2026-11-08 19:20:48,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+orders,Q-SYN-20261111-021,created_at,11-11-2026 17:39:32,2026-11-11 17:39:32,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+orders,Q-SYN-20261113-024,created_at,2026/11/13 18:07:17,2026-11-13 18:07:17,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+orders,Q-SYN-20261113-037,created_at,2026/11/13 20:28:42,2026-11-13 20:28:42,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+orders,Q-SYN-20261113-039,created_at,N/A,2026-11-13 20:52:20,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+orders,Q-SYN-20261114-025,created_at,2026/11/14 19:03:53,2026-11-14 19:03:53,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+orders,Q-SYN-20261115-001,created_at,2026/11/15 10:35:10,2026-11-15 10:35:10,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+orders,Q-SYN-20261115-008,created_at,,2026-11-15 14:41:11,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+orders,Q-SYN-20261118-023,created_at,18/11/2026 17:58:44,2026-11-18 17:58:44,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+orders,Q-SYN-20261119-016,created_at,NULL,2026-11-19 18:02:15,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+orders,Q-SYN-20261119-021,created_at,19/11/2026 18:43:09,2026-11-19 18:43:09,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+orders,Q-SYN-20261120-020,created_at,2026/11/20 17:09:25,2026-11-20 17:09:25,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+orders,Q-SYN-20261121-008,created_at,21-11-2026 12:21:58,2026-11-21 12:21:58,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+orders,Q-SYN-20261121-030,created_at,NULL,2026-11-21 20:03:07,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+orders,Q-SYN-20261122-013,created_at,2026/11/22 16:13:35,2026-11-22 16:13:35,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+orders,Q-SYN-20261122-023,created_at,2026/11/22 18:11:03,2026-11-22 18:11:03,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+orders,Q-SYN-20261125-020,created_at,25-11-2026 19:25:36,2026-11-25 19:25:36,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+orders,Q-SYN-20261128-002,created_at,28/11/2026 11:30:11,2026-11-28 11:30:11,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+orders,Q-SYN-20261128-020,created_at,2026/11/28 18:25:52,2026-11-28 18:25:52,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+orders,Q-SYN-20261129-033,created_at,2026/11/29 19:36:52,2026-11-29 19:36:52,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+orders,Q-SYN-20261130-002,created_at,2026/11/30 10:53:48,2026-11-30 10:53:48,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+orders,Q-SYN-20261130-024,created_at,30-11-2026 19:47:54,2026-11-30 19:47:54,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+transactions,TX-SYN-20260601-001,created_at,2026/06/01 10:51:42,2026-06-01 10:51:42,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+transactions,TX-SYN-20260601-018,created_at,01/06/2026 17:49:21,2026-06-01 17:49:21,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+transactions,TX-SYN-20260605-002,created_at,05/06/2026 11:28:57,2026-06-05 11:28:57,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+transactions,TX-SYN-20260605-020,created_at,05/06/2026 18:33:30,2026-06-05 18:33:30,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+transactions,TX-SYN-20260606-036,created_at,2026/06/06 18:27:32,2026-06-06 18:27:32,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+transactions,TX-SYN-20260606-039,created_at,06/06/2026 18:42:45,2026-06-06 18:42:45,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+transactions,TX-SYN-20260609-013,created_at,2026/06/09 18:16:44,2026-06-09 18:16:44,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+transactions,TX-SYN-20260610-023,created_at,2026/06/10 18:02:01,2026-06-10 18:02:01,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+transactions,TX-SYN-20260612-001,created_at,12-06-2026 10:07:03,2026-06-12 10:07:03,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+transactions,TX-SYN-20260612-005,created_at,12/06/2026 12:15:01,2026-06-12 12:15:01,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+transactions,TX-SYN-20260621-018,created_at,2026/06/21 18:01:17,2026-06-21 18:01:17,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+transactions,TX-SYN-20260622-008,created_at,22/06/2026 13:28:05,2026-06-22 13:28:05,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+transactions,TX-SYN-20260622-035,created_at,22-06-2026 19:26:30,2026-06-22 19:26:30,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+transactions,TX-SYN-20260626-013,created_at,2026/06/26 14:55:12,2026-06-26 14:55:12,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+transactions,TX-SYN-20260630-005,created_at,2026/06/30 13:10:44,2026-06-30 13:10:44,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+transactions,TX-SYN-20260703-018,created_at,-,2026-07-03 17:28:12,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+transactions,TX-SYN-20260703-022,created_at,03-07-2026 18:21:54,2026-07-03 18:21:54,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+transactions,TX-SYN-20260707-029,created_at,,2026-07-07 19:16:19,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+transactions,TX-SYN-20260710-016,created_at,2026/07/10 18:38:49,2026-07-10 18:38:49,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+transactions,TX-SYN-20260711-001,created_at,2026/07/11 10:43:13,2026-07-11 10:43:13,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+transactions,TX-SYN-20260714-007,created_at,14-07-2026 14:47:30,2026-07-14 14:47:30,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+transactions,TX-SYN-20260714-017,created_at,14-07-2026 17:14:56,2026-07-14 17:14:56,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+transactions,TX-SYN-20260714-026,created_at,14/07/2026 18:35:59,2026-07-14 18:35:59,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+transactions,TX-SYN-20260715-008,created_at,15/07/2026 16:11:39,2026-07-15 16:11:39,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+transactions,TX-SYN-20260720-014,created_at,N/A,2026-07-20 16:45:05,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+transactions,TX-SYN-20260720-018,created_at,20-07-2026 17:15:38,2026-07-20 17:15:38,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+transactions,TX-SYN-20260722-013,created_at,N/A,2026-07-22 17:04:26,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+transactions,TX-SYN-20260722-031,created_at,2026/07/22 20:18:31,2026-07-22 20:18:31,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+transactions,TX-SYN-20260723-007,created_at,23-07-2026 13:26:24,2026-07-23 13:26:24,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+transactions,TX-SYN-20260723-008,created_at,23-07-2026 13:33:51,2026-07-23 13:33:51,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+transactions,TX-SYN-20260726-013,created_at,26-07-2026 17:43:21,2026-07-26 17:43:21,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+transactions,TX-SYN-20260731-022,created_at,31-07-2026 17:28:40,2026-07-31 17:28:40,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+transactions,TX-SYN-20260731-041,created_at,N/A,2026-07-31 19:24:48,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+transactions,TX-SYN-20260802-031,created_at,,2026-08-02 19:54:01,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+transactions,TX-SYN-20260803-015,created_at,03/08/2026 16:42:30,2026-08-03 16:42:30,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+transactions,TX-SYN-20260805-018,created_at,-,2026-08-05 17:36:17,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+transactions,TX-SYN-20260807-027,created_at,07-08-2026 18:58:29,2026-08-07 18:58:29,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+transactions,TX-SYN-20260808-015,created_at,NULL,2026-08-08 15:43:20,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+transactions,TX-SYN-20260808-027,created_at,08/08/2026 18:22:46,2026-08-08 18:22:46,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+transactions,TX-SYN-20260811-007,created_at,11/08/2026 12:01:54,2026-08-11 12:01:54,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+transactions,TX-SYN-20260812-010,created_at,12-08-2026 15:04:03,2026-08-12 15:04:03,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+transactions,TX-SYN-20260815-023,created_at,2026/08/15 17:15:16,2026-08-15 17:15:16,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+transactions,TX-SYN-20260818-012,created_at,,2026-08-18 16:49:44,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+transactions,TX-SYN-20260819-011,created_at,-,2026-08-19 15:48:28,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+transactions,TX-SYN-20260821-003,created_at,21/08/2026 12:04:16,2026-08-21 12:04:16,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+transactions,TX-SYN-20260821-012,created_at,,2026-08-21 14:39:39,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+transactions,TX-SYN-20260822-032,created_at,2026/08/22 19:01:01,2026-08-22 19:01:01,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+transactions,TX-SYN-20260822-034,created_at,22-08-2026 19:03:22,2026-08-22 19:03:22,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+transactions,TX-SYN-20260825-027,created_at,NULL,2026-08-25 18:20:16,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+transactions,TX-SYN-20260826-018,created_at,26/08/2026 15:43:09,2026-08-26 15:43:09,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+transactions,TX-SYN-20260827-002,created_at,27/08/2026 12:20:20,2026-08-27 12:20:20,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+transactions,TX-SYN-20260827-008,created_at,27-08-2026 14:54:08,2026-08-27 14:54:08,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+transactions,TX-SYN-20260827-021,created_at,2026/08/27 18:32:26,2026-08-27 18:32:26,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+transactions,TX-SYN-20260828-032,created_at,28/08/2026 18:31:32,2026-08-28 18:31:32,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+transactions,TX-SYN-20260830-026,created_at,30-08-2026 16:35:20,2026-08-30 16:35:20,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+transactions,TX-SYN-20260830-035,created_at,30/08/2026 19:04:07,2026-08-30 19:04:07,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+transactions,TX-SYN-20260901-009,created_at,01/09/2026 14:01:52,2026-09-01 14:01:52,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+transactions,TX-SYN-20260901-023,created_at,01-09-2026 18:08:12,2026-09-01 18:08:12,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+transactions,TX-SYN-20260903-008,created_at,,2026-09-03 15:01:06,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+transactions,TX-SYN-20260905-005,created_at,,2026-09-05 12:31:33,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+transactions,TX-SYN-20260905-021,created_at,2026/09/05 18:42:09,2026-09-05 18:42:09,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+transactions,TX-SYN-20260907-009,created_at,07-09-2026 14:39:33,2026-09-07 14:39:33,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+transactions,TX-SYN-20260908-011,created_at,08-09-2026 15:39:37,2026-09-08 15:39:37,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+transactions,TX-SYN-20260909-003,created_at,09/09/2026 10:42:40,2026-09-09 10:42:40,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+transactions,TX-SYN-20260916-005,created_at,16/09/2026 12:56:48,2026-09-16 12:56:48,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+transactions,TX-SYN-20260917-008,created_at,17/09/2026 15:45:00,2026-09-17 15:45:00,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+transactions,TX-SYN-20260918-014,created_at,18/09/2026 16:44:11,2026-09-18 16:44:11,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+transactions,TX-SYN-20260919-020,created_at,19/09/2026 18:01:00,2026-09-19 18:01:00,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+transactions,TX-SYN-20260922-008,created_at,22/09/2026 14:58:18,2026-09-22 14:58:18,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+transactions,TX-SYN-20260922-009,created_at,-,2026-09-22 15:09:21,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+transactions,TX-SYN-20260925-022,created_at,25/09/2026 18:14:48,2026-09-25 18:14:48,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+transactions,TX-SYN-20260927-029,created_at,-,2026-09-27 20:59:45,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+transactions,TX-SYN-20260929-003,created_at,N/A,2026-09-29 11:35:53,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+transactions,TX-SYN-20260929-019,created_at,,2026-09-29 17:26:39,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+transactions,TX-SYN-20260930-015,created_at,30/09/2026 15:41:16,2026-09-30 15:41:16,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+transactions,TX-SYN-20261001-011,created_at,-,2026-10-01 17:01:29,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+transactions,TX-SYN-20261001-020,created_at,01/10/2026 20:16:04,2026-10-01 20:16:04,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+transactions,TX-SYN-20261002-021,created_at,N/A,2026-10-02 18:24:59,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+transactions,TX-SYN-20261003-045,created_at,2026/10/03 18:57:30,2026-10-03 18:57:30,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+transactions,TX-SYN-20261004-006,created_at,04-10-2026 14:23:36,2026-10-04 14:23:36,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+transactions,TX-SYN-20261005-005,created_at,05/10/2026 12:27:05,2026-10-05 12:27:05,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+transactions,TX-SYN-20261006-020,created_at,N/A,2026-10-06 20:00:56,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+transactions,TX-SYN-20261008-029,created_at,08/10/2026 19:54:42,2026-10-08 19:54:42,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+transactions,TX-SYN-20261010-018,created_at,10/10/2026 16:19:39,2026-10-10 16:19:39,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+transactions,TX-SYN-20261012-005,created_at,12/10/2026 12:05:48,2026-10-12 12:05:48,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+transactions,TX-SYN-20261012-012,created_at,2026/10/12 15:12:44,2026-10-12 15:12:44,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+transactions,TX-SYN-20261013-005,created_at,-,2026-10-13 11:49:07,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+transactions,TX-SYN-20261013-012,created_at,2026/10/13 14:51:12,2026-10-13 14:51:12,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+transactions,TX-SYN-20261013-021,created_at,2026/10/13 18:15:06,2026-10-13 18:15:06,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+transactions,TX-SYN-20261015-024,created_at,2026/10/15 18:33:11,2026-10-15 18:33:11,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+transactions,TX-SYN-20261016-005,created_at,2026/10/16 12:45:48,2026-10-16 12:45:48,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+transactions,TX-SYN-20261019-009,created_at,19/10/2026 15:21:37,2026-10-19 15:21:37,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+transactions,TX-SYN-20261020-002,created_at,2026/10/20 10:31:20,2026-10-20 10:31:20,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+transactions,TX-SYN-20261020-017,created_at,-,2026-10-20 16:45:34,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+transactions,TX-SYN-20261021-028,created_at,2026/10/21 19:44:22,2026-10-21 19:44:22,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+transactions,TX-SYN-20261023-031,created_at,23/10/2026 18:42:09,2026-10-23 18:42:09,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+transactions,TX-SYN-20261101-026,created_at,2026/11/01 19:02:44,2026-11-01 19:02:44,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+transactions,TX-SYN-20261104-020,created_at,NULL,2026-11-04 16:35:44,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+transactions,TX-SYN-20261104-024,created_at,NULL,2026-11-04 17:29:25,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+transactions,TX-SYN-20261105-015,created_at,2026/11/05 15:56:48,2026-11-05 15:56:48,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+transactions,TX-SYN-20261105-035,created_at,-,2026-11-05 19:13:29,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+transactions,TX-SYN-20261105-036,created_at,05-11-2026 19:58:55,2026-11-05 19:58:55,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+transactions,TX-SYN-20261107-028,created_at,NULL,2026-11-07 19:21:05,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+transactions,TX-SYN-20261111-026,created_at,11/11/2026 18:12:20,2026-11-11 18:12:20,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+transactions,TX-SYN-20261114-009,created_at,14-11-2026 14:10:49,2026-11-14 14:10:49,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+transactions,TX-SYN-20261115-027,created_at,2026/11/15 20:58:02,2026-11-15 20:58:02,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+transactions,TX-SYN-20261117-027,created_at,17-11-2026 19:41:29,2026-11-17 19:41:29,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+transactions,TX-SYN-20261118-026,created_at,18-11-2026 18:47:33,2026-11-18 18:47:33,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+transactions,TX-SYN-20261118-028,created_at,18-11-2026 19:02:28,2026-11-18 19:02:28,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+transactions,TX-SYN-20261120-027,created_at,20-11-2026 18:25:36,2026-11-20 18:25:36,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+transactions,TX-SYN-20261120-033,created_at,2026/11/20 19:00:19,2026-11-20 19:00:19,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+transactions,TX-SYN-20261121-013,created_at,21/11/2026 15:09:38,2026-11-21 15:09:38,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+transactions,TX-SYN-20261123-005,created_at,2026/11/23 12:37:13,2026-11-23 12:37:13,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+transactions,TX-SYN-20261124-002,created_at,24/11/2026 10:12:34,2026-11-24 10:12:34,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+transactions,TX-SYN-20261124-026,created_at,-,2026-11-24 18:18:39,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+transactions,TX-SYN-20261125-016,created_at,2026/11/25 18:28:56,2026-11-25 18:28:56,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+transactions,TX-SYN-20261129-029,created_at,29-11-2026 18:53:31,2026-11-29 18:53:31,"format baku YYYY-MM-DD HH:MM:SS, kosong diisi dari pasangan"
+orders,Q-SYN-20260601-004,completed_at,2026/06/01 12:45:30,2026-06-01 12:45:30,format baku
+orders,Q-SYN-20260606-043,completed_at,06-06-2026 19:54:13,2026-06-06 19:54:13,format baku
+orders,Q-SYN-20260610-011,completed_at,10-06-2026 14:47:03,2026-06-10 14:47:03,format baku
+orders,Q-SYN-20260611-010,completed_at,2026/06/11 17:33:41,2026-06-11 17:33:41,format baku
+orders,Q-SYN-20260612-036,completed_at,12-06-2026 20:41:24,2026-06-12 20:41:24,format baku
+orders,Q-SYN-20260613-033,completed_at,13-06-2026 19:24:02,2026-06-13 19:24:02,format baku
+orders,Q-SYN-20260614-007,completed_at,14-06-2026 14:13:53,2026-06-14 14:13:53,format baku
+orders,Q-SYN-20260614-022,completed_at,14/06/2026 18:27:16,2026-06-14 18:27:16,format baku
+orders,Q-SYN-20260615-014,completed_at,15/06/2026 17:47:19,2026-06-15 17:47:19,format baku
+orders,Q-SYN-20260617-002,completed_at,2026/06/17 11:34:01,2026-06-17 11:34:01,format baku
+orders,Q-SYN-20260619-030,completed_at,19/06/2026 19:10:33,2026-06-19 19:10:33,format baku
+orders,Q-SYN-20260620-026,completed_at,2026/06/20 19:10:07,2026-06-20 19:10:07,format baku
+orders,Q-SYN-20260623-022,completed_at,2026/06/23 18:27:32,2026-06-23 18:27:32,format baku
+orders,Q-SYN-20260627-002,completed_at,27/06/2026 11:25:41,2026-06-27 11:25:41,format baku
+orders,Q-SYN-20260629-012,completed_at,29/06/2026 14:34:20,2026-06-29 14:34:20,format baku
+orders,Q-SYN-20260629-026,completed_at,29/06/2026 19:59:13,2026-06-29 19:59:13,format baku
+orders,Q-SYN-20260704-033,completed_at,04/07/2026 18:53:55,2026-07-04 18:53:55,format baku
+orders,Q-SYN-20260705-010,completed_at,05-07-2026 16:00:48,2026-07-05 16:00:48,format baku
+orders,Q-SYN-20260711-003,completed_at,2026/07/11 11:47:47,2026-07-11 11:47:47,format baku
+orders,Q-SYN-20260720-033,completed_at,20/07/2026 19:14:47,2026-07-20 19:14:47,format baku
+orders,Q-SYN-20260721-019,completed_at,21/07/2026 17:48:48,2026-07-21 17:48:48,format baku
+orders,Q-SYN-20260722-002,completed_at,2026/07/22 11:53:54,2026-07-22 11:53:54,format baku
+orders,Q-SYN-20260723-017,completed_at,2026/07/23 17:28:19,2026-07-23 17:28:19,format baku
+orders,Q-SYN-20260727-010,completed_at,2026/07/27 16:26:14,2026-07-27 16:26:14,format baku
+orders,Q-SYN-20260730-002,completed_at,30/07/2026 11:17:59,2026-07-30 11:17:59,format baku
+orders,Q-SYN-20260731-044,completed_at,31-07-2026 20:16:22,2026-07-31 20:16:22,format baku
+orders,Q-SYN-20260804-019,completed_at,2026/08/04 17:17:52,2026-08-04 17:17:52,format baku
+orders,Q-SYN-20260806-005,completed_at,06/08/2026 12:23:10,2026-08-06 12:23:10,format baku
+orders,Q-SYN-20260806-013,completed_at,06/08/2026 16:15:57,2026-08-06 16:15:57,format baku
+orders,Q-SYN-20260806-031,completed_at,2026/08/06 19:55:31,2026-08-06 19:55:31,format baku
+orders,Q-SYN-20260806-032,completed_at,06-08-2026 20:37:17,2026-08-06 20:37:17,format baku
+orders,Q-SYN-20260811-001,completed_at,11/08/2026 10:24:24,2026-08-11 10:24:24,format baku
+orders,Q-SYN-20260812-020,completed_at,12/08/2026 17:49:22,2026-08-12 17:49:22,format baku
+orders,Q-SYN-20260814-013,completed_at,14/08/2026 16:05:14,2026-08-14 16:05:14,format baku
+orders,Q-SYN-20260815-008,completed_at,15-08-2026 12:39:53,2026-08-15 12:39:53,format baku
+orders,Q-SYN-20260815-011,completed_at,2026/08/15 13:30:42,2026-08-15 13:30:42,format baku
+orders,Q-SYN-20260815-040,completed_at,15/08/2026 19:54:22,2026-08-15 19:54:22,format baku
+orders,Q-SYN-20260819-029,completed_at,19-08-2026 20:29:44,2026-08-19 20:29:44,format baku
+orders,Q-SYN-20260824-022,completed_at,24-08-2026 20:00:44,2026-08-24 20:00:44,format baku
+orders,Q-SYN-20260827-027,completed_at,27-08-2026 20:27:20,2026-08-27 20:27:20,format baku
+orders,Q-SYN-20260828-005,completed_at,28-08-2026 12:39:40,2026-08-28 12:39:40,format baku
+orders,Q-SYN-20260830-006,completed_at,30-08-2026 12:25:11,2026-08-30 12:25:11,format baku
+orders,Q-SYN-20260830-037,completed_at,30/08/2026 19:22:42,2026-08-30 19:22:42,format baku
+orders,Q-SYN-20260904-013,completed_at,2026/09/04 15:14:08,2026-09-04 15:14:08,format baku
+orders,Q-SYN-20260908-009,completed_at,08/09/2026 14:36:50,2026-09-08 14:36:50,format baku
+orders,Q-SYN-20260909-019,completed_at,09-09-2026 17:53:31,2026-09-09 17:53:31,format baku
+orders,Q-SYN-20260910-001,completed_at,10-09-2026 10:15:43,2026-09-10 10:15:43,format baku
+orders,Q-SYN-20260910-021,completed_at,2026/09/10 18:17:16,2026-09-10 18:17:16,format baku
+orders,Q-SYN-20260913-034,completed_at,13-09-2026 20:13:56,2026-09-13 20:13:56,format baku
+orders,Q-SYN-20260918-030,completed_at,2026/09/18 19:30:22,2026-09-18 19:30:22,format baku
+orders,Q-SYN-20260921-010,completed_at,21/09/2026 17:02:24,2026-09-21 17:02:24,format baku
+orders,Q-SYN-20260930-018,completed_at,2026/09/30 16:53:53,2026-09-30 16:53:53,format baku
+orders,Q-SYN-20260930-032,completed_at,2026/09/30 20:10:04,2026-09-30 20:10:04,format baku
+orders,Q-SYN-20261003-030,completed_at,2026/10/03 17:49:57,2026-10-03 17:49:57,format baku
+orders,Q-SYN-20261005-011,completed_at,2026/10/05 16:07:16,2026-10-05 16:07:16,format baku
+orders,Q-SYN-20261009-002,completed_at,2026/10/09 10:52:57,2026-10-09 10:52:57,format baku
+orders,Q-SYN-20261010-010,completed_at,2026/10/10 14:37:22,2026-10-10 14:37:22,format baku
+orders,Q-SYN-20261011-030,completed_at,11-10-2026 18:14:49,2026-10-11 18:14:49,format baku
+orders,Q-SYN-20261011-037,completed_at,11-10-2026 19:33:18,2026-10-11 19:33:18,format baku
+orders,Q-SYN-20261016-010,completed_at,16/10/2026 15:09:33,2026-10-16 15:09:33,format baku
+orders,Q-SYN-20261017-019,completed_at,2026/10/17 18:37:15,2026-10-17 18:37:15,format baku
+orders,Q-SYN-20261021-009,completed_at,21/10/2026 16:48:46,2026-10-21 16:48:46,format baku
+orders,Q-SYN-20261027-001,completed_at,2026/10/27 10:43:28,2026-10-27 10:43:28,format baku
+orders,Q-SYN-20261030-002,completed_at,30-10-2026 11:23:11,2026-10-30 11:23:11,format baku
+orders,Q-SYN-20261031-011,completed_at,31/10/2026 14:59:16,2026-10-31 14:59:16,format baku
+orders,Q-SYN-20261103-024,completed_at,03-11-2026 18:37:02,2026-11-03 18:37:02,format baku
+orders,Q-SYN-20261110-017,completed_at,10/11/2026 18:15:52,2026-11-10 18:15:52,format baku
+orders,Q-SYN-20261112-016,completed_at,2026/11/12 17:34:58,2026-11-12 17:34:58,format baku
+orders,Q-SYN-20261116-024,completed_at,2026/11/16 20:07:41,2026-11-16 20:07:41,format baku
+orders,Q-SYN-20261122-025,completed_at,22/11/2026 19:52:20,2026-11-22 19:52:20,format baku
 order_items,100081,product_id,-,17,voting id/nama/harga
 order_items,100091,product_id,8,17,voting id/nama/harga
 order_items,100094,product_id,N/A,2,voting id/nama/harga
