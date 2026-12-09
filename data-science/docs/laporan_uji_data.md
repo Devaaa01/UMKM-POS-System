@@ -1,8 +1,8 @@
 # Laporan uji fungsional — bagian data
 
-Tanggal: 6 Desember 2026. Disusun Theon (AE) sebagai backup; uji ekspor awal oleh Awalin (5 Desember, `uji_ekspor_csv.md` di branch `feat/ds-uji-ekspor`).
+Tanggal: 6 Desember 2026. Disusun Theon (AE) sebagai backup; uji ekspor awal oleh Awalin (5 Desember, `uji_ekspor_csv.md`).
 
-"Sandbox" = lingkungan uji Linux terpisah dengan data buatan, bukan laptop tim dan bukan server. "Laptop" = laptop Theon (Windows, Python 3.13).
+"Sandbox" = lingkungan uji Linux terpisah dengan data buatan, bukan laptop tim dan bukan server. "Laptop" = laptop Theon (Windows, Python 3.13). Hasil Sandbox dan Laptop di laporan ini belum diverifikasi reviewer.
 
 ## Data dan analisis
 
@@ -15,7 +15,7 @@ Tanggal: 6 Desember 2026. Disusun Theon (AE) sebagai backup; uji ekspor awal ole
 | DATA-05 | Total harian, bulanan, per jam, per menu = KPI | Sama | Rp215.892.000 | Lulus | Sandbox |
 | DATA-06 | Jam tersibuk sesuai use case (17.00–19.00); jam data sintetis memang digeser di backup fase 1 | 17–19 teratas | 18.00 (1.044), 17.00 (1.006), 19.00 (560), di atas 12.00 (520) | Lulus | Sandbox |
 | DATA-07 | Peringkat menu terlaris | 24 menu, unit total 18.822 | Sesuai | Lulus | Sandbox |
-| DATA-08 | Margin per kategori | Perhitungan benar, asumsi berlabel | Sesuai; nilai HPP adalah asumsi | Lulus (hitungan) | Sandbox |
+| DATA-08 | Margin per kategori | Perhitungan benar, asumsi berlabel | Sesuai; HPP asumsi, belum dikonfirmasi pemilik | Lulus (hitungan) | Sandbox |
 | DATA-09 | Unit test data | Semua lolos | 16/16 | Lulus | Sandbox |
 | DATA-10 | Unit test data di laptop | Semua lolos | 15 lolos, 1 dilewati (uji TypeScript butuh `tsc`) | Lulus | Laptop |
 
@@ -39,12 +39,12 @@ Urutan angka: omset, transaksi sah, unit, batal. Data uji sandbox hanya berisi t
 
 | No | Temuan | Keadaan sekarang | Bukti | Sisa severity |
 | --- | --- | --- | --- | --- |
-| 1 | Transaksi batal tidak ditandai | Diperbaiki (kolom `Status`, `Omset`) | `test-reports.ts`, uji laptop fase 5 | - |
-| 2 | Periode kosong mengekspor semua | Diperbaiki (pesan, tanpa file) | Uji browser sandbox fase 5 | - |
-| 3 | Waktu tertulis UTC | Diperbaiki (WIB) | `test-reports.ts` | - |
-| 4 | Nama file tidak memuat periode | Masih terbuka | Nama masih `rekap-penjualan-ayam-cabe-ijo.csv`; saat uji laptop 6 Des, ekspor lama sempat terpakai karena namanya sama | Minor |
-| 5 | "7 Hari" memuat 8 tanggal | Diperbaiki (hari kalender) | Kode `ReportsPage.tsx` | - |
-| 6 | SQLite baru gagal membaca `seed.sql` | Diperbaiki | Database SQLite baru berhasil dibuat di uji sandbox | - |
+| 1 | Transaksi batal tidak ditandai | Diperbaiki di PR #4 (kolom `Status`, `Omset`) | `test-reports.ts`, uji laptop fase 5 | - |
+| 2 | Periode kosong mengekspor semua | Diperbaiki di PR #4 (pesan, tanpa file) | Uji browser sandbox fase 5 | - |
+| 3 | Waktu tertulis UTC | Diperbaiki di PR #4 (WIB) | `test-reports.ts` | - |
+| 4 | Nama file tidak memuat periode | Diperbaiki di PR #4 (nama memuat periode dan tanggal) | Kode `csvExporter.ts` (`reportFileName`) | - |
+| 5 | "7 Hari" memuat 8 tanggal | Diperbaiki di PR #4 (hari kalender) | Kode `ReportsPage.tsx` | - |
+| 6 | SQLite baru gagal membaca `seed.sql` | Diperbaiki di PR #4 | Database SQLite baru berhasil dibuat di uji sandbox | - |
 | 7 | Klik dua kali di Excel tidak memisah kolom | Tergantung pengaturan Excel | Terpisah di laptop Theon; gagal di laptop Awalin (region Indonesia). Jalan lain: Data > From Text/CSV | Minor jika demo memakai impor |
 
 ## Belum diuji

@@ -1,6 +1,6 @@
 # Sales Analytics — A26-CS217
 
-Kontribusi Data Science: Arga Bona Simarmata. Dataset penjualan sintetis untuk Ayam Cabe Ijo Semesta. Menggunakan data bersih dari Awalin tanpa mengubah file mentah, referensi, hasil cleaning, notebook, atau catatan cleaning miliknya.
+Kontribusi Data Science: Arga Bona Simarmata. Dataset penjualan sintetis untuk Ayam Cabe Ijo Semesta. Menggunakan data bersih dari Awalin Nisa'Ul Mufidah tanpa mengubah file mentah, referensi, hasil cleaning, notebook, atau catatan cleaning miliknya.
 
 ## Isi kontribusi
 
@@ -15,7 +15,7 @@ Kontribusi Data Science: Arga Bona Simarmata. Dataset penjualan sintetis untuk A
 | `scripts/check_report_totals.py` | Cocokkan CSV ekspor aplikasi dengan database SQLite |
 | `docs/rekomendasi_bisnis.md`, `docs/laporan_uji_data.md` | Rekomendasi satu halaman dan laporan uji bagian data |
 | `scripts/import_demo.py` | Validasi dan impor opsional riwayat ke MySQL demo |
-| `integration/` | Usulan helper KPI, komponen React Peak Hours, petunjuk integrasi FS |
+| `integration/` | Helper KPI, komponen React Peak Hours, petunjuk integrasi FS |
 | `tests/` | Uji Python, pembanding query SQLite, dan parity TypeScript |
 | `requirements-analytics.txt` | Dependensi analitik dan impor opsional |
 
@@ -67,4 +67,6 @@ Skrip menolak database yang tidak berakhiran `_demo`, tabel histori tidak kosong
 
 ## Integrasi dan status
 
-Lihat `integration/README.md`. Helper TypeScript diuji terhadap data bersih dengan enam periode, termasuk kosong dan batas WIB. Komponen React baru adalah usulan integrasi, belum di-build dengan aplikasi. Validasi Python/SQLite meniru logika `TransactionController::getSummary`, bukan uji API PHP/MySQL/E2E aktual. Dashboard dan UAT tetap memerlukan FS. Forecasting belum dikerjakan karena status wajib belum dikonfirmasi. Margin, pencocokan total, dan rekomendasi akhir dikerjakan lewat backup AE (lihat `docs/BACKUP_LOG.md`).
+Lihat `integration/README.md`. Helper TypeScript diuji terhadap data bersih dengan enam periode, termasuk kosong dan batas WIB. Helper KPI dan komponen Peak Hours sudah dipakai di dashboard (`frontend/src/pages/dashboard/`, PR #4). Validasi Python/SQLite meniru logika `TransactionController::getSummary`, bukan uji API PHP/MySQL/E2E aktual. Dashboard dan UAT tetap memerlukan FS. Forecasting belum dikerjakan karena status wajib belum dikonfirmasi. Margin, pencocokan total, dan rekomendasi akhir dikerjakan lewat backup AE (lihat `docs/BACKUP_LOG.md`).
+
+Margin per kategori tidak ditampilkan di dashboard karena HPP masih asumsi dan belum dikonfirmasi pemilik. Hasilnya ada di `analysis_outputs/category_margin_assumed.csv`.

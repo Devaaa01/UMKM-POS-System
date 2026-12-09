@@ -1,3 +1,6 @@
+
+**Status 9 Desember 2026:** `dashboardMetrics.ts` dan `PeakHoursChart.tsx` sudah dipakai di `frontend/src/pages/dashboard/` (PR #4). Catatan di bawah adalah handoff awal sebelum integrasi.
+
 # Handoff dashboard — untuk Filip dan Irwanto
 
 Usulan integrasi, **belum mengubah `frontend/` atau `backend/`**. Basis: ZIP branch `feat/ds-data-cleaning`. Kode sumber cabang FS lain belum tersedia, jadi lakukan review terhadap main terbaru sebelum integrasi.
