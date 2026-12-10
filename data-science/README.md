@@ -2,6 +2,12 @@
 
 Kontribusi Data Science: Arga Bona Simarmata. Dataset penjualan sintetis untuk Ayam Cabe Ijo Semesta. Menggunakan data bersih dari Awalin Nisa'Ul Mufidah tanpa mengubah file mentah, referensi, hasil cleaning, notebook, atau catatan cleaning miliknya.
 
+## Masalah UMKM dan peran data
+
+Ayam Cabe Ijo Semesta masih mencatat penjualan manual di buku nota atau kalkulator, sehingga omset harian sering selisih, nota tercecer, dan pemilik belum punya cara membaca tren penjualan atau menentukan promo berdasarkan data. Pemilik juga sulit memantau sisa 14 bahan baku.
+
+Peran data science: merumuskan pertanyaan bisnis (tren omset, jam tersibuk, menu terlaris), membersihkan dan menganalisis riwayat penjualan, menyajikan KPI dan Peak Hours di dashboard, menghitung kontribusi margin per kategori, memastikan laporan ekspor sama dengan transaksi, lalu menyusun rekomendasi sederhana untuk pemilik. Riwayat penjualan warung belum tercatat rapi, jadi analisis memakai data sintetis yang berlabel. Angkanya hanya untuk menguji dan memberi contoh cara membaca laporan, dan perlu dihitung ulang setelah POS mencatat penjualan asli.
+
 ## Isi kontribusi
 
 | Path | Kegunaan |
@@ -46,6 +52,28 @@ Hindari memasukkan `.venv-analytics/`, `__pycache__/`, atau `.ipynb_checkpoints/
 ## Hasil snapshot
 
 1 Juni–30 November 2026, WIB: Rp215.892.000 omzet, 5.476 transaksi sah, 18.822 seluruh unit menu, 9.359 porsi utama, Rp39.425 rata-rata belanja. 53 transaksi void dikecualikan dari metrik. Agustus tertinggi Rp39.021.000; jam 18.00–18.59 tersibuk (1.044 transaksi), disusul 17.00–17.59 (1.006). Hasil sintetis hanya untuk pengujian dan demonstrasi.
+
+## Cara memakai hasil analisis
+
+Semua CSV di `analysis_outputs/` berformat UTF-8 BOM: baca dengan `encoding='utf-8-sig'` di Python, atau lewat Data > From Text/CSV di Excel. File dibuat ulang oleh skrip, jangan diedit manual. Semua angka hanya dari transaksi sah (transaksi dibatalkan tidak dihitung).
+
+| File | Isi | Dibuat oleh |
+| --- | --- | --- |
+| `kpi_summary.csv`, `monthly_sales.csv`, `daily_sales.csv`, `weekday_sales.csv` | Omzet, transaksi, unit, dan rata-rata belanja per periode, bulan, hari, dan hari dalam minggu | `sales_analysis.py` |
+| `peak_hours.csv` | Transaksi dan omzet per jam (24 jam) | `sales_analysis.py` |
+| `payment_sales.csv`, `channel_sales.csv` | Per metode bayar dan per jenis pesanan | `sales_analysis.py` |
+| `product_sales.csv`, `best_sellers.csv` | Peringkat menu menurut jumlah dan omzet, dan berapa bulan masuk lima besar | `sales_analysis.py`, `menu_margin_analysis.py` |
+| `category_margin_assumed.csv` | Margin per kategori dengan HPP asumsi (rentang rendah, dasar, tinggi) | `menu_margin_analysis.py` |
+| `drink_attach.csv` | Pesanan berlauk utama yang tidak memuat minuman | `menu_margin_analysis.py` |
+| `ingredient_daily_usage.csv` | Pemakaian bahan per hari: rata-rata, p90, maksimum | `menu_margin_analysis.py` |
+
+Margin memakai `reference/hpp_assumption.csv`. Ubah angkanya, lalu jalankan ulang `menu_margin_analysis.py` untuk menghitung ulang.
+
+## Data untuk model AI
+
+Data sintetis dibuat tim DS. Cara pembuatan, label sintetis, dan keterbatasannya ada di `data/README.md`, arti tiap kolom ada di `data/data_dictionary.csv`. Model rekomendasi menu tim AI (`ai-service/training/train_recommender.py`) membaca `data/raw/` dan `data/reference/` lalu membersihkannya sendiri; hasil cleaning DS di `data/processed/` bisa dipakai sebagai pembanding. Hanya transaksi sah yang dipakai, dan jumlah porsi tidak dipakai.
+
+Pembagian data menurut waktu supaya model dinilai pada pesanan yang lebih baru dari yang dipelajarinya: Juni sampai September untuk latihan dan Oktober untuk memilih metode; untuk uji akhir, model dilatih dari Juni sampai Oktober dan diuji pada November (lihat `ai-service/docs/EVAL_RECOMMENDER.md`). Data sintetis tidak boleh dipakai sebagai bukti akurasi pada bisnis nyata.
 
 ## Impor demo — koordinasi Irwanto
 
