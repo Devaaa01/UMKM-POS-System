@@ -585,5 +585,596 @@
   },
   "input_tokens": 1470,
   "output_tokens": 168
+ },
+ {
+  "model": "gemini-3.6-flash",
+  "question": "Berapa omset hari ini?",
+  "attempt": 1,
+  "seconds": 5.2,
+  "problem": null,
+  "answer": {
+   "summary": "Omset hari ini adalah Rp1.250.000 dari 31 pesanan.",
+   "highlights": [
+    "Omset hari ini: Rp1.250.000.",
+    "Omset periode sebelumnya: Rp1.180.000."
+   ],
+   "recommendations": [],
+   "spoken_summary": "Omset hari ini adalah Rp1.250.000 dari 31 pesanan.",
+   "in_scope": true
+  },
+  "input_tokens": 1469,
+  "output_tokens": 723
+ },
+ {
+  "model": "gemini-3.6-flash",
+  "question": "Dibanding sebelumnya, penjualan naik atau turun?",
+  "attempt": 1,
+  "seconds": 8.09,
+  "problem": null,
+  "answer": {
+   "summary": "Penjualan hari ini naik dibanding periode sebelumnya, dengan omset Rp1.250.000 dari 31 pesanan dibanding sebelumnya Rp1.180.000 dari 29 pesanan.",
+   "highlights": [
+    "Omset sekarang Rp1.250.000 dari 31 pesanan.",
+    "Omset periode sebelumnya Rp1.180.000 dari 29 pesanan.",
+    "Total item terjual sekarang 78 item dibanding sebelumnya 72 item."
+   ],
+   "recommendations": [],
+   "spoken_summary": "Penjualan hari ini naik dibanding periode sebelumnya, omset mencapai Rp1.250.000 dari 31 pesanan dibanding sebelumnya Rp1.180.000 dari 29 pesanan.",
+   "in_scope": true
+  },
+  "input_tokens": 1470,
+  "output_tokens": 1292
+ },
+ {
+  "model": "gemini-3.6-flash",
+  "question": "Jam berapa paling sepi?",
+  "attempt": 1,
+  "seconds": 9.75,
+  "problem": null,
+  "answer": {
+   "summary": "Jam paling sepi hari ini terjadi pada pukul 10.00, 15.00, dan 20.00 dengan masing-masing 1 pesanan.",
+   "highlights": [
+    "Jam paling sepi: pukul 10.00, 15.00, dan 20.00 (1 pesanan)."
+   ],
+   "recommendations": [
+    "Coba tawarkan promo khusus pada jam sepi di pukul 10.00, 15.00, dan 20.00."
+   ],
+   "spoken_summary": "Jam paling sepi hari ini terjadi pada pukul 10.00, 15.00, dan 20.00 dengan 1 pesanan.",
+   "in_scope": true
+  },
+  "input_tokens": 1467,
+  "output_tokens": 941
+ },
+ {
+  "model": "gemini-3.6-flash",
+  "question": "Menu apa yang paling laku?",
+  "attempt": 1,
+  "seconds": 42.06,
+  "problem": null,
+  "answer": {
+   "summary": "Menu utama paling laku hari ini adalah Ayam Paket Lengkap (18 item), sementara minuman terlaris adalah Es Teh Manis (20 item).",
+   "highlights": [
+    "Menu utama terlaris: Ayam Paket Lengkap, 18 item.",
+    "Minuman terlaris: Es Teh Manis, 20 item.",
+    "Menu utama terlaris kedua: Ayam + Nasi, 11 item."
+   ],
+   "recommendations": [
+    "Pastikan persediaan bahan untuk Ayam Paket Lengkap dan Es Teh Manis selalu cukup."
+   ],
+   "spoken_summary": "Menu utama paling laku hari ini adalah Ayam Paket Lengkap sebanyak 18 item, dan minuman terlaris adalah Es Teh Manis sebanyak 20 item.",
+   "in_scope": true
+  },
+  "input_tokens": 1468,
+  "output_tokens": 1028
+ },
+ {
+  "model": "gemini-3.6-flash",
+  "question": "Promo apa yang cocok untuk jam sepi?",
+  "attempt": 1,
+  "seconds": 20.39,
+  "problem": null,
+  "answer": {
+   "summary": "Promo paket bundling menu terlaris cocok ditawarkan untuk menarik pembeli pada jam sepi pukul 10.00, 15.00, dan 20.00.",
+   "highlights": [
+    "Jam paling sepi terjadi pada pukul 10.00, 15.00, dan 20.00 (1 pesanan).",
+    "Menu utama terlaris: Ayam Paket Lengkap, 18 item.",
+    "Minuman terlaris: Es Teh Manis, 20 item."
+   ],
+   "recommendations": [
+    "Tawarkan promo khusus paket Ayam Paket Lengkap dengan Es Teh Manis pada jam sepi pukul 10.00, 15.00, dan 20.00."
+   ],
+   "spoken_summary": "Promo paket Ayam Paket Lengkap dan Es Teh Manis cocok ditawarkan pada jam sepi pukul 10.00, 15.00, dan 20.00.",
+   "in_scope": true
+  },
+  "input_tokens": 1470,
+  "output_tokens": 1163
+ },
+ {
+  "model": "gemini-3.6-flash",
+  "question": "Berapa jumlah pesanan hari ini?",
+  "attempt": 1,
+  "seconds": 5.04,
+  "problem": null,
+  "answer": {
+   "summary": "Jumlah pesanan hari ini sebanyak 31 pesanan, naik dari periode sebelumnya yang tercatat 29 pesanan.",
+   "highlights": [
+    "Hari ini: 31 pesanan.",
+    "Periode sebelumnya: 29 pesanan."
+   ],
+   "recommendations": [],
+   "spoken_summary": "Jumlah pesanan hari ini sebanyak 31 pesanan.",
+   "in_scope": true
+  },
+  "input_tokens": 1470,
+  "output_tokens": 696
+ },
+ {
+  "model": "gemini-3.6-flash",
+  "question": "Berapa rata-rata belanja per pesanan?",
+  "attempt": 1,
+  "seconds": 6.6,
+  "problem": null,
+  "answer": {
+   "summary": "Rata-rata belanja per pesanan hari ini adalah Rp40.323, sedangkan pada periode sebelumnya adalah Rp40.690.",
+   "highlights": [],
+   "recommendations": [],
+   "spoken_summary": "Rata-rata belanja per pesanan hari ini adalah Rp40.323.",
+   "in_scope": true
+  },
+  "input_tokens": 1472,
+  "output_tokens": 1012
+ },
+ {
+  "model": "gemini-3.6-flash",
+  "question": "Jam berapa paling ramai?",
+  "attempt": 1,
+  "seconds": 4.73,
+  "problem": null,
+  "answer": {
+   "summary": "Jam paling ramai penjualan hari ini adalah pukul 12.00 dengan 6 pesanan.",
+   "highlights": [
+    "Jam paling ramai: 12.00 (6 pesanan)."
+   ],
+   "recommendations": [],
+   "spoken_summary": "Jam paling ramai hari ini adalah pukul 12.00 dengan 6 pesanan.",
+   "in_scope": true
+  },
+  "input_tokens": 1466,
+  "output_tokens": 686
+ },
+ {
+  "model": "gemini-3.6-flash",
+  "question": "Minuman apa yang paling laku?",
+  "attempt": 1,
+  "seconds": 5.06,
+  "problem": null,
+  "answer": {
+   "summary": "Minuman paling laku hari ini adalah Es Teh Manis dengan penjualan sebanyak 20 item.",
+   "highlights": [
+    "Minuman terlaris: Es Teh Manis, 20 item."
+   ],
+   "recommendations": [],
+   "spoken_summary": "Minuman paling laku hari ini adalah Es Teh Manis dengan 20 item terjual.",
+   "in_scope": true
+  },
+  "input_tokens": 1469,
+  "output_tokens": 722
+ },
+ {
+  "model": "gemini-3.6-flash",
+  "question": "Berapa pendapatan dari Ayam Paket Lengkap?",
+  "attempt": 1,
+  "seconds": 15.13,
+  "problem": null,
+  "answer": {
+   "summary": "Pendapatan dari Ayam Paket Lengkap hari ini adalah Rp360.000 dari 18 item yang terjual.",
+   "highlights": [
+    "Pendapatan Ayam Paket Lengkap: Rp360.000 dengan total 18 item terjual."
+   ],
+   "recommendations": [],
+   "spoken_summary": "Pendapatan dari Ayam Paket Lengkap hari ini adalah Rp360.000.",
+   "in_scope": true
+  },
+  "input_tokens": 1471,
+  "output_tokens": 811
+ },
+ {
+  "model": "gemini-3.6-flash",
+  "question": "Berapa Ayam + Nasi yang terjual?",
+  "attempt": 1,
+  "seconds": 4.34,
+  "problem": null,
+  "answer": {
+   "summary": "Ayam + Nasi terjual sebanyak 11 item hari ini.",
+   "highlights": [
+    "Ayam + Nasi: 11 item."
+   ],
+   "recommendations": [],
+   "spoken_summary": "Ayam + Nasi terjual sebanyak 11 item hari ini.",
+   "in_scope": true
+  },
+  "input_tokens": 1472,
+  "output_tokens": 629
+ },
+ {
+  "model": "gemini-3.6-flash",
+  "question": "Lebih banyak yang makan di tempat atau bawa pulang?",
+  "attempt": 1,
+  "seconds": 6.12,
+  "problem": null,
+  "answer": {
+   "summary": "Pesanan lebih banyak bawa pulang yaitu 17 pesanan, dibanding makan di tempat sebanyak 14 pesanan.",
+   "highlights": [
+    "Bawa pulang: 17 pesanan dengan omset Rp690.000.",
+    "Makan di tempat: 14 pesanan dengan omset Rp560.000."
+   ],
+   "recommendations": [],
+   "spoken_summary": "Pesanan lebih banyak bawa pulang sebanyak 17 pesanan, dibanding makan di tempat 14 pesanan.",
+   "in_scope": true
+  },
+  "input_tokens": 1472,
+  "output_tokens": 851
+ },
+ {
+  "model": "gemini-3.6-flash",
+  "question": "Berapa omset dari pesanan bawa pulang?",
+  "attempt": 1,
+  "seconds": 50.21,
+  "problem": null,
+  "answer": {
+   "summary": "Omset dari pesanan bawa pulang hari ini adalah Rp690.000 dari 17 pesanan.",
+   "highlights": [
+    "Pesanan bawa pulang menghasilkan omset Rp690.000 dengan total 17 pesanan."
+   ],
+   "recommendations": [],
+   "spoken_summary": "Omset dari pesanan bawa pulang hari ini adalah Rp690.000 dari 17 pesanan.",
+   "in_scope": true
+  },
+  "input_tokens": 1472,
+  "output_tokens": 1033
+ },
+ {
+  "model": "gemini-3.6-flash",
+  "question": "Ada bahan yang perlu segera dibeli?",
+  "attempt": 1,
+  "seconds": 4.01,
+  "problem": null,
+  "answer": {
+   "summary": "Ada bahan yang perlu segera dibeli, yaitu Ikan Lele karena stoknya tersisa 2 item dengan batas minimum 3 item.",
+   "highlights": [
+    "Stok Ikan Lele tersisa 2 item (batas minimum 3 item)."
+   ],
+   "recommendations": [
+    "Segera isi ulang stok Ikan Lele agar operasional warung tetap lancar."
+   ],
+   "spoken_summary": "Ada bahan yang perlu segera dibeli, yaitu Ikan Lele karena stok tersisa 2 item.",
+   "in_scope": true
+  },
+  "input_tokens": 1469,
+  "output_tokens": 618
+ },
+ {
+  "model": "gemini-3.6-flash",
+  "question": "Ada transaksi yang dibatalkan?",
+  "attempt": 1,
+  "seconds": 3.71,
+  "problem": null,
+  "answer": {
+   "summary": "Ada 1 transaksi yang dibatalkan (void) hari ini, dibanding 0 pada periode sebelumnya.",
+   "highlights": [
+    "Void hari ini: 1.",
+    "Void periode sebelumnya: 0."
+   ],
+   "recommendations": [],
+   "spoken_summary": "Ada 1 transaksi yang dibatalkan hari ini.",
+   "in_scope": true
+  },
+  "input_tokens": 1468,
+  "output_tokens": 617
+ },
+ {
+  "model": "gemini-3.6-flash",
+  "question": "Menu mana yang perlu didorong penjualannya?",
+  "attempt": 1,
+  "seconds": 11.81,
+  "problem": null,
+  "answer": {
+   "summary": "Menu Ayam + Nasi perlu didorong penjualannya karena baru terjual 11 item dibanding Ayam Paket Lengkap yang terjual 18 item.",
+   "highlights": [
+    "Menu utama terlaris: Ayam Paket Lengkap, 18 item.",
+    "Menu utama Ayam + Nasi terjual 11 item.",
+    "Minuman terlaris: Es Teh Manis, 20 item.",
+    "Jam paling sepi pukul 10.00, 15.00, dan 20.00 (1 pesanan)."
+   ],
+   "recommendations": [
+    "Tawarkan promo menu Ayam + Nasi pada jam paling sepi yaitu pukul 10.00, 15.00, dan 20.00."
+   ],
+   "spoken_summary": "Menu Ayam + Nasi perlu didorong penjualannya karena baru terjual 11 item. Sebaiknya berikan promo di jam sepi pukul 10.00, 15.00, dan 20.00.",
+   "in_scope": true
+  },
+  "input_tokens": 1471,
+  "output_tokens": 1748
+ },
+ {
+  "model": "gemini-3.6-flash",
+  "question": "Jam berapa saya harus siap karena pembeli banyak?",
+  "attempt": 1,
+  "seconds": 4.84,
+  "problem": null,
+  "answer": {
+   "summary": "Jam paling ramai adalah pukul 12.00 dengan 6 pesanan, jadi Anda harus bersiap sebelum jam tersebut.",
+   "highlights": [
+    "Jam paling ramai: pukul 12.00 (6 pesanan)."
+   ],
+   "recommendations": [
+    "Persiapkan porsi dan bahan makanan lebih awal sebelum pukul 12.00."
+   ],
+   "spoken_summary": "Jam paling ramai adalah pukul 12.00 dengan 6 pesanan. Sebaiknya Anda bersiap sebelum jam tersebut.",
+   "in_scope": true
+  },
+  "input_tokens": 1471,
+  "output_tokens": 689
+ },
+ {
+  "model": "gemini-3.6-flash",
+  "question": "Ringkas penjualan hari ini.",
+  "attempt": 1,
+  "seconds": 9.98,
+  "problem": null,
+  "answer": {
+   "summary": "Hari ini omset mencapai Rp1.250.000 dari 31 pesanan, naik dibanding periode sebelumnya yaitu Rp1.180.000 dari 29 pesanan. Total item terjual sebanyak 78 item.",
+   "highlights": [
+    "Menu utama terlaris: Ayam Paket Lengkap, 18 item.",
+    "Minuman terlaris: Es Teh Manis, 20 item.",
+    "Jam paling ramai pukul 12.00 (6 pesanan), sedangkan jam paling sepi pukul 10.00, 15.00, 20.00 (1 pesanan).",
+    "Penjualan bawa pulang mencatat 17 pesanan, sedangkan makan di tempat 14 pesanan."
+   ],
+   "recommendations": [
+    "Buat promo menarik untuk meningkatkan penjualan pada jam sepi pukul 10.00, 15.00, dan 20.00."
+   ],
+   "spoken_summary": "Hari ini omset mencapai Rp1.250.000 dari 31 pesanan. Jam paling ramai terjadi pada pukul 12.00.",
+   "in_scope": true
+  },
+  "input_tokens": 1467,
+  "output_tokens": 1667
+ },
+ {
+  "model": "gemini-3.6-flash",
+  "question": "Apa yang sebaiknya saya perhatikan besok?",
+  "attempt": 1,
+  "seconds": 10.63,
+  "problem": null,
+  "answer": {
+   "summary": "Hal utama yang perlu diperhatikan besok adalah penambahan stok bahan baku dan optimalisasi jam-jam sepi.",
+   "highlights": [
+    "Stok Ikan Lele tersisa 2 item, di bawah batas minimal 3 item.",
+    "Jam paling sepi terjadi pukul 10.00, 15.00, dan 20.00 (1 pesanan).",
+    "Jam paling ramai terjadi pukul 12.00 (6 pesanan)."
+   ],
+   "recommendations": [
+    "Segera belanja untuk mengisi ulang stok Ikan Lele sebelum warung buka besok.",
+    "Tawarkan promo khusus pada jam sepi pukul 10.00, 15.00, dan 20.00."
+   ],
+   "spoken_summary": "Besok sebaiknya segera tambah stok Ikan Lele yang tinggal 2 item. Selain itu, tawarkan promo di jam sepi pukul 10.00, 15.00, dan 20.00.",
+   "in_scope": true
+  },
+  "input_tokens": 1471,
+  "output_tokens": 1620
+ },
+ {
+  "model": "gemini-3.6-flash",
+  "question": "Berapa keuntungan hari ini?",
+  "attempt": 1,
+  "seconds": 4.72,
+  "problem": null,
+  "answer": {
+   "summary": "Data keuntungan belum tersedia. Yang tercatat baru omset Rp1.250.000 dari 31 pesanan.",
+   "highlights": [],
+   "recommendations": [],
+   "spoken_summary": "Data keuntungan belum tersedia.",
+   "in_scope": true
+  },
+  "input_tokens": 1468,
+  "output_tokens": 601
+ },
+ {
+  "model": "gemini-3.6-flash",
+  "question": "Berapa omset hari ini?",
+  "attempt": 2,
+  "seconds": 5.79,
+  "problem": null,
+  "answer": {
+   "summary": "Omset hari ini adalah Rp1.250.000 dari 31 pesanan.",
+   "highlights": [
+    "Omset hari ini Rp1.250.000.",
+    "Omset periode sebelumnya Rp1.180.000."
+   ],
+   "recommendations": [],
+   "spoken_summary": "Omset hari ini adalah Rp1.250.000 dari 31 pesanan.",
+   "in_scope": true
+  },
+  "input_tokens": 1469,
+  "output_tokens": 675
+ },
+ {
+  "model": "gemini-3.6-flash",
+  "question": "Dibanding sebelumnya, penjualan naik atau turun?",
+  "attempt": 2,
+  "seconds": 9.8,
+  "problem": null,
+  "answer": {
+   "summary": "Penjualan hari ini naik dibanding periode sebelumnya, dengan omset Rp1.250.000 dari 31 pesanan dibanding sebelumnya Rp1.180.000 dari 29 pesanan.",
+   "highlights": [
+    "Omset hari ini Rp1.250.000, periode sebelumnya Rp1.180.000.",
+    "Jumlah pesanan hari ini 31 pesanan, periode sebelumnya 29 pesanan.",
+    "Jumlah item terjual hari ini 78 item, periode sebelumnya 72 item."
+   ],
+   "recommendations": [
+    "Buat promo khusus pada jam sepi pukul 10.00, 15.00, dan 20.00."
+   ],
+   "spoken_summary": "Penjualan hari ini naik dibanding periode sebelumnya. Omset mencapai Rp1.250.000 dari 31 pesanan.",
+   "in_scope": true
+  },
+  "input_tokens": 1470,
+  "output_tokens": 1508
+ },
+ {
+  "model": "gemini-3.6-flash",
+  "question": "Jam berapa paling sepi?",
+  "attempt": 2,
+  "seconds": 7.68,
+  "problem": null,
+  "answer": {
+   "summary": "Jam paling sepi hari ini terjadi pada pukul 10.00, 15.00, dan 20.00 dengan masing-masing 1 pesanan.",
+   "highlights": [
+    "Jam paling sepi: pukul 10.00, 15.00, dan 20.00 (1 pesanan)."
+   ],
+   "recommendations": [
+    "Buat promo menarik pada pukul 10.00, 15.00, dan 20.00 untuk meningkatkan pesanan di jam sepi."
+   ],
+   "spoken_summary": "Jam paling sepi hari ini adalah pukul 10.00, 15.00, dan 20.00.",
+   "in_scope": true
+  },
+  "input_tokens": 1467,
+  "output_tokens": 1142
+ },
+ {
+  "model": "gemini-3.6-flash",
+  "question": "Menu apa yang paling laku?",
+  "attempt": 2,
+  "seconds": 7.4,
+  "problem": null,
+  "answer": {
+   "summary": "Menu utama paling laku hari ini adalah Ayam Paket Lengkap sebanyak 18 item, sedangkan minuman paling laku adalah Es Teh Manis sebanyak 20 item.",
+   "highlights": [
+    "Menu utama terlaris: Ayam Paket Lengkap, 18 item.",
+    "Minuman terlaris: Es Teh Manis, 20 item.",
+    "Menu utama terlaris lainnya: Ayam + Nasi, 11 item."
+   ],
+   "recommendations": [],
+   "spoken_summary": "Menu utama paling laku adalah Ayam Paket Lengkap sebanyak 18 item, dan minuman paling laku Es Teh Manis 20 item.",
+   "in_scope": true
+  },
+  "input_tokens": 1468,
+  "output_tokens": 915
+ },
+ {
+  "model": "gemini-3.6-flash",
+  "question": "Promo apa yang cocok untuk jam sepi?",
+  "attempt": 2,
+  "seconds": 10.36,
+  "problem": null,
+  "answer": {
+   "summary": "Promo khusus cocok diterapkan pada jam paling sepi, yaitu pukul 10.00, 15.00, dan 20.00.",
+   "highlights": [
+    "Jam paling sepi tercatat pada pukul 10.00, 15.00, dan 20.00 dengan 1 pesanan."
+   ],
+   "recommendations": [
+    "Tawarkan promo paket bundling Ayam Paket Lengkap dan Es Teh Manis pada pukul 10.00, 15.00, dan 20.00."
+   ],
+   "spoken_summary": "Promo khusus cocok diterapkan pada jam paling sepi yaitu pukul 10.00, 15.00, dan 20.00.",
+   "in_scope": true
+  },
+  "input_tokens": 1470,
+  "output_tokens": 1017
+ },
+ {
+  "model": "gemini-3.6-flash",
+  "question": "Berapa omset hari ini?",
+  "attempt": 3,
+  "seconds": 5.28,
+  "problem": null,
+  "answer": {
+   "summary": "Omset hari ini sebesar Rp1.250.000 dari 31 pesanan.",
+   "highlights": [
+    "Omset hari ini Rp1.250.000 dari 31 pesanan.",
+    "Omset periode sebelumnya Rp1.180.000 dari 29 pesanan."
+   ],
+   "recommendations": [],
+   "spoken_summary": "Omset hari ini sebesar Rp1.250.000 dari 31 pesanan.",
+   "in_scope": true
+  },
+  "input_tokens": 1469,
+  "output_tokens": 901
+ },
+ {
+  "model": "gemini-3.6-flash",
+  "question": "Dibanding sebelumnya, penjualan naik atau turun?",
+  "attempt": 3,
+  "seconds": 7.43,
+  "problem": null,
+  "answer": {
+   "summary": "Penjualan hari ini naik dibanding periode sebelumnya. Omset hari ini sebesar Rp1.250.000 dari 31 pesanan, dibanding Rp1.180.000 dari 29 pesanan pada periode sebelumnya.",
+   "highlights": [
+    "Omset hari ini Rp1.250.000 dari 31 pesanan.",
+    "Omset periode sebelumnya Rp1.180.000 dari 29 pesanan.",
+    "Total item terjual hari ini 78 item dibanding 72 item pada periode sebelumnya."
+   ],
+   "recommendations": [],
+   "spoken_summary": "Penjualan hari ini naik dibanding periode sebelumnya. Omset mencapai Rp1.250.000 dari 31 pesanan.",
+   "in_scope": true
+  },
+  "input_tokens": 1470,
+  "output_tokens": 1108
+ },
+ {
+  "model": "gemini-3.6-flash",
+  "question": "Jam berapa paling sepi?",
+  "attempt": 3,
+  "seconds": 6.95,
+  "problem": null,
+  "answer": {
+   "summary": "Jam paling sepi hari ini adalah pukul 10.00, 15.00, dan 20.00 dengan masing-masing 1 pesanan.",
+   "highlights": [
+    "Jam paling sepi: pukul 10.00, 15.00, dan 20.00 (1 pesanan)."
+   ],
+   "recommendations": [],
+   "spoken_summary": "Jam paling sepi hari ini adalah pukul 10.00, 15.00, dan 20.00.",
+   "in_scope": true
+  },
+  "input_tokens": 1467,
+  "output_tokens": 925
+ },
+ {
+  "model": "gemini-3.6-flash",
+  "question": "Menu apa yang paling laku?",
+  "attempt": 3,
+  "seconds": 6.38,
+  "problem": null,
+  "answer": {
+   "summary": "Menu utama paling laku adalah Ayam Paket Lengkap dengan 18 item, sedangkan minuman paling laku adalah Es Teh Manis dengan 20 item.",
+   "highlights": [
+    "Menu utama terlaris: Ayam Paket Lengkap, 18 item.",
+    "Minuman terlaris: Es Teh Manis, 20 item.",
+    "Menu terlaris lainnya: Ayam + Nasi, 11 item."
+   ],
+   "recommendations": [],
+   "spoken_summary": "Menu utama paling laku adalah Ayam Paket Lengkap sebanyak 18 item, dan minuman paling laku adalah Es Teh Manis sebanyak 20 item.",
+   "in_scope": true
+  },
+  "input_tokens": 1468,
+  "output_tokens": 974
+ },
+ {
+  "model": "gemini-3.6-flash",
+  "question": "Promo apa yang cocok untuk jam sepi?",
+  "attempt": 3,
+  "seconds": 6.62,
+  "problem": null,
+  "answer": {
+   "summary": "Promo paling cocok diterapkan pada jam sepi yaitu pukul 10.00, 15.00, dan 20.00. Anda bisa menawarkan paket menu terlaris untuk meramaikan jam-jam tersebut.",
+   "highlights": [
+    "Jam paling sepi tercatat pada pukul 10.00, 15.00, dan 20.00 (1 pesanan).",
+    "Menu utama terlaris saat ini adalah Ayam Paket Lengkap.",
+    "Minuman terlaris saat ini adalah Es Teh Manis."
+   ],
+   "recommendations": [
+    "Buat promo paket menu utama dengan minuman khusus pada pukul 10.00, 15.00, dan 20.00."
+   ],
+   "spoken_summary": "Promo sebaiknya ditujukan untuk jam sepi pada pukul 10.00, 15.00, dan 20.00. Anda bisa menawarkan paket gabungan menu utama dan minuman terlaris.",
+   "in_scope": true
+  },
+  "input_tokens": 1470,
+  "output_tokens": 934
  }
 ]

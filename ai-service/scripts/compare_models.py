@@ -24,10 +24,10 @@ REPORT = ROOT / "docs" / "EVAL_MODELS.md"
 
 # pause: stays under the free-tier requests per minute (15 and 5).
 # Prices: paid tier, USD per 1M tokens, ai.google.dev/gemini-api/docs/pricing on 2026-12-03.
-# The 3.8 Flash price is introductory until 2026-12-31 and doubles afterwards.
+# The 3.6 Flash price holds until 2026-12-31 and doubles afterwards.
 MODELS = {
     "gemini-3.5-flash-lite": {"pause": 5, "input": 0.30, "output": 2.50},
-    "gemini-3.8-flash": {"pause": 13, "input": 0.75, "output": 3.75},
+    "gemini-3.6-flash": {"pause": 13, "input": 0.75, "output": 3.75},
 }
 # Longer than production so slow answers are measured instead of cut off.
 TIMEOUT_SECONDS = 60
@@ -171,7 +171,11 @@ def report(results: list[dict]) -> str:
         ],
         "",
         "Pemakaian saat uji memakai free tier (tanpa biaya). Biaya dihitung dari tarif berbayar "
-        "per 3 Desember 2026; tarif 3.8 Flash adalah harga perkenalan sampai 31 Desember 2026.",
+        "per 3 Desember 2026; tarif 3.6 Flash berlaku sampai 31 Desember 2026 lalu naik dua kali lipat.",
+        "",
+        "`gemini-3.8-flash` tidak terukur: percobaan di free tier gagal pada panggilan pertama "
+        "(error 503/504), terakhir 11 Desember 2026 pukul 18.31 WIB. Angka "
+        "`gemini-3.5-flash-lite` diukur 3 Desember 2026.",
         "",
         "## Jawaban percobaan pertama (untuk menilai relevansi)",
     ]
