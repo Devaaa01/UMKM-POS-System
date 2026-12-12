@@ -54,6 +54,13 @@ test('order goes from the cashier to the kitchen and gets paid', async ({ page }
   const paid = page.waitForResponse((r) => r.url().endsWith(`/orders/${order.id}/pay`));
   await page.getByRole('button', { name: 'Selesaikan Transaksi' }).click();
   expect((await paid).status()).toBe(200);
+
+  // Delivered and paid: the order is in Selesai and no longer in Sudah Diantarkan
+  await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: /^Sudah Diantarkan \(/ }).click();
+  await expect(page.getByText(label, { exact: true })).toHaveCount(0);
+  await page.getByRole('button', { name: /^Selesai \(/ }).click();
+  await expect(page.getByText(label, { exact: true })).toBeVisible();
 });
 
 test('sales recap downloads as a CSV that Excel can read', async ({ page }) => {

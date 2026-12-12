@@ -612,7 +612,7 @@ async function runE2E() {
     assert(false, 'Open Bill', 'Open bill rendering failed', err.message);
   }
 
-  // 11. QUEUE TABS: ANTREAN AKTIF -> SUDAH DIANTARKAN -> PEMBAYARAN
+  // 11. QUEUE TABS: ANTREAN AKTIF -> SUDAH DIANTARKAN -> PEMBAYARAN -> SELESAI
   try {
     const { QueueCard } = await import('./src/pages/queue/QueueCard');
     const deliveredOrder = {
@@ -632,6 +632,7 @@ async function runE2E() {
       'Queue page shows the tabs Antrean Aktif, Sudah Diantarkan, Pembayaran'
     );
     assert(!queueHtml.includes('Selesai Disajikan'), 'Queue Tabs', 'The old Selesai Disajikan tab is gone');
+    assert(queueHtml.includes('Selesai ('), 'Queue Tabs', 'Queue page shows the Selesai tab for delivered and paid orders');
 
     const deliveredHtml = ReactDOMServer.renderToString(
       React.createElement(QueueCard, { order: deliveredOrder })

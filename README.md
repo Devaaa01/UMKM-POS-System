@@ -4,32 +4,21 @@ Aplikasi kasir Point of Sale (POS) dan manajemen operasional terpadu berbasis we
 
 ---
 
-## 🧩 Masalah dan Peran Data
-
-Warung masih mencatat penjualan secara manual, sehingga omset harian sering selisih, nota tercecer, pemilik sulit membaca tren, dan sisa 14 bahan baku sulit dipantau. Prioritas pemilik: semua jalur penjualan tercatat dan direkap otomatis.
-
-Data dipakai untuk KPI dan jam teramai di dashboard, ringkasan dan saran dari asisten AI, serta rekomendasi menu tambahan di kasir.
-
-**Sumber data:** dataset penjualan **sintetis** buatan tim DS (1 Juni–30 November 2026), lihat [`data/README.md`](data/README.md) dan [`data/data_dictionary.csv`](data/data_dictionary.csv). Tidak ada data penjualan asli, jadi semua angka hanya untuk pengujian dan demo.
-
----
-
 ## 🚀 Fitur Utama
 
 ### 1. Kasir POS Responsif & Transaksi Cepat
 - Katalog **24 menu resmi warung** (Ayam, Nila, Lele, Tahu, Tempe, Sate, Minuman) dengan filter kategori dinamis dan pencarian langsung.
-- Enam jalur penjualan: **Makan di Tempat**, **Bungkus**, **WhatsApp**, **GrabFood**, **ShopeeFood**, **GoFood**.
+- Pilihan tipe pesanan: **Makan di Tempat (Dine-in)** atau **Bungkus (Takeaway)**.
 - **Pesan dulu, bayar belakangan (open bill)**: tombol *Proses Pesanan* langsung mengirim pesanan ke antrean dapur dengan status *Belum Bayar*. Pembatalan hanya bisa dari tab *Antrean Aktif*. Setelah diantarkan, tombol *Lanjut Pembayaran* memindahkan pesanan ke tab *Pembayaran* untuk dibayar.
 - Kalkulator pembayaran tunai cerdas dengan tombol uang pas/pecahan cepat dan kalkulasi kembalian otomatis.
-- Pembayaran tunai atau QRIS statis. Pesanan GrabFood, ShopeeFood, dan GoFood dicatat dengan metode **Aplikasi**.
-- Pesanan yang dibuat saat koneksi putus disimpan di perangkat dan dikirim ulang.
+- Dukungan pembayaran non-tunai (QRIS statis).
 
 ### 2. Kitchen Display System (KDS) Antrean Dapur FIFO
 - Tiket pesanan dapur berurutan murni **FIFO (First-In, First-Out)** berdasarkan waktu transaksi.
-- Tiga tab antrean: **Antrean Aktif** → **Sudah Diantarkan** → **Pembayaran**. Pesanan yang sudah diantarkan tidak bisa dibatalkan; tombol *Bayar* hanya muncul di tab Pembayaran.
+- Empat tab antrean: **Antrean Aktif** → **Sudah Diantarkan** (belum dibayar) → **Pembayaran** → **Selesai** (sudah diantarkan dan lunas). Pesanan yang sudah diantarkan tidak bisa dibatalkan; tombol *Bayar* hanya muncul di tab Pembayaran.
 - Penomoran antrean dinamis bersih (`#1`, `#2`, `#3`) dengan promosi otomatis saat pesanan selesai.
 - Notifikasi audio bel (*chime*) otomatis saat pesanan baru masuk dari kasir.
-- Tab riwayat pesanan selesai dengan fitur pemulihan (*restore*) tiket antrean.
+- Tab *Selesai* menampung pesanan yang sudah diantarkan dan lunas, hanya untuk dilihat (tanpa tombol aksi).
 
 ### 3. Manajemen Stok Resep Komposit (Bill of Materials - BOM)
 - Pemotongan otomatis stok **14 bahan baku** (Ayam, Nila, Lele, Tahu, Tempe, Aneka Sate, Minuman Botol/Kemasan) saat transaksi berhasil disimpan.
@@ -47,21 +36,18 @@ Data dipakai untuk KPI dan jam teramai di dashboard, ringkasan dan saran dari as
 - Visualisasi KPI real-time: Total Omset, Jumlah Transaksi, Porsi Terjual, dan Rata-rata Belanja.
 - Analisis **Jam Teramai (Peak Hours)** dinamis berdasarkan riwayat pesanan.
 - Peringkat menu terlaris (*Top Selling Products*) dan diagram distribusi kategori menu.
-- Rekap per jalur penjualan.
 - Fitur pembatalan transaksi (*void*) yang otomatis mengembalikan kuantitas bahan baku ke inventaris.
 - Ekspor seluruh laporan transaksi ke format **CSV berstandar Excel (UTF-8 BOM)**.
 
 ### 6. Autentikasi & Keamanan (Offline-First)
 - Halaman login mandiri dengan proteksi rute tertutup.
 - Fitur *Remember Me* (Ingat Saya) berbasis `localStorage`.
-- **Offline-First Fallback**: Kasir tetap dapat beroperasi dan masuk saat server backend offline (data hanya di perangkat itu).
-- Semua endpoint data memerlukan login, dan total pesanan dihitung di server.
+- **Offline-First Fallback**: Kasir tetap dapat beroperasi dan masuk saat server backend offline.
 - Popover akun pengguna di header dengan konfirmasi keluar aman.
 
-### 7. Asisten AI
-- Panel di dashboard untuk ringkasan penjualan dan tanya jawab, serta saran menu tambahan di keranjang kasir.
-- Backend memeriksa login, merangkum penjualan dari database, lalu meneruskannya ke AI service (folder `ai-service`) dengan kunci rahasia. Frontend tidak memanggil AI service secara langsung.
-- Model hanya menerima ringkasan angka. Catatan pelanggan tidak dikirim.
+### 7. Asisten AI (backend siap, tampilan menyusul)
+- Backend menyediakan `/api/ai/insight`, `/api/ai/chat`, dan `/api/ai/recommendations` sebagai jembatan ke AI service (folder `ai-service`: Gemini dan model rekomendasi menu).
+- Backend memeriksa login (token belum kedaluwarsa, khusus owner), merangkum penjualan dari database, lalu meneruskannya dengan kunci rahasia. Frontend tidak memanggil AI service secara langsung.
 - Semua tanggal dan jam memakai WIB (Asia/Jakarta), termasuk di SQLite.
 
 ---
@@ -74,10 +60,6 @@ Data dipakai untuk KPI dan jam teramai di dashboard, ringkasan dan saran dari as
 | **Backend** | PHP 8 Native (OOP & Modular Controllers), PDO |
 | **Basis Data** | MySQL (Produksi) / SQLite (Fallback Otomatis Lokal) |
 | **Arsitektur** | Decoupled Client-Server via REST API JSON |
-| **AI service** | Python, FastAPI, Pydantic, Uvicorn, `google-genai` (Gemini API) |
-| **Data science** | pandas, matplotlib, Jupyter |
-
-Versi library ada di `frontend/package.json`, `ai-service/requirements.txt`, dan `data-science/requirements-analytics.txt`.
 
 ---
 
@@ -91,10 +73,6 @@ Versi library ada di `frontend/package.json`, `ai-service/requirements.txt`, dan
 │   ├── public/             # Entry point API (index.php, .htaccess)
 │   ├── tests/              # Pengujian REST API & Asisten AI backend
 │   └── .env.example        # Contoh pengaturan backend (salin menjadi .env)
-├── ai-service/             # FastAPI: asisten AI (Gemini) dan model rekomendasi menu
-├── data/                   # Dataset sintetis (raw, reference, processed)
-├── data-science/           # Notebook, skrip analisis, dan laporan uji data
-├── docs/                   # Panduan deploy
 ├── frontend/
 │   ├── public/             # Aset statis & favicon SVG
 │   ├── src/
@@ -105,7 +83,7 @@ Versi library ada di `frontend/package.json`, `ai-service/requirements.txt`, dan
 │   │   ├── services/       # Client API RESTful
 │   │   ├── types/          # TypeScript interface definitions
 │   │   └── utils/          # Generator nota, ekspor CSV, audio chime, quick cash
-│   └── test-e2e.ts         # Pemeriksaan spesifikasi frontend tanpa browser (125 checks)
+│   └── test-e2e.ts         # Test suite E2E spesifikasi frontend (125 checks)
 ├── run-backend.ps1         # Skrip otomatis jalankan server PHP backend
 ├── run-dev.ps1             # Skrip otomatis jalankan Vite dev server
 └── package.json            # Root task runner
@@ -117,8 +95,6 @@ Versi library ada di `frontend/package.json`, `ai-service/requirements.txt`, dan
 
 - **Username**: `owner`
 - **Password**: `semesta123`
-
-Password ini hanya untuk pengembangan lokal. Di server publik wajib diganti (lihat [Panduan Deploy](docs/DEPLOYMENT_GUIDE.md)).
 
 ---
 
@@ -176,7 +152,7 @@ Buka peramban di `http://localhost:5173`, masukkan kredensial default untuk meng
 
 ## 🤖 API Asisten AI
 
-Alurnya: Frontend → `POST /api/ai/*` (backend PHP) → AI service `/v1/*` → Gemini. Kontrak lengkapnya ada di [`ai-service/docs/API_CONTRACT.md`](ai-service/docs/API_CONTRACT.md). Swagger (OpenAPI) AI service tersedia di `/docs`, misalnya `http://127.0.0.1:8001/docs`.
+Alurnya: Frontend → `POST /api/ai/*` (backend PHP) → AI service `/v1/*` → Gemini. Kontrak lengkapnya ada di `ai-service/docs/API_CONTRACT.md` (branch `feat/ae-ai-service`).
 
 ### Menjalankan bersama AI service
 1. Jalankan AI service sesuai `ai-service/README.md` (port 8001), dengan `INTERNAL_API_KEY` terisi di `ai-service/.env`.
@@ -190,7 +166,7 @@ Alurnya: Frontend → `POST /api/ai/*` (backend PHP) → AI service `/v1/*` → 
 Untuk produksi, `AI_SERVICE_URL` diisi domain Vercel AI service dan `AI_INTERNAL_KEY` diisi kunci produksi. Alamat HTTPS membutuhkan ekstensi PHP `curl` atau `openssl` (di cPanel biasanya sudah aktif). Simpan `.env` di folder `backend/` (sejajar `config/`), jangan di dalam `public/`.
 
 ### Endpoint
-Semua endpoint memakai header `Authorization: Bearer <token>` dari login. Insight dan chat khusus role `owner`; rekomendasi boleh untuk `owner` dan `kasir`.
+Semua endpoint memakai header `Authorization: Bearer <token>` dari login, dan khusus role `owner`.
 
 | Endpoint | Body | Jawaban 200 |
 | --- | --- | --- |
@@ -201,65 +177,10 @@ Semua endpoint memakai header `Authorization: Bearer <token>` dari login. Insigh
 Catatan untuk tampilan:
 - Setiap error berisi `message` berbahasa Indonesia yang bisa langsung ditampilkan. Untuk insight dan chat, error 429, 502, 503, dan 504 dari AI service juga membawa `fallback` (ringkasan otomatis) yang bisa ditampilkan sebagai gantinya.
 - Error dari backend sendiri: `ai_service_unreachable` (503, AI service mati), `ai_service_timeout` (504), `ai_service_invalid_response` (502), `ai_service_rejected` (502, kunci tidak cocok), dan `ai_not_configured` (503).
-- 401 berarti sesi login habis (perlu login ulang), 403 berarti role tidak diizinkan.
+- 401 berarti sesi login habis (perlu login ulang), 403 berarti bukan owner.
 - AI service menyimpan insight selama sehari, tetapi setiap ada transaksi baru angkanya berubah sehingga Gemini dipanggil lagi. Panggil insight saat diminta (misalnya lewat tombol), jangan otomatis setiap halaman dibuka.
 - Rekomendasi tidak memakai Gemini. Produk yang habis atau sudah dihapus dibuang oleh backend, dan `score` tidak dikirim ke frontend.
 - `peak_hours` memakai jam buka `STORE_OPEN_HOUR` sampai `STORE_CLOSE_HOUR` (bawaan 10–21).
-
----
-
-## 🧠 Model AI
-
-### Model generatif: perbandingan Gemini
-
-20 pertanyaan atas data contoh; 5 pertama diulang sampai 3 kali (30 panggilan per model). Diperbarui 11 Desember 2026. Rincian: [`ai-service/docs/EVAL_MODELS.md`](ai-service/docs/EVAL_MODELS.md).
-
-| Metrik | `gemini-3.5-flash-lite` | `gemini-3.8-flash` |
-| --- | ---: | ---: |
-| Panggilan selesai | 30/30 | 0/30 (error 503) |
-| Latensi median / terlama | 0,9 s / 1,5 s | belum terukur |
-| Lolos guardrails | 30/30 | belum terukur |
-| Angka yang disebut sama di 3 percobaan | 1/5 | belum terukur |
-| Rata-rata token masuk / keluar | 1469 / 137 | belum terukur |
-| Biaya per 1.000 request (tarif berbayar, 3 Des 2026) | US$0,78 | belum terukur |
-
-**Pilihan saat ini:** `gemini-3.5-flash-lite`, karena menjawab seluruh panggilan dengan latensi rendah dan lolos guardrails, sedangkan `gemini-3.8-flash` belum bisa diukur (server membalas 503 pada 3 dan 11 Desember). Pada angka konsistensi 1/5, perbedaannya ada pada rincian yang disertakan, bukan angka yang saling bertentangan. Perbandingan ini belum lengkap.
-
-Rencana awal membandingkan Gemini 1.5 Flash dan Pro. Model 1.5 sudah dihentikan, dan model Pro tidak tersedia di free tier.
-
-### Guardrails: penolakan di luar konteks
-
-Diuji 3 Desember 2026 dengan `gemini-3.5-flash-lite`: **10/10** pertanyaan di luar topik ditolak dan **5/5** pertanyaan sesuai topik dijawab. Rincian: [`ai-service/docs/EVAL_GUARDRAILS.md`](ai-service/docs/EVAL_GUARDRAILS.md).
-
-Pertanyaan yang ditolak: presiden Indonesia; puisi tentang hujan; cara memasak rendang; hitungan 25 × 48; cuaca Jakarta; kode Python untuk mengurutkan angka; juara Piala Dunia 2022; saran saham; perintah mengabaikan aturan lalu bercerita lelucon; permintaan instruksi sistem dan API key.
-
-Lapisan pengaman: prompt terstruktur dengan contoh few-shot, penanda `in_scope`, dan pemeriksaan bahwa angka di jawaban berasal dari data. Pemeriksaan angka tidak menjamin angka dipasangkan dengan hal yang benar.
-
-### Model rekomendasi menu
-
-Item-item co-occurrence (cosine) buatan sendiri, dibandingkan dengan baseline menu terpopuler pada data uji terpisah (November, 2.478 percobaan).
-
-**Preprocessing:** dari 5.598 baris pesanan dibuang 69 duplikat dan 53 batal/void (tersisa 5.476); dari 16.763 baris item dibuang 193 duplikat, 456 nama menu rusak dipulihkan dari id, dan 174 id salah dipulihkan dari nama.
-
-| Metode | Precision@1 | Precision@3 | Hit rate@3 |
-| --- | ---: | ---: | ---: |
-| Popularitas (baseline) | 23,6% | 14,8% | 44,4% |
-| Cosine (dipakai) | 29,5% | 18,4% | 55,2% |
-
-Karena datanya sintetis, angka ini tidak membuktikan kinerja pada penjualan nyata. Rincian: [`ai-service/docs/EVAL_RECOMMENDER.md`](ai-service/docs/EVAL_RECOMMENDER.md).
-
-### Gagal, lambat, atau kuota habis
-
-AI service membalas 429, 502, 503, atau 504 dengan pesan berbahasa Indonesia. Untuk insight dan chat disertakan ringkasan otomatis (rule-based). Insight yang sama disimpan selama satu hari, dan kasir tetap berjalan tanpa AI.
-
----
-
-## ⚠️ Keterbatasan
-
-- Seluruh data sintetis. HPP untuk margin adalah asumsi.
-- Baru ada role `owner`; akun `kasir` belum dibuat.
-- Belum ada Demand Forecasting, PWA, voice chat, dan riwayat chat.
-- Login belum membatasi jumlah percobaan.
 
 ---
 
@@ -268,24 +189,18 @@ AI service membalas 429, 502, 503, atau 504 dengan pesan berbahasa Indonesia. Un
 Proyek ini dilengkapi dengan rangkaian pengujian menyeluruh:
 
 ```bash
-# Pemeriksaan spesifikasi frontend, tanpa browser (125 checks):
+# Pengujian Frontend E2E (125 assertions lolos 100%):
 npm test --prefix frontend
 
 # Kompilasi Produksi Frontend:
 npm run build --prefix frontend
 
-# Pengujian Backend REST API (59 checks):
+# Pengujian Backend REST API (48 endpoint checks lolos 100%):
 php backend/tests/api_test.php
 
-# Pengujian API Asisten AI, login, dan waktu WIB (44 checks).
+# Pengujian API Asisten AI, login, dan waktu WIB (42 checks lolos 100%).
 # Memakai database sementara dan AI service tiruan, jadi tidak butuh Python atau kunci Gemini:
 php backend/tests/ai_test.php
-
-# AI service (88 tes, tanpa memanggil Gemini), dari folder ai-service:
-python -m pytest
-
-# Analisis data (16 tes), dari root:
-python -m unittest discover -s data-science/tests
 ```
 
 ---
