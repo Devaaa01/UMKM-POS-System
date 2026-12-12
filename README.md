@@ -212,18 +212,19 @@ Catatan untuk tampilan:
 
 ### Model generatif: perbandingan Gemini
 
-20 pertanyaan atas data contoh; 5 pertama diulang sampai 3 kali (30 panggilan per model). Diperbarui 11 Desember 2026. Rincian: [`ai-service/docs/EVAL_MODELS.md`](ai-service/docs/EVAL_MODELS.md).
+20 pertanyaan atas data contoh; 5 pertama diulang sampai 3 kali (30 panggilan per model). Diperbarui 12 Desember 2026. Rincian: [`ai-service/docs/EVAL_MODELS.md`](ai-service/docs/EVAL_MODELS.md).
 
-| Metrik | `gemini-3.5-flash-lite` | `gemini-3.8-flash` |
+| Metrik | `gemini-3.5-flash-lite` | `gemini-3.6-flash` |
 | --- | ---: | ---: |
-| Panggilan selesai | 30/30 | 0/30 (error 503) |
-| Latensi median / terlama | 0,9 s / 1,5 s | belum terukur |
-| Lolos guardrails | 30/30 | belum terukur |
-| Angka yang disebut sama di 3 percobaan | 1/5 | belum terukur |
-| Rata-rata token masuk / keluar | 1469 / 137 | belum terukur |
-| Biaya per 1.000 request (tarif berbayar, 3 Des 2026) | US$0,78 | belum terukur |
+| Panggilan selesai | 30/30 | 30/30 |
+| Latensi median / terlama | 0,9 s / 1,5 s | 6,8 s / 50,2 s |
+| Panggilan lebih dari 20 s (batas waktu produksi) | 0 | 3 |
+| Lolos guardrails | 30/30 | 30/30 |
+| Angka yang disebut sama di 3 percobaan | 1/5 | 5/5 |
+| Rata-rata token masuk / keluar | 1469 / 137 | 1469 / 975 |
+| Biaya per 1.000 request (tarif berbayar) | US$0,78 | US$4,76 |
 
-**Pilihan saat ini:** `gemini-3.5-flash-lite`, karena menjawab seluruh panggilan dengan latensi rendah dan lolos guardrails, sedangkan `gemini-3.8-flash` belum bisa diukur (server membalas 503 pada 3 dan 11 Desember). Pada angka konsistensi 1/5, perbedaannya ada pada rincian yang disertakan, bukan angka yang saling bertentangan. Perbandingan ini belum lengkap.
+**Pilihan saat ini:** `gemini-3.5-flash-lite`. Kedua model lolos guardrails 30/30. `gemini-3.6-flash` lebih konsisten (5/5 dibanding 1/5), tetapi median 7 kali lebih lambat, tiga jawabannya melewati batas waktu 20 detik, biayanya sekitar 6 kali lipat, dan kuota gratisnya hanya 20 permintaan per hari (flash-lite 500), sehingga tidak cukup untuk situs yang dipakai pengguna. Pada angka konsistensi 1/5 milik flash-lite, perbedaannya ada pada rincian yang disertakan, bukan angka yang saling bertentangan. `gemini-3.8-flash` tidak terukur: server membalas 503/504 pada 3 dan 11 Desember (sekitar 12 percobaan), sehingga pembandingnya diganti `gemini-3.6-flash`. Angka flash-lite diukur 3 Desember; angka 3.6 Flash diukur 12 Desember di free tier. Tarif 3.6 Flash berlaku sampai 31 Desember 2026.
 
 Rencana awal membandingkan Gemini 1.5 Flash dan Pro. Model 1.5 sudah dihentikan, dan model Pro tidak tersedia di free tier.
 
