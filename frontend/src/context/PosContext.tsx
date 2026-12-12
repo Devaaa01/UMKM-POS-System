@@ -1047,7 +1047,7 @@ export const PosProvider: React.FC<{ children: React.ReactNode }> = ({ children 
                 ...q,
                 paymentStatus: 'paid',
                 paymentMethod: payment.paymentMethod,
-                // Paid at the cashier: the order is done and goes back to Sudah Diantarkan
+                // Paid at the cashier: the order is done and moves to Selesai
                 status: q.status === 'billing' ? 'delivered' : q.status,
               }
             : q

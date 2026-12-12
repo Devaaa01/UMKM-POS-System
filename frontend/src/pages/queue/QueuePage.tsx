@@ -20,12 +20,15 @@ const parseOrderTime = (timeStr: string): number => {
   return isNaN(parsed) ? 0 : parsed;
 };
 
-type ViewMode = 'active' | 'delivered' | 'payment';
+type ViewMode = 'active' | 'delivered' | 'payment' | 'done';
 
 // Handed to the customer. Data from before this change may still say 'completed'
 // (the former "Selesai Disajikan" stage); it is treated the same way.
 const isDelivered = (order: QueueOrder): boolean =>
   order.status === 'delivered' || order.status === 'completed';
+
+// Older data has no paymentStatus and counts as paid.
+const isUnpaid = (order: QueueOrder): boolean => order.paymentStatus === 'unpaid';
 
 export const QueuePage: React.FC = () => {
   const { queueOrders, deliverQueueOrder, sendQueueOrderToPayment, cancelQueueOrder, showToast } =
@@ -46,9 +49,17 @@ export const QueuePage: React.FC = () => {
       });
   }, [queueOrders]);
 
+  // Delivered but not paid yet: they continue with "Lanjut Pembayaran"
   const deliveredOrders = useMemo(() => {
     return queueOrders
-      .filter(isDelivered)
+      .filter((o) => isDelivered(o) && isUnpaid(o))
+      .sort((a, b) => parseOrderTime(b.createdAt) - parseOrderTime(a.createdAt));
+  }, [queueOrders]);
+
+  // Delivered and paid: nothing left to do
+  const doneOrders = useMemo(() => {
+    return queueOrders
+      .filter((o) => isDelivered(o) && !isUnpaid(o))
       .sort((a, b) => parseOrderTime(b.createdAt) - parseOrderTime(a.createdAt));
   }, [queueOrders]);
 
@@ -62,6 +73,7 @@ export const QueuePage: React.FC = () => {
   const activeCount = activeOrders.length;
   const deliveredCount = deliveredOrders.length;
   const paymentCount = paymentOrders.length;
+  const doneCount = doneOrders.length;
 
   // Ring for any order that is new to the active queue, even if another one just left it
   const seenActiveRef = useRef<Set<string> | null>(null);
@@ -85,7 +97,13 @@ export const QueuePage: React.FC = () => {
   };
 
   const displayedOrders =
-    viewMode === 'active' ? activeOrders : viewMode === 'delivered' ? deliveredOrders : paymentOrders;
+    viewMode === 'active'
+      ? activeOrders
+      : viewMode === 'delivered'
+        ? deliveredOrders
+        : viewMode === 'payment'
+          ? paymentOrders
+          : doneOrders;
 
   const tabClass = (mode: ViewMode): string =>
     `flex-1 sm:flex-none px-2 sm:px-4 py-1.5 text-xs leading-tight ${
@@ -113,7 +131,7 @@ export const QueuePage: React.FC = () => {
             </button>
           )}
         </div>
-        <div className="flex sm:inline-flex w-full sm:w-auto bg-subtle p-1 rounded-xl border border-border">
+        <div className="grid grid-cols-2 sm:inline-flex w-full sm:w-auto bg-subtle p-1 rounded-xl border border-border">
           <button type="button" onClick={() => setViewMode('active')} className={tabClass('active')}>
             Antrean Aktif ({activeCount})
           </button>
@@ -122,6 +140,9 @@ export const QueuePage: React.FC = () => {
           </button>
           <button type="button" onClick={() => setViewMode('payment')} className={tabClass('payment')}>
             Pembayaran ({paymentCount})
+          </button>
+          <button type="button" onClick={() => setViewMode('done')} className={tabClass('done')}>
+            Selesai ({doneCount})
           </button>
         </div>
       </div>
@@ -133,7 +154,7 @@ export const QueuePage: React.FC = () => {
               key={order.id}
               order={order}
               queuePosition={idx + 1}
-              view={viewMode}
+              view={viewMode === 'done' ? 'delivered' : viewMode}
               onDeliver={() => handleDeliver(order)}
               onContinueToPayment={() => handleContinueToPayment(order)}
               onPay={() => setPayingOrder(order)}
@@ -146,8 +167,10 @@ export const QueuePage: React.FC = () => {
           {viewMode === 'active'
             ? 'Tidak ada antrean pesanan aktif saat ini'
             : viewMode === 'delivered'
-              ? 'Belum ada pesanan yang sudah diantarkan'
-              : 'Tidak ada pesanan yang menunggu pembayaran'}
+              ? 'Tidak ada pesanan yang sudah diantarkan dan belum dibayar'
+              : viewMode === 'payment'
+                ? 'Tidak ada pesanan yang menunggu pembayaran'
+                : 'Belum ada pesanan yang selesai'}
         </div>
       )}
 

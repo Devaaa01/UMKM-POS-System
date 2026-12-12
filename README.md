@@ -26,10 +26,10 @@ Data dipakai untuk KPI dan jam teramai di dashboard, ringkasan dan saran dari as
 
 ### 2. Kitchen Display System (KDS) Antrean Dapur FIFO
 - Tiket pesanan dapur berurutan murni **FIFO (First-In, First-Out)** berdasarkan waktu transaksi.
-- Tiga tab antrean: **Antrean Aktif** → **Sudah Diantarkan** → **Pembayaran**. Pesanan yang sudah diantarkan tidak bisa dibatalkan; tombol *Bayar* hanya muncul di tab Pembayaran.
+- Empat tab antrean: **Antrean Aktif** → **Sudah Diantarkan** (belum dibayar) → **Pembayaran** → **Selesai** (sudah diantarkan dan lunas). Pesanan yang sudah diantarkan tidak bisa dibatalkan; tombol *Bayar* hanya muncul di tab Pembayaran.
 - Penomoran antrean dinamis bersih (`#1`, `#2`, `#3`) dengan promosi otomatis saat pesanan selesai.
 - Notifikasi audio bel (*chime*) otomatis saat pesanan baru masuk dari kasir.
-- Tab riwayat pesanan selesai dengan fitur pemulihan (*restore*) tiket antrean.
+- Tab *Selesai* menampung pesanan yang sudah diantarkan dan lunas, hanya untuk dilihat (tanpa tombol aksi).
 
 ### 3. Manajemen Stok Resep Komposit (Bill of Materials - BOM)
 - Pemotongan otomatis stok **14 bahan baku** (Ayam, Nila, Lele, Tahu, Tempe, Aneka Sate, Minuman Botol/Kemasan) saat transaksi berhasil disimpan.
