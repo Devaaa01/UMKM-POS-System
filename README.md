@@ -10,7 +10,7 @@ Warung masih mencatat penjualan secara manual, sehingga omset harian sering seli
 
 Data dipakai untuk KPI dan jam teramai di dashboard, ringkasan dan saran dari asisten AI, serta rekomendasi menu tambahan di kasir.
 
-**Sumber data:** dataset penjualan **sintetis** buatan tim DS (1 Juni–30 November 2026), lihat [`data/README.md`](data/README.md) dan [`data/data_dictionary.csv`](data/data_dictionary.csv). Tidak ada data penjualan asli, jadi semua angka hanya untuk pengujian dan demo.
+**Sumber data:** dataset penjualan **sintetis** buatan tim DS (1 Juni–30 November 2026), lihat [`data/README.md`](data/README.md) dan [`data/data_dictionary.csv`](data/data_dictionary.csv). Tidak ada data penjualan asli, jadi semua angka hanya untuk pengujian dan demo. Di situs demo, data 1–13 Desember 2026 adalah salinan data sintetis 3–15 November yang digeser 28 hari agar periode Hari ini, 7 hari, dan Bulan ini terisi; itu bukan penjualan sungguhan.
 
 ---
 
