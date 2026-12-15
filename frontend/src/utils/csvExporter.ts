@@ -54,9 +54,25 @@ export function buildTransactionsCsv(transactions: Transaction[]): string {
 }
 
 // File name with the period and the export date in WIB, so exports do not overwrite each other
-export function reportFileName(period: 'today' | '7days' | 'month', now: Date = new Date()): string {
-  const label = { today: 'hari-ini', '7days': '7-hari', month: 'bulan-ini' }[period];
+export function reportFileName(
+  period: 'today' | '7days' | 'month' | 'custom',
+  now: Date = new Date(),
+  range?: { start?: string; end?: string }
+): string {
   const date = new Date(now.getTime() + 7 * 3600_000).toISOString().slice(0, 10);
+  if (period === 'custom') {
+    const start = range?.start?.trim();
+    const end = range?.end?.trim();
+    if (start && end) {
+      return start === end
+        ? `rekap-penjualan-${start}.csv`
+        : `rekap-penjualan-${start}-sd-${end}.csv`;
+    }
+    if (start) return `rekap-penjualan-mulai-${start}.csv`;
+    if (end) return `rekap-penjualan-sampai-${end}.csv`;
+    return `rekap-penjualan-kustom-${date}.csv`;
+  }
+  const label = { today: 'hari-ini', '7days': '7-hari', month: 'bulan-ini' }[period];
   return `rekap-penjualan-${label}-${date}.csv`;
 }
 
