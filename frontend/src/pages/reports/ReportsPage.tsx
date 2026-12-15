@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from 'react';
-import { Download } from 'lucide-react';
+import { Calendar, Download } from 'lucide-react';
 import { usePos } from '../../context/PosContext';
 import { exportTransactionsToCSV, reportFileName } from '../../utils/csvExporter';
 import { Transaction } from '../../types';
@@ -7,51 +7,52 @@ import { ReportsTable } from './ReportsTable';
 import { ChannelRecap } from './ChannelRecap';
 import { ConfirmModal } from '../../components/ui/ConfirmModal';
 import { InvoiceModal } from '../../components/invoice/InvoiceModal';
+import {
+  extractTxWibParts,
+  filterTransactionsByDateRange,
+  formatReportTxDate,
+  presetDateRange,
+  ReportPeriod,
+} from './reportFilter';
 
-export type ReportPeriod = 'today' | '7days' | 'month';
+export type { ReportPeriod };
 
 export const ReportsPage: React.FC = () => {
   const { transactions, voidTransaction, showToast } = usePos();
+  const initialRange = useMemo(() => presetDateRange('today'), []);
   const [period, setPeriod] = useState<ReportPeriod>('today');
+  const [startDate, setStartDate] = useState<string>(initialRange.start);
+  const [endDate, setEndDate] = useState<string>(initialRange.end);
   const [voidingTx, setVoidingTx] = useState<Transaction | null>(null);
   const [selectedInvoiceTx, setSelectedInvoiceTx] = useState<Transaction | null>(null);
 
-  const parseTxDate = (timestamp: string): Date => {
-    return new Date(
-      timestamp.includes('/')
-        ? timestamp.replace(/(\d{2})\/(\d{2})\/(\d{4})/, '$3-$2-$1')
-        : timestamp
-    );
+  const handlePresetChange = (nextPeriod: Exclude<ReportPeriod, 'custom'>) => {
+    const range = presetDateRange(nextPeriod);
+    setPeriod(nextPeriod);
+    setStartDate(range.start);
+    setEndDate(range.end);
   };
 
-  const formatTxDate = (timestamp: string): string => {
-    const txDate = parseTxDate(timestamp);
-    if (isNaN(txDate.getTime())) return timestamp;
-    return `${txDate.toLocaleDateString('id-ID')} ${txDate.toLocaleTimeString('id-ID', {
-      hour: '2-digit',
-      minute: '2-digit',
-    })}`;
+  const handleStartDateChange = (value: string) => {
+    setPeriod('custom');
+    setStartDate(value);
+    if (value && endDate && value > endDate) {
+      setEndDate(value);
+    }
   };
 
-  const filteredTransactions = useMemo(() => {
-    if (!transactions || transactions.length === 0) return [];
+  const handleEndDateChange = (value: string) => {
+    setPeriod('custom');
+    setEndDate(value);
+    if (value && startDate && value < startDate) {
+      setStartDate(value);
+    }
+  };
 
-    const now = new Date();
-    const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-    // Today and the 6 days before it, the same range as the server
-    const sevenDaysAgo = new Date(startOfToday.getTime() - 6 * 24 * 60 * 60 * 1000);
-    const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
-
-    return transactions.filter((t) => {
-      const txDate = parseTxDate(t.timestamp);
-      if (isNaN(txDate.getTime())) return false;
-
-      if (period === 'today') return txDate >= startOfToday;
-      if (period === '7days') return txDate >= sevenDaysAgo;
-      if (period === 'month') return txDate >= startOfMonth;
-      return true;
-    });
-  }, [transactions, period]);
+  const filteredTransactions = useMemo(
+    () => filterTransactionsByDateRange(transactions || [], { start: startDate, end: endDate }),
+    [transactions, startDate, endDate]
+  );
 
   const validTransactions = useMemo(() => {
     return filteredTransactions.filter((t) => !t.isVoided);
@@ -89,10 +90,9 @@ export const ReportsPage: React.FC = () => {
 
     const hourCounts: Record<number, number> = {};
     for (const t of validTransactions) {
-      const d = parseTxDate(t.timestamp);
-      if (!isNaN(d.getTime())) {
-        const h = d.getHours();
-        hourCounts[h] = (hourCounts[h] || 0) + 1;
+      const parts = extractTxWibParts(t.timestamp);
+      if (parts) {
+        hourCounts[parts.hour] = (hourCounts[parts.hour] || 0) + 1;
       }
     }
 
@@ -123,7 +123,10 @@ export const ReportsPage: React.FC = () => {
       showToast('Tidak ada transaksi pada periode ini');
       return;
     }
-    exportTransactionsToCSV(filteredTransactions, reportFileName(period));
+    exportTransactionsToCSV(
+      filteredTransactions,
+      reportFileName(period, new Date(), { start: startDate, end: endDate })
+    );
   };
 
   const handleVoid = (t: Transaction) => {
@@ -146,7 +149,7 @@ export const ReportsPage: React.FC = () => {
   return (
     <div className="space-y-4 pb-24 md:pb-8">
       {/* Header & Filter Controls */}
-      <div className="bg-surface border border-border p-3.5 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="bg-surface border border-border p-3.5 rounded-xl flex flex-col lg:flex-row lg:items-center justify-between gap-3">
         <div>
           <h2 className="text-sm font-bold text-ink">
             Rekap Riwayat Transaksi
@@ -156,12 +159,12 @@ export const ReportsPage: React.FC = () => {
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {/* Period Filter */}
           <div className="flex items-center gap-1 bg-subtle p-1 rounded-lg border border-border text-xs">
             <button
               type="button"
-              onClick={() => setPeriod('today')}
+              onClick={() => handlePresetChange('today')}
               className={`rekap-filter btn-touch px-2.5 py-1 rounded text-xs transition-colors ${
                 period === 'today'
                   ? 'bg-surface text-ink font-semibold border border-border'
@@ -172,7 +175,7 @@ export const ReportsPage: React.FC = () => {
             </button>
             <button
               type="button"
-              onClick={() => setPeriod('7days')}
+              onClick={() => handlePresetChange('7days')}
               className={`rekap-filter btn-touch px-2.5 py-1 rounded text-xs transition-colors ${
                 period === '7days'
                   ? 'bg-surface text-ink font-semibold border border-border'
@@ -183,7 +186,7 @@ export const ReportsPage: React.FC = () => {
             </button>
             <button
               type="button"
-              onClick={() => setPeriod('month')}
+              onClick={() => handlePresetChange('month')}
               className={`rekap-filter btn-touch px-2.5 py-1 rounded text-xs transition-colors ${
                 period === 'month'
                   ? 'bg-surface text-ink font-semibold border border-border'
@@ -192,6 +195,41 @@ export const ReportsPage: React.FC = () => {
             >
               Bulan Ini
             </button>
+          </div>
+
+          {/* Custom Date Range Filter */}
+          <div
+            id="rekap-date-range"
+            className={`flex flex-wrap items-center gap-1.5 px-2 py-1 rounded-lg border text-xs transition-colors ${
+              period === 'custom'
+                ? 'bg-accent-soft border-accent-border'
+                : 'bg-subtle border-border'
+            }`}
+          >
+            <Calendar className="w-3.5 h-3.5 text-ink-secondary hidden sm:block" />
+            <label className="flex items-center gap-1 text-[11px] text-ink-secondary">
+              <span>Dari</span>
+              <input
+                id="rekap-date-start"
+                type="date"
+                aria-label="Tanggal mulai"
+                value={startDate}
+                onChange={(e) => handleStartDateChange(e.target.value)}
+                className="bg-surface border border-border rounded px-1.5 py-0.5 text-xs text-ink font-mono"
+              />
+            </label>
+            <span className="text-ink-tertiary text-[11px]">-</span>
+            <label className="flex items-center gap-1 text-[11px] text-ink-secondary">
+              <span>Sampai</span>
+              <input
+                id="rekap-date-end"
+                type="date"
+                aria-label="Tanggal akhir"
+                value={endDate}
+                onChange={(e) => handleEndDateChange(e.target.value)}
+                className="bg-surface border border-border rounded px-1.5 py-0.5 text-xs text-ink font-mono"
+              />
+            </label>
           </div>
 
           {/* Export CSV Button */}
@@ -264,7 +302,7 @@ export const ReportsPage: React.FC = () => {
           transactions={filteredTransactions}
           onVoid={handleVoid}
           onViewInvoice={setSelectedInvoiceTx}
-          formatTxDate={formatTxDate}
+          formatTxDate={formatReportTxDate}
           formatItemSummary={formatItemSummary}
         />
       </div>
