@@ -209,6 +209,7 @@ async function runE2E() {
     );
     assert(html.includes('Rekap Riwayat Transaksi'), 'Reports', 'Renders reports view header');
     assert(html.includes('Hari Ini') && html.includes('7 Hari') && html.includes('Bulan Ini'), 'Reports', 'Renders filter pills');
+    assert(html.includes('rekap-date-start') && html.includes('rekap-date-end') && html.includes('type="date"'), 'Reports', 'Renders custom Dari-Sampai date range inputs');
     assert(html.includes('Total Omset') && html.includes('Total Transaksi') && html.includes('Porsi Terjual'), 'Reports', 'Renders summary ribbon');
     assert(html.includes('Ekspor CSV'), 'Reports', 'Renders Ekspor CSV button');
     assert(html.includes('Tipe Pesanan') && html.includes('Item Dipesan') && html.includes('Metode Bayar'), 'Reports', 'Renders desktop table and responsive cards');
