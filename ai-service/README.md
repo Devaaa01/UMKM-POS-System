@@ -107,7 +107,7 @@ Hasilnya `models/recommender.json`, hanya berisi jumlah kemunculan produk, tanpa
 python -m scripts.compare_models
 ```
 
-Membandingkan `gemini-3.5-flash-lite` dan `gemini-3.8-flash` dengan 30 panggilan per model: latensi, konsistensi, lolos guardrails, token, dan biaya. Hasil ditulis ke `docs/EVAL_MODELS.md`. Jika kuota habis, jalankan lagi setelah kuota direset (15.00 WIB); panggilan yang sudah berhasil tidak diulang.
+Membandingkan `gemini-3.5-flash-lite` dan `gemini-3.6-flash` dengan 30 panggilan per model: latensi, konsistensi, lolos guardrails, token, dan biaya. Hasil ditulis ke `docs/EVAL_MODELS.md`. Jika kuota habis, jalankan lagi setelah kuota direset (15.00 WIB); panggilan yang sudah berhasil tidak diulang.
 
 Rencana awal membandingkan Flash dan Pro, tetapi model Pro tidak tersedia di free tier.
 

@@ -188,7 +188,7 @@ Alurnya: Frontend → `POST /api/ai/*` (backend PHP) → AI service `/v1/*` → 
    ```
 3. Jalankan ulang backend PHP.
 
-Untuk produksi, `AI_SERVICE_URL` diisi domain Vercel AI service dan `AI_INTERNAL_KEY` diisi kunci produksi. Alamat HTTPS membutuhkan ekstensi PHP `curl` atau `openssl` (di cPanel biasanya sudah aktif). Simpan `.env` di folder `backend/` (sejajar `config/`), jangan di dalam `public/`.
+Untuk produksi, `AI_SERVICE_URL` diisi domain Vercel AI service dan `AI_INTERNAL_KEY` diisi kunci produksi. Alamat HTTPS membutuhkan ekstensi PHP `curl` atau `openssl`. Simpan `.env` di folder `backend/` (sejajar `config/`), jangan di dalam `public/`.
 
 ### Endpoint
 Semua endpoint memakai header `Authorization: Bearer <token>` dari login. Insight dan chat khusus role `owner`; rekomendasi boleh untuk `owner` dan `kasir`.
