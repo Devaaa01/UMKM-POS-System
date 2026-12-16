@@ -47,7 +47,7 @@ Data dipakai untuk KPI dan jam teramai di dashboard, ringkasan dan saran dari as
 - Visualisasi KPI real-time: Total Omset, Jumlah Transaksi, Porsi Terjual, dan Rata-rata Belanja.
 - Analisis **Jam Teramai (Peak Hours)** dinamis berdasarkan riwayat pesanan.
 - Peringkat menu terlaris (*Top Selling Products*) dan diagram distribusi kategori menu.
-- Rekap per jalur penjualan.
+- **Rekap per jalur penjualan** & filter rentang tanggal kustom (`Dari` – `Sampai`).
 - Fitur pembatalan transaksi (*void*) yang otomatis mengembalikan kuantitas bahan baku ke inventaris.
 - Ekspor seluruh laporan transaksi ke format **CSV berstandar Excel (UTF-8 BOM)**.
 
@@ -105,7 +105,8 @@ Versi library ada di `frontend/package.json`, `ai-service/requirements.txt`, dan
 │   │   ├── services/       # Client API RESTful
 │   │   ├── types/          # TypeScript interface definitions
 │   │   └── utils/          # Generator nota, ekspor CSV, audio chime, quick cash
-│   └── test-e2e.ts         # Pemeriksaan spesifikasi frontend tanpa browser (125 checks)
+│   └── test-e2e.ts         # Pemeriksaan spesifikasi frontend tanpa browser (127 checks)
+├── e2e/                    # Tes Playwright end-to-end di browser
 ├── run-backend.ps1         # Skrip otomatis jalankan server PHP backend
 ├── run-dev.ps1             # Skrip otomatis jalankan Vite dev server
 └── package.json            # Root task runner
@@ -247,7 +248,7 @@ Item-item co-occurrence (cosine) buatan sendiri, dibandingkan dengan baseline me
 | Popularitas (baseline) | 23,6% | 14,8% | 44,4% |
 | Cosine (dipakai) | 29,5% | 18,4% | 55,2% |
 
-Karena datanya sintetis, angka ini tidak membuktikan kinerja pada penjualan nyata. Rincian: [`ai-service/docs/EVAL_RECOMMENDER.md`](ai-service/docs/EVAL_RECOMMENDER.md).
+Karena datanya sintetis, angka ini tidak membuktikan kinerja pada penjualan nyata. Model tersimpan di [`ai-service/models/recommender.json`](ai-service/models/recommender.json), dan rincian evaluasi tersedia di [`ai-service/docs/EVAL_RECOMMENDER.md`](ai-service/docs/EVAL_RECOMMENDER.md). Untuk AI Business Assistant & Chat tidak ada bobot model lokal karena langsung memanggil Gemini API.
 
 ### Gagal, lambat, atau kuota habis
 
@@ -269,8 +270,13 @@ AI service membalas 429, 502, 503, atau 504 dengan pesan berbahasa Indonesia. Un
 Proyek ini dilengkapi dengan rangkaian pengujian menyeluruh:
 
 ```bash
-# Pemeriksaan spesifikasi frontend, tanpa browser (125 checks):
+# Pemeriksaan spesifikasi frontend, tanpa browser (127 checks):
 npm test --prefix frontend
+
+# Pemeriksaan laporan, filter tanggal, outbox offline, & tampilan AI:
+npx --prefix frontend tsx frontend/test-reports.ts
+npx --prefix frontend tsx frontend/test-outbox.ts
+npx --prefix frontend tsx frontend/test-ai.ts
 
 # Kompilasi Produksi Frontend:
 npm run build --prefix frontend
@@ -282,11 +288,17 @@ php backend/tests/api_test.php
 # Memakai database sementara dan AI service tiruan, jadi tidak butuh Python atau kunci Gemini:
 php backend/tests/ai_test.php
 
+# Pengujian fallback SQLite:
+php backend/tests/db_fallback_test.php
+
 # AI service (88 tes, tanpa memanggil Gemini), dari folder ai-service:
 python -m pytest
 
 # Analisis data (16 tes), dari root:
 python -m unittest discover -s data-science/tests
+
+# E2E browser Playwright (opsional, dari folder e2e/):
+npm test --prefix e2e
 ```
 
 ---
