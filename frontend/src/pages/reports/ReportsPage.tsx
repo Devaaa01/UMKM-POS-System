@@ -36,17 +36,11 @@ export const ReportsPage: React.FC = () => {
   const handleStartDateChange = (value: string) => {
     setPeriod('custom');
     setStartDate(value);
-    if (value && endDate && value > endDate) {
-      setEndDate(value);
-    }
   };
 
   const handleEndDateChange = (value: string) => {
     setPeriod('custom');
     setEndDate(value);
-    if (value && startDate && value < startDate) {
-      setStartDate(value);
-    }
   };
 
   const filteredTransactions = useMemo(
