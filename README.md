@@ -14,6 +14,21 @@ Data dipakai untuk KPI dan jam teramai di dashboard, ringkasan dan saran dari as
 
 ---
 
+## 🌐 Demo Online
+
+| Layanan | Alamat |
+| --- | --- |
+| Aplikasi (frontend, Vercel) | https://pos-ayam-semesta.vercel.app |
+| Backend REST API (alwaysdata) | https://ayam-semesta.alwaysdata.net/api (cek: `/api/health`) |
+| AI service (Vercel) | https://pos-acis-ai.vercel.app (Swagger: `/docs`, cek: `/health`) |
+
+- Login memakai akun `owner`; lihat bagian **Kredensial Default** di bawah. Jika kredensial situs demo berbeda, tim menyampaikannya bersama pengumpulan.
+- Semua data di situs demo adalah data dummy sintetis (lihat **Sumber data** di atas). Jangan memasukkan data pribadi karena kuota gratis Gemini dapat dipakai Google untuk pelatihan.
+- Alamat dasar AI service (`/`) tidak punya halaman dan menampilkan `{"detail":"Not Found"}`; gunakan `/docs` atau `/health`. Endpoint `/v1/*` meminta kunci internal dan dipanggil lewat backend.
+- Deploy memakai layanan gratis; langkahnya ada di [`docs/DEPLOYMENT_GUIDE.md`](docs/DEPLOYMENT_GUIDE.md).
+
+---
+
 ## 🚀 Fitur Utama
 
 ### 1. Kasir POS Responsif & Transaksi Cepat
